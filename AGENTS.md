@@ -10,6 +10,7 @@ src/
 │  ├─ taskQueue.ts       # 작업 순차 실행, 실패, 재시도
 │  ├─ buildTasks.ts      # 선택 내용 → 작업 목록
 │  ├─ diskPlan.ts        # 삭제 범위, 설치 후 파티션 계산
+│  ├─ unattend.ts        # 설정 → autounattend.xml, 무인 여부 판단
 │  ├─ windowsImage.ts    # ISO 안의 언어, 에디션 선택
 │  └─ validate.ts, format.ts
 ├─ services/
@@ -19,7 +20,7 @@ src/
 ├─ state/
 │  ├─ SetupContext.tsx   # 선택 내용, 단계(phase), 작업 큐, 로그
 │  └─ UiContext.tsx      # 화면 이동, 테마, 알림
-├─ data/                 # 목업 데이터, 설정 항목 문구
+├─ data/                 # 목업 데이터, prefs(설정 문구와 적용 명령)
 ├─ components/           # 공용 UI (controls, progress, DiskStrip 등)
 ├─ screens/              # 홈, 준비, WinPE, 새 Windows, 관리, 설정
 │  └─ wizard/            # 재설치 6단계
@@ -28,6 +29,7 @@ src/
 
 ### Flow
 - ISO: 파일 선택 → readIso → chooseIso → SetupConfig(iso, imageIndex, language)
+- 무인 설치: SetupConfig + prefs 명령 → buildUnattend → autounattend.xml 저장
 - 재설치: 마법사(configure) → 준비(prepare) → WinPE(winpe) → 새 Windows(setup) → 홈
 - 작업: SetupConfig → buildTasks → TaskQueue → Installer.runTask → useTasks → 화면
 
@@ -41,6 +43,8 @@ src/
 - 실제 포맷, 재부팅, 다운로드, 설치를 실행하지 않는 프로토타입
 - 모든 화면에 프로토타입 표시 유지
 - 선택한 ISO는 읽기만 하고 필요한 부분만 읽음 (전체 로드 금지)
+- 응답 파일에 디스크 삭제 명령(DiskConfiguration) 넣지 않음
+- 비밀번호는 저장소, 로그, 미리보기에 남기지 않음
 - 유효한 ISO가 없으면 재설치 1단계를 넘어가지 못함
 - 설치 기능은 `Installer` 인터페이스로만 연결
 - 디스크나 삭제 범위가 바뀌면 삭제 확인 체크 해제
