@@ -4,25 +4,28 @@
 ```
 src/                     # 화면 (React)
 ├─ Boot.tsx              # PC 읽기, 자동 업데이트, 이어하기 판단
-├─ core/                 # React와 무관한 로직 (작업 큐, 디스크 계획, 응답 파일, 검사)
+├─ core/                 # React와 무관한 로직 (작업 큐, 디스크 계획, 응답 파일, 모자이크)
 ├─ services/
 │  ├─ api.ts             # Rust 명령 호출 지점
 │  ├─ isoReader.ts       # ISO(UDF) → install.wim/esd 정보
-│  └─ updater.ts         # 앱 업데이트
+│  └─ updater.ts, window.ts  # 앱 업데이트, 전체 화면 전환
 ├─ state/                # device(PC 정보), SetupContext(선택·단계·큐), UiContext
 ├─ data/                 # catalog(winget 앱), prefs(설정과 적용 명령)
 ├─ assets/apps/          # 앱 아이콘 (파일 이름 = winget ID)
+├─ screens/SetupCover.tsx  # 마무리 전체 화면 애니메이션, NetworkPanel(Wi-Fi) 표시
 ├─ screens/, components/, styles/
 src-tauri/
 ├─ src/main.rs           # 명령 등록, 작업 잠금, 로그
 ├─ src/system.rs         # PC·디스크·드라이버 읽기, 설치 불가 디스크 판단
 ├─ src/prepare.rs        # 재부팅 전 준비 5단계, 취소, 재부팅
 ├─ src/finish.rs         # 새 Windows 뒷정리, Windows Update 드라이버
-├─ src/packages.rs       # winget
+├─ src/desktop.rs        # 탐색기 확인, 다시 열기
+├─ src/wifi.rs           # Wi-Fi 목록·연결, 위치 권한
+├─ src/packages.rs       # winget, 인터넷 확인
 └─ installer-hooks.nsh   # 재설치용 설치 파일 보관
 crates/
 ├─ plan/                 # 앱과 WinPE가 공유하는 plan.json 형식
-└─ pe/                   # mosin-pe.exe: 포맷, 이미지 적용, 부팅 설정 (GDI 화면)
+└─ pe/                   # mosin-pe.exe: 포맷, 이미지 적용, 부팅 설정 (scene.rs = 애니메이션)
 updates/                 # latest.json(업데이트 주소), 릴리스 노트
 scripts/sign-update.mjs  # 릴리스 파일 서명 → latest.json
 prototype/               # 이전 화면 프로토타입 (빌드와 무관)
@@ -31,12 +34,12 @@ prototype/               # 이전 화면 프로토타입 (빌드와 무관)
 ### Flow
 - 준비: 마법사 → SetupContext → start_prepare → verify → copy-iso → drivers → environment → reboot
 - 설치: 지금 재부팅 → BCD bootsequence → WinPE(mosin-pe) → plan.json → 포맷 → DISM → bcdboot
-- 이어하기: unattend FirstLogonCommands → 앱 설치·실행 → resume.json → 뒷정리 → 드라이버 → 앱
+- 이어하기: unattend FirstLogonCommands → 앱 설치·실행 → resume.json → 바탕 화면 → 뒷정리 → 인터넷·Wi-Fi → 드라이버 → 앱
 - 릴리스: 태그 v* → Actions 빌드·게시 → `release:sign` → latest.json 푸시 → 앱 자동 업데이트
 
 ### Dependencies
 - Tauri 2 (updater, dialog, process, single-instance): 앱, 업데이트
-- windows-sys: WinPE 화면과 디스크 조회
+- windows-sys: WinPE 화면, 디스크 조회, Wi-Fi
 - React, Vite, lucide-react, pretendard: 화면
 - Windows 내장 도구: DISM, bcdedit, bcdboot, diskpart, pnputil, winget
 
@@ -52,7 +55,11 @@ prototype/               # 이전 화면 프로토타입 (빌드와 무관)
 - 외부 명령의 안내 문구는 언어마다 달라 종료 코드와 GUID만 해석
 - 재설치 준비·이어하기 중에는 앱 업데이트 금지
 - 서명 키는 저장소와 CI에 올리지 않음, 버전은 package.json과 Cargo.toml 함께 수정
-- catalog에 앱을 추가하면 같은 ID의 아이콘도 추가
+- catalog에 앱을 추가하면 같은 ID의 아이콘도 추가, 자동 설치가 안 되는 앱은 제외
+- 탐색기를 끝내면 반드시 다시 열기 (taskkill 뒤에는 저절로 켜지지 않음)
+- Edge를 막아도 앱이 쓰는 WebView2는 유지, Edge 제거 프로그램은 무인 실행 불가
+- Wi-Fi 목록용 위치 권한은 마칠 때 원래대로, 비밀번호와 이름은 로그 금지
+- WinPE 화면은 WinPE 기본 DLL만 사용, 그리기가 느리면 간격을 늘림
 - 재설치 시험은 가상 머신에서만
 - 색: 보라 = 선택·새로 설치, 빨강 = 삭제·오류, 값은 `tokens.css`만 사용
 - 시각은 `core/format.ts`에서 Asia/Seoul로 표시
