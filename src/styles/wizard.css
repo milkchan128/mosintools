@@ -194,6 +194,88 @@
 
 /* ── 2단계: 설정과 미리보기 ── */
 
+.unattend-status {
+  margin-top: 16px;
+}
+
+.unattend-status + .hint {
+  margin-top: 4px;
+  padding-left: 28px;
+}
+
+.pref-group {
+  border-top: 1px solid var(--line);
+}
+
+.pref-group:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.pref-group summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  border-radius: 8px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.pref-group summary::-webkit-details-marker {
+  display: none;
+}
+
+.pref-title {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.pref-group summary .lucide {
+  color: var(--ink-3);
+  transition: transform var(--mid) var(--ease);
+}
+
+.pref-group[open] summary .lucide {
+  transform: rotate(180deg);
+}
+
+.pref-group > .row-list {
+  padding: 0 0 12px 16px;
+}
+
+.unattend-notes {
+  display: grid;
+  gap: 4px;
+  padding-left: 20px;
+  color: var(--ink-2);
+  list-style: disc;
+}
+
+.unattend-notes strong {
+  color: var(--ink);
+}
+
+.unattend-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 8px;
+}
+
+.unattend-code {
+  max-height: 400px;
+  margin: 0;
+  padding: 16px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--raised);
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 18px;
+}
+
 .with-aside {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 320px;

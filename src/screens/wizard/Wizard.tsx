@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { Button, vars } from '../../components/controls'
 import { selectedApps, windowsName } from '../../core/buildTasks'
-import { validateAccountName, validateIso, validatePcName } from '../../core/validate'
+import { validateIso, validateSettings } from '../../core/validate'
 import { useSetup } from '../../state/SetupContext'
 import { useUi } from '../../state/UiContext'
 import { StepApps } from './StepApps'
@@ -14,7 +14,7 @@ import { StepSettings } from './StepSettings'
 
 const steps = [
   { name: 'ISO 파일', title: 'Windows ISO 파일 선택', lead: 'ISO를 선택하면 그 안에 든 언어와 에디션을 보여 드립니다.', Body: StepIso },
-  { name: '기본 설정', title: '설치 후 적용할 기본 설정', lead: '새 Windows가 처음 켜질 때 한 번에 적용합니다.', Body: StepSettings },
+  { name: '기본 설정', title: '설치 방식과 기본 설정', lead: '여기서 정해 두면 새 Windows가 처음 켜질 때 한 번에 적용합니다.', Body: StepSettings },
   { name: '앱', title: '함께 설치할 앱', lead: '새 Windows가 켜지면 MosinTools가 이어서 설치합니다.', Body: StepApps },
   { name: '드라이버', title: '드라이버 설치 방법', lead: '이 PC에서 찾은 장치를 기준으로 준비합니다.', Body: StepDrivers },
   { name: '디스크', title: '설치할 디스크와 지울 범위', lead: '빨간 빗금으로 표시된 영역의 자료는 모두 삭제됩니다.', Body: StepDisk },
@@ -53,7 +53,7 @@ export function Wizard() {
     heading.current?.focus({ preventScroll: true })
   }, [step])
 
-  const settingsInvalid = !!(validateAccountName(config) ?? validatePcName(config.pcName))
+  const settingsInvalid = !!validateSettings(config)
 
   const goTo = (target: number) => {
     const blocked = target > 1 && isoInvalid ? 1 : target > 2 && settingsInvalid ? 2 : undefined

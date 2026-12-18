@@ -90,20 +90,52 @@ export type DriverMode = 'auto' | 'backup' | 'windows-update' | 'none'
 export type PrefKey =
   | 'showExtensions'
   | 'showHidden'
-  | 'taskbarLeft'
+  | 'openThisPc'
   | 'darkMode'
+  | 'classicMenu'
+  | 'taskbarLeft'
+  | 'hideSearch'
+  | 'hideTaskView'
+  | 'disableWidgets'
+  | 'taskbarEndTask'
   | 'disableAds'
   | 'minimalDiagnostics'
+  | 'disableSuggestions'
+  | 'disableWebSearch'
+  | 'disableActivity'
+  | 'disableLocation'
+  | 'disableRecall'
+  | 'bypassRequirements'
+  | 'allowOffline'
+  | 'preventEncryption'
+  | 'disableOneDrive'
+  | 'noAutoReboot'
+  | 'longPaths'
+  | 'noMouseAcceleration'
+  | 'noStickyKeys'
   | 'neverSleep'
+  | 'screenAlwaysOn'
+  | 'noFastStartup'
 
 export interface SetupConfig {
   iso: IsoInfo | null
   imageIndex: number
   language: string
+  /** 켜면 계정, 지역, 개인정보 화면을 건너뛴다. */
+  unattended: boolean
   account: 'local' | 'microsoft'
   accountName: string
+  password: string
+  passwordConfirm: string
+  autoLogon: boolean
   pcName: string
+  productKey: string
+  timeZone: string
+  region: string
+  keyboard: string
+  koreanKeyboard: string
   prefs: Record<PrefKey, boolean>
+  removeApps: string[]
   appIds: string[]
   driverMode: DriverMode
   networkFirst: boolean

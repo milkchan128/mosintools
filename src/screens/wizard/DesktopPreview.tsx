@@ -47,7 +47,7 @@ export function DesktopPreview({ prefs }: { prefs: SetupConfig['prefs'] }) {
         <div className="desktop-taskbar">
           <span className="desktop-icons">
             <Grid2x2 />
-            <Search />
+            {!prefs.hideSearch && <Search />}
             <Folder />
             <AppWindow />
           </span>

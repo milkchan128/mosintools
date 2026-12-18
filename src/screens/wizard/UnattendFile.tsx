@@ -1,0 +1,63 @@
+import { useState } from 'react'
+import { Download } from 'lucide-react'
+import { Button } from '../../components/controls'
+import { buildUnattend } from '../../core/unattend'
+import { validateSettings } from '../../core/validate'
+import { useSetup } from '../../state/SetupContext'
+import { useUi } from '../../state/UiContext'
+
+const FILE_NAME = 'autounattend.xml'
+
+/** 지금 설정으로 만든 무인 설치 응답 파일을 보여 주고 저장한다. */
+export function UnattendFile() {
+  const { config, log } = useSetup()
+  const { notify } = useUi()
+  const [open, setOpen] = useState(false)
+  const error = validateSettings(config)
+  const hasPassword = config.unattended && config.account === 'local' && !!config.password
+
+  const save = () => {
+    const url = URL.createObjectURL(new Blob([buildUnattend(config)], { type: 'application/xml' }))
+    const link = document.createElement('a')
+    link.href = url
+    link.download = FILE_NAME
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+    log('info', `${FILE_NAME} 파일을 만들었습니다.`)
+    notify(`${FILE_NAME} 파일을 저장합니다.`)
+  }
+
+  return (
+    <section className="block">
+      <h2>무인 설치 파일</h2>
+      <p className="block-lead">
+        위 설정을 담은 파일입니다. Windows 설치 USB의 맨 위 폴더에 넣으면 USB로 설치할 때도 똑같이 적용됩니다.
+      </p>
+      <ul className="unattend-notes">
+        <li>디스크를 지우는 명령은 넣지 않습니다. USB로 설치할 때 디스크는 직접 골라야 합니다.</li>
+        {hasPassword && (
+          <li>
+            <strong>비밀번호가 암호화되지 않은 채 들어갑니다.</strong> 파일을 다른 사람과 공유하지 말고, 설치가 끝나면 지우세요.
+          </li>
+        )}
+      </ul>
+      <div className="unattend-actions">
+        <Button onClick={save} disabled={!!error} aria-describedby="unattend-error">
+          <Download aria-hidden="true" />
+          파일 저장
+        </Button>
+        <Button variant="quiet" aria-expanded={open && !error} disabled={!!error} onClick={() => setOpen(!open)}>
+          {open ? '내용 닫기' : '내용 보기'}
+        </Button>
+      </div>
+      <p className="hint" id="unattend-error" aria-live="polite">
+        {error && `먼저 위 설정을 확인해 주세요. ${error}`}
+      </p>
+      {open && !error && (
+        <pre className="unattend-code" tabIndex={0} aria-label={`${FILE_NAME} 내용`}>
+          {buildUnattend({ ...config, password: config.password && '(숨김)' })}
+        </pre>
+      )}
+    </section>
+  )
+}

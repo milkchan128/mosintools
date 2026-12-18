@@ -3,11 +3,11 @@ import { DiskStrip } from '../../components/DiskStrip'
 import { selectedApps, windowsName } from '../../core/buildTasks'
 import { effectiveScope, eraseSummary, partitionName, planErase } from '../../core/diskPlan'
 import { formatGb } from '../../core/format'
+import { activePrefs, manualSteps } from '../../core/unattend'
 import { languageName } from '../../core/windowsImage'
 import { disks } from '../../data/mock'
-import { driverModes, prefLabels } from '../../data/prefs'
+import { driverModes } from '../../data/prefs'
 import { useSetup } from '../../state/SetupContext'
-import type { PrefKey } from '../../types'
 import type { StepProps } from './Wizard'
 
 export function StepReview({ goTo }: StepProps) {
@@ -17,7 +17,13 @@ export function StepReview({ goTo }: StepProps) {
   const plan = planErase(disk, scope)
   const { erased, usedGb } = eraseSummary(plan)
   const targets = erased.map(partitionName).join(', ')
-  const prefs = (Object.keys(config.prefs) as PrefKey[]).filter((k) => config.prefs[k])
+  const prefs = activePrefs(config)
+  const manual = manualSteps(config)
+  const account = !config.unattended
+    ? '계정은 설치 후 직접 만들기'
+    : config.account === 'local'
+      ? `로컬 계정 ${config.accountName.trim()}`
+      : 'Microsoft 계정으로 로그인'
   const apps = selectedApps(config)
 
   const rows = [
@@ -29,10 +35,20 @@ export function StepReview({ goTo }: StepProps) {
     },
     {
       step: 2,
+      term: '설치 방식',
+      value: manual.length ? '일부는 직접 진행' : '완전 무인 설치',
+      detail: manual.length
+        ? `직접 해야 하는 일: ${manual.join(', ')}`
+        : '재부팅한 뒤 바탕 화면이 나올 때까지 직접 누를 화면이 없습니다.',
+    },
+    {
+      step: 2,
       term: '기본 설정',
-      value:
-        config.account === 'local' ? `로컬 계정 ${config.accountName.trim()}` : 'Microsoft 계정으로 로그인',
-      detail: [`PC 이름 ${config.pcName.trim() || '자동'}`, ...prefs.map((k) => prefLabels[k])].join(', '),
+      value: `${account}, PC 이름 ${config.pcName.trim() || '자동'}`,
+      detail: [
+        ...prefs.map((item) => item.label),
+        ...(config.removeApps.length ? [`기본 앱 ${config.removeApps.length}개 제외`] : []),
+      ].join(', '),
     },
     {
       step: 3,

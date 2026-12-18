@@ -12,6 +12,7 @@ import { prepareTasks, setupTasks, windowsName, winpeTasks } from '../core/build
 import { TaskQueue } from '../core/taskQueue'
 import { chooseIso } from '../core/windowsImage'
 import { sampleIso } from '../data/mock'
+import { defaultPrefs } from '../data/prefs'
 import { createMockInstaller } from '../services/mockInstaller'
 import type { Scenario } from '../services/mockInstaller'
 import type { LogEntry, LogLevel, Phase, SetupConfig, Task } from '../types'
@@ -20,18 +21,20 @@ export const defaultConfig: SetupConfig = {
   iso: null,
   imageIndex: 0,
   language: 'ko-KR',
+  unattended: true,
   account: 'local',
   accountName: 'user',
+  password: '',
+  passwordConfirm: '',
+  autoLogon: true,
   pcName: '',
-  prefs: {
-    showExtensions: true,
-    showHidden: false,
-    taskbarLeft: false,
-    darkMode: false,
-    disableAds: true,
-    minimalDiagnostics: true,
-    neverSleep: false,
-  },
+  productKey: '',
+  timeZone: 'Korea Standard Time',
+  region: 'ko-KR',
+  keyboard: 'ko-KR',
+  koreanKeyboard: '2',
+  prefs: defaultPrefs,
+  removeApps: [],
   appIds: ['chrome', 'kakaotalk', 'potplayer', 'bandizip'],
   driverMode: 'auto',
   networkFirst: true,
