@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod activation;
 mod desktop;
 mod finish;
 mod packages;
@@ -203,6 +204,23 @@ fn open_network_settings() -> Text<()> {
     tools::run("cmd.exe", &["/c", "start", "ms-settings:network"]).map(|_| ())
 }
 
+/* ── 정품 인증 ── */
+
+#[tauri::command]
+async fn license_status() -> Text<activation::Status> {
+    blocking(activation::status).await
+}
+
+#[tauri::command]
+async fn activate_windows(key: Option<String>) -> Result<()> {
+    blocking(move || exclusive(|| activation::activate(key.as_deref()))).await
+}
+
+#[tauri::command]
+fn open_activation_settings() -> Text<()> {
+    tools::run("cmd.exe", &["/c", "start", "ms-settings:activation"]).map(|_| ())
+}
+
 /* ── 로그: 한 줄에 JSON 하나 ── */
 
 const LOG_FILE: &str = "app.log";
@@ -269,6 +287,9 @@ fn main() {
             wifi_connect,
             wifi_allow_location,
             open_network_settings,
+            license_status,
+            activate_windows,
+            open_activation_settings,
             append_log,
             read_logs,
             clear_logs

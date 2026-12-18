@@ -8,6 +8,7 @@ import type { Task, TaskSpec } from '../types'
 import { setupTasks } from './buildTasks'
 import { eraseSummary, planErase, planReplaceWindows, selectedDisk } from './diskPlan'
 import { formatGb, formatMb, formatTime } from './format'
+import { channelName, firmwareEdition, formatKey } from './license'
 import { filledCount, layMosaic } from './mosaic'
 import { InstallError, summarize, TaskQueue } from './taskQueue'
 import { validateAccountName, validateDisk, validateIso, validatePcName } from './validate'
@@ -27,6 +28,20 @@ describe('앱 목록', () => {
   it('같은 앱을 두 번 넣지 않고, 빈 분류가 없다', () => {
     expect(new Set(apps.map((a) => a.id)).size).toBe(apps.length)
     expect(categories.filter((c) => !apps.some((a) => a.category === c.id))).toEqual([])
+  })
+})
+
+describe('정품 인증', () => {
+  it('붙여 넣은 제품 키를 다섯 자리씩 끊는다', () => {
+    expect(formatKey(' aaaaa bbbbb-ccccc\nddddd12345 ')).toBe('AAAAA-BBBBB-CCCCC-DDDDD-12345')
+    expect(formatKey('aaaaab')).toBe('AAAAA-B')
+    expect(formatKey('')).toBe('')
+  })
+  it('메인보드 키 설명에서 에디션을 찾고, 모르는 형식은 비워 둔다', () => {
+    expect(firmwareEdition('[4.0] Professional OEM:DM')).toBe('Professional')
+    expect(firmwareEdition('[4.0] CoreSingleLanguage OEM:DM')).toBe('CoreSingleLanguage')
+    expect(firmwareEdition('')).toBe('')
+    expect(channelName('OEM:DM')).toContain('OEM')
   })
 })
 

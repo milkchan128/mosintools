@@ -1,5 +1,5 @@
 import type { MouseEvent, ReactNode } from 'react'
-import { House, MonitorDown, Package, Settings as SettingsIcon } from 'lucide-react'
+import { BadgeCheck, House, MonitorDown, Package, Settings as SettingsIcon } from 'lucide-react'
 import { summarize } from '../core/taskQueue'
 import { useSetup, useTasks } from '../state/SetupContext'
 import { hrefFor, useUi } from '../state/UiContext'
@@ -11,6 +11,7 @@ const items: { screen: Screen; label: string; icon: ReactNode }[] = [
   { screen: 'home', label: '홈', icon: <House aria-hidden="true" /> },
   { screen: 'reinstall', label: 'Windows 재설치', icon: <MonitorDown aria-hidden="true" /> },
   { screen: 'manage', label: '드라이버 및 앱', icon: <Package aria-hidden="true" /> },
+  { screen: 'activation', label: '정품 인증', icon: <BadgeCheck aria-hidden="true" /> },
   { screen: 'settings', label: '설정', icon: <SettingsIcon aria-hidden="true" /> },
 ]
 

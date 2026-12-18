@@ -24,6 +24,10 @@ USB, SD 카드, 저장소 공간, 동적 디스크, MBR 디스크에는 설치�
 
 코드 서명 인증서가 없어서 설치할 때 SmartScreen 경고가 나올 수 있습니다.
 
+## 정품 인증
+
+‘정품 인증’ 탭에서 Windows 인증 상태를 확인하고, 메인보드에 저장된 키나 가지고 있는 제품 키로 인증할 수 있습니다. 제품 키는 MosinTools에 저장하지 않습니다.
+
 ## 개발
 
 필요한 것: Node.js 22 이상, Rust(stable, MSVC), Visual Studio Build Tools의 C++ 도구

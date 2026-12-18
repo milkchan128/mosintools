@@ -246,3 +246,111 @@
   font-size: 15px;
   font-weight: 700;
 }
+
+/* ── 정품 인증 ── */
+
+.edition-note {
+  margin-top: 12px;
+}
+
+.license {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  margin-top: 24px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.license-mark {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--raised);
+  color: var(--ink-2);
+  animation: rise var(--slow) var(--ease) backwards;
+}
+
+.license-mark .lucide {
+  width: 24px;
+  height: 24px;
+}
+
+.license[data-state='done'] .license-mark {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.license[data-state='needed'] .license-mark {
+  background: var(--danger-soft);
+  color: var(--danger-ink);
+}
+
+.license-facts {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 12px 40px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.license-facts dt {
+  color: var(--ink-3);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.license-facts dd {
+  font-weight: 500;
+}
+
+.license-row {
+  min-height: 0;
+  padding: 0;
+}
+
+.license-row + .field-error {
+  margin-top: 12px;
+}
+
+.license-form {
+  display: grid;
+  grid-template-columns: minmax(0, 400px) auto;
+  justify-content: start;
+  gap: 8px;
+}
+
+.license-form .field {
+  justify-items: stretch;
+}
+
+.license-form .input {
+  font-variant-numeric: tabular-nums;
+}
+
+.license-form > .btn {
+  align-self: start;
+  margin-top: 28px;
+}
+
+@container app (max-width: 600px) {
+  .license-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .license-form > .btn {
+    justify-self: start;
+    margin-top: 0;
+  }
+
+  .license-row {
+    flex-direction: column;
+    align-items: start;
+    gap: 12px;
+  }
+}

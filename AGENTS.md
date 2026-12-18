@@ -21,6 +21,7 @@ src-tauri/
 ├─ src/finish.rs         # 새 Windows 뒷정리, Windows Update 드라이버
 ├─ src/desktop.rs        # 탐색기 확인, 다시 열기
 ├─ src/wifi.rs           # Wi-Fi 목록·연결, 위치 권한
+├─ src/activation.rs     # 정품 인증 상태, 제품 키 등록
 ├─ src/packages.rs       # winget, 인터넷 확인
 └─ installer-hooks.nsh   # 재설치용 설치 파일 보관
 crates/
@@ -60,6 +61,7 @@ prototype/               # 이전 화면 프로토타입 (빌드와 무관)
 - 탐색기를 끝내면 반드시 다시 열기 (taskkill 뒤에는 저절로 켜지지 않음)
 - Edge를 막아도 앱이 쓰는 WebView2는 유지, Edge 제거 프로그램은 무인 실행 불가
 - Wi-Fi 목록용 위치 권한은 마칠 때 원래대로, 비밀번호와 이름은 로그 금지
+- 정품 인증은 사용자의 정품 키만 사용 (KMS 서버 지정·공개 키 인증 금지), 전체 키는 로그에 남기지 않음
 - WinPE 화면은 WinPE 기본 DLL만 사용, 그리기가 느리면 간격을 늘림
 - 재설치 시험은 가상 머신에서만
 - 색: 보라 = 선택·새로 설치, 빨강 = 삭제·오류, 값은 `tokens.css`만 사용

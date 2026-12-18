@@ -93,6 +93,18 @@ export interface WifiRequest {
   password: string
 }
 
+export interface LicenseStatus {
+  /** Windows의 LicenseStatus. 1이면 인증된 상태다. */
+  status: number
+  channel: string
+  keyEnd: string
+  /** 기간이 정해진 라이선스에만 있다. */
+  minutesLeft: number
+  /** 메인보드에 저장된 키의 끝 다섯 자리 */
+  firmwareKeyEnd: string
+  firmwareEdition: string
+}
+
 export interface SavedLog {
   at: string
   level: 'info' | 'warn' | 'error'
@@ -123,6 +135,10 @@ export const api = {
   wifiConnect: (request: WifiRequest) => invoke<void>('wifi_connect', { request }),
   wifiAllowLocation: () => invoke<void>('wifi_allow_location'),
   openNetworkSettings: () => invoke<void>('open_network_settings'),
+  licenseStatus: () => invoke<LicenseStatus>('license_status'),
+  /** 키가 null이면 메인보드에 저장된 키를 쓴다. */
+  activateWindows: (key: string | null) => invoke<void>('activate_windows', { key }),
+  openActivationSettings: () => invoke<void>('open_activation_settings'),
   appendLog: (entry: SavedLog) => invoke<void>('append_log', { entry }),
   readLogs: () => invoke<SavedLog[]>('read_logs'),
   clearLogs: () => invoke<void>('clear_logs'),
@@ -136,6 +152,8 @@ export function errorText(error: unknown): string {
   if (isTaskError(error)) return `${error.reason} ${error.action}`.trim()
   return error instanceof Error ? error.message : String(error)
 }
+
+export const errorCode = (error: unknown) => (isTaskError(error) ? error.code : '')
 
 /** 작업 하나를 Rust에 맡긴다. 재부팅해야 적용되는 작업이면 true를 돌려준다. */
 export const runTask: TaskRunner = async (task, onProgress) => {

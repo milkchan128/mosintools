@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import type { ThemeChoice } from '../types'
 
-export type Screen = 'home' | 'reinstall' | 'manage' | 'settings'
+export type Screen = 'home' | 'reinstall' | 'manage' | 'activation' | 'settings'
 
 export interface Route {
   screen: Screen
@@ -26,7 +26,7 @@ interface UiValue {
 }
 
 const UiContext = createContext<UiValue | null>(null)
-const SCREENS: Screen[] = ['home', 'reinstall', 'manage', 'settings']
+const SCREENS: Screen[] = ['home', 'reinstall', 'manage', 'activation', 'settings']
 const THEME_KEY = 'mosintools.theme'
 
 export function hrefFor(screen: Screen, param?: string) {

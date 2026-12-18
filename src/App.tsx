@@ -5,6 +5,7 @@ import { Sidebar } from './components/Sidebar'
 import { TitleBar } from './components/TitleBar'
 import { Toaster } from './components/Toaster'
 import { summarize } from './core/taskQueue'
+import { Activation } from './screens/Activation'
 import { Home } from './screens/Home'
 import { Manage } from './screens/Manage'
 import { NewWindows } from './screens/NewWindows'
@@ -22,7 +23,7 @@ function Reinstall() {
   return <Wizard />
 }
 
-const screens = { home: Home, reinstall: Reinstall, manage: Manage, settings: Settings }
+const screens = { home: Home, reinstall: Reinstall, manage: Manage, activation: Activation, settings: Settings }
 
 /** 준비만 하고 앱을 닫았을 때 남은 파일을 정리할지 묻는다. */
 function LeftoverDialog() {
