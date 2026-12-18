@@ -6,9 +6,10 @@ import { TitleBar } from './components/TitleBar'
 import { api, errorText } from './services/api'
 import type { SavedLog } from './services/api'
 import { updateOnStart } from './services/updater'
+import { coverScreen, uncoverScreen } from './services/window'
 import { loadPc } from './state/device'
 import { SetupProvider } from './state/SetupContext'
-import type { ResumeConfig } from './state/SetupContext'
+import type { ResumeConfig } from './core/buildTasks'
 import { UiProvider } from './state/UiContext'
 import type { DriverMode } from './types'
 
@@ -22,10 +23,11 @@ const driverModes: DriverMode[] = ['auto', 'backup', 'windows-update', 'none']
 
 function readResume(value: Awaited<ReturnType<typeof api.loadResume>>): ResumeConfig | null {
   if (!value) return null
-  const { appIds, driverMode } = (value.config ?? {}) as Partial<ResumeConfig>
+  const { appIds, driverMode, refreshDesktop } = (value.config ?? {}) as Partial<ResumeConfig>
   return {
     appIds: Array.isArray(appIds) ? appIds.filter((id) => typeof id === 'string') : [],
     driverMode: driverModes.find((m) => m === driverMode) ?? 'none',
+    refreshDesktop: refreshDesktop === true,
   }
 }
 
@@ -34,6 +36,8 @@ export function Boot() {
   const [data, setData] = useState<BootData>()
   const [message, setMessage] = useState('PC 정보를 읽고 있습니다')
   const [error, setError] = useState<string>()
+  /** 새 Windows에서 이어 하는 중이면 처음부터 화면 전체를 덮는다. */
+  const [covered, setCovered] = useState(false)
   const started = useRef(false)
 
   const start = useCallback(async () => {
@@ -41,6 +45,12 @@ export function Boot() {
     try {
       const [saved, leftover, logs] = await Promise.all([api.loadResume(), api.hasLeftover(), api.readLogs()])
       const resume = readResume(saved)
+      if (resume) {
+        setCovered(true)
+        setMessage('새 Windows를 확인하고 있습니다')
+        // 덮지 못해도 설정은 이어 갈 수 있다.
+        await coverScreen().catch(() => {})
+      }
       // 재설치를 잇는 중에는 앱을 바꾸지 않는다.
       const update = async () => {
         if (resume || leftover) return
@@ -60,6 +70,8 @@ export function Boot() {
       setData({ resume, leftover, logs })
     } catch (cause) {
       setError(errorText(cause))
+      setCovered(false)
+      await uncoverScreen().catch(() => {})
     }
   }, [])
 
@@ -71,8 +83,8 @@ export function Boot() {
 
   if (!data) {
     return (
-      <div className="app">
-        <TitleBar />
+      <div className={covered ? 'app boot-cover' : 'app'}>
+        {!covered && <TitleBar />}
         <main className="boot">
           <Mark size={64} />
           {error ? (

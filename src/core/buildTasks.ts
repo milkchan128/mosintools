@@ -48,21 +48,33 @@ export const appTask = (app: AppItem): TaskSpec =>
 export const driverTask = (update: { id: string; title: string; model: string }): TaskSpec =>
   task('driver', update.id, { title: update.title, detail: update.model, weight: 10 })
 
-/** 네트워크가 먼저 잡혀야 앱을 받을 수 있으므로 드라이버를 앞에 둔다. */
-export function setupTasks(config: Pick<SetupConfig, 'appIds' | 'driverMode'>): TaskSpec[] {
-  const { driverMode } = config
+/** 재설치하기 전에 정해 새 Windows로 넘기는 설정 */
+export type ResumeConfig = Pick<SetupConfig, 'appIds' | 'driverMode'> & {
+  /** 첫 로그인 때 바꾼 화면 설정이 있어 탐색기를 다시 열어야 하는지 */
+  refreshDesktop: boolean
+}
+
+/** 네트워크가 먼저 잡혀야 앱을 받을 수 있으므로 가져온 드라이버, 인터넷 확인, 내려받기 순서로 둔다. */
+export function setupTasks(config: ResumeConfig): TaskSpec[] {
+  const { driverMode, refreshDesktop } = config
+  const apps = selectedApps(config)
+  const updates = driverMode === 'auto' || driverMode === 'windows-update'
   const driver = (target: string, title: string, detail: string, weight: number): TaskSpec => ({
     ...task('finish', target, { title, detail, weight }),
     group: 'driver',
   })
   return [
+    task('finish', refreshDesktop ? 'desktop-refresh' : 'desktop', { title: '바탕 화면 준비', detail: '작업 표시줄과 바탕 화면이 열렸는지 확인하고 화면 설정을 적용합니다.', weight: 2 }),
     task('finish', 'cleanup', { title: '설치 뒷정리', detail: '임시 공간을 지우고 C: 크기와 드라이브 문자를 원래대로 되돌립니다.', weight: 3 }),
     ...(keepsDrivers(driverMode)
       ? [driver('driver-restore', '가져온 드라이버 확인', '이전 Windows에서 가져온 드라이버를 장치에 연결합니다.', 3)]
       : []),
-    ...(driverMode === 'auto' || driverMode === 'windows-update'
+    ...(updates || apps.length
+      ? [task('finish', 'network', { title: '인터넷 연결 확인', detail: '드라이버와 앱을 받을 수 있는지 확인합니다.', weight: 2 })]
+      : []),
+    ...(updates
       ? [driver('driver-update', 'Windows Update 드라이버', '빠지거나 오래된 드라이버를 찾아 설치합니다.', 15)]
       : []),
-    ...selectedApps(config).map(appTask),
+    ...apps.map(appTask),
   ]
 }

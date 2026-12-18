@@ -1,0 +1,320 @@
+/* ── 새 Windows를 설정하는 동안 화면 전체를 덮는 애니메이션 ── */
+
+.cover {
+  position: fixed;
+  z-index: 50;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 24px;
+  padding: clamp(20px, 4vh, 48px) clamp(24px, 5vw, 88px);
+  overflow: hidden;
+  color: var(--ink);
+  isolation: isolate;
+}
+
+.cover-canvas {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.cover > :not(.cover-canvas) {
+  transition:
+    opacity var(--slow) var(--ease),
+    transform var(--slow) var(--ease);
+}
+
+.cover[data-leaving] > :not(.cover-canvas) {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+.cover-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cover-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.cover-body {
+  display: grid;
+  align-items: center;
+  gap: clamp(24px, 5vw, 80px);
+  min-height: 0;
+}
+
+.cover-body[data-network] {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 460px);
+}
+
+.cover-figure {
+  margin-left: -0.05em;
+  font-size: clamp(88px, 19vh, 208px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.cover-figure > span:last-child {
+  color: var(--accent-ink);
+  font-size: 0.42em;
+  font-weight: 500;
+}
+
+.cover h1 {
+  margin-top: 16px;
+  font-size: clamp(28px, 4.4vh, 44px);
+}
+
+.cover-detail {
+  min-height: 32px;
+  margin-top: 8px;
+  color: var(--ink-2);
+  font-size: 18px;
+}
+
+.cover-foot {
+  display: grid;
+  gap: 16px;
+}
+
+.cover-foot .hint {
+  color: var(--ink-2);
+}
+
+/* 앱 아이콘: 기다리는 동안 흐리고, 설치하는 동안 떠 있고, 끝나면 또렷하게 내려앉는다 */
+
+.cover-dock {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 64px;
+}
+
+.cover-dock img {
+  display: block;
+  object-fit: contain;
+  opacity: 0.28;
+  filter: grayscale(1);
+  transition:
+    opacity var(--slow) var(--ease),
+    filter var(--slow) var(--ease);
+}
+
+.cover-dock :is([data-status='running'], [data-status='done']) img {
+  opacity: 1;
+  filter: none;
+}
+
+.cover-dock [data-status='running'] img {
+  animation: dock-float 1.6s ease-in-out infinite alternate;
+}
+
+.cover-dock [data-status='done'] img {
+  animation: dock-land 520ms var(--ease);
+}
+
+.cover-dock [data-status='failed'] img {
+  border-radius: 8px;
+  opacity: 0.6;
+  filter: none;
+  outline: 2px solid var(--danger-ink);
+  outline-offset: 3px;
+}
+
+.cover-more {
+  color: var(--ink-3);
+  font-size: 14px;
+}
+
+@keyframes dock-float {
+  to {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes dock-land {
+  from {
+    transform: translateY(-14px);
+  }
+  60% {
+    transform: translateY(2px);
+  }
+}
+
+/* PC 정보를 읽는 동안에도 같은 어두운 화면으로 시작한다 */
+.boot-cover {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+/* ── 인터넷 연결 ── */
+
+.network {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  max-height: 100%;
+  padding: 24px;
+  overflow: hidden auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.page > .network {
+  margin-top: 24px;
+}
+
+.network-state {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink-2);
+}
+
+.network-denied {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--raised);
+}
+
+.wifi-list {
+  max-height: min(44vh, 420px);
+  margin: 0 -12px;
+  overflow-y: auto;
+}
+
+.wifi-list > li {
+  animation: rise var(--slow) var(--ease) calc(var(--i, 0) * var(--stagger)) backwards;
+}
+
+.wifi-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  text-align: left;
+  transition: background-color var(--fast) var(--ease);
+}
+
+.wifi-row:is(:hover:enabled, [aria-expanded='true']) {
+  background: var(--raised);
+}
+
+.wifi-row:focus-visible {
+  outline-offset: -2px;
+}
+
+.wifi-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wifi-lock {
+  width: 14px;
+  height: 14px;
+  color: var(--ink-3);
+}
+
+.wifi-form {
+  display: grid;
+  gap: 12px;
+  padding: 12px 12px 16px 42px;
+}
+
+.wifi-form > .btn {
+  justify-self: start;
+}
+
+.wifi-password {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 8px;
+}
+
+.wifi-password > .btn {
+  margin-top: 26px;
+}
+
+.network-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.wifi-pulse {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--accent-ink);
+}
+
+.wifi-pulse::before,
+.wifi-pulse::after {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--accent-ink);
+  border-radius: 50%;
+  content: '';
+  animation: wifi-ring 1.8s var(--ease) infinite;
+}
+
+.wifi-pulse::after {
+  animation-delay: 900ms;
+}
+
+@keyframes wifi-ring {
+  from {
+    opacity: 0.8;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+}
+
+@media (max-width: 900px) {
+  .cover-body[data-network] {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    overflow-y: auto;
+  }
+
+  .cover-body[data-network] .cover-figure {
+    font-size: 64px;
+  }
+
+  .cover-body .network {
+    max-height: none;
+  }
+
+  .cover-dock {
+    display: none;
+  }
+}

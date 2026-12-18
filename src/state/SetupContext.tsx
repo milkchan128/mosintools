@@ -10,9 +10,10 @@ import {
 } from 'react'
 import type { ReactNode } from 'react'
 import { keepsDrivers, prepareTasks, setupTasks, windowsName } from '../core/buildTasks'
+import type { ResumeConfig } from '../core/buildTasks'
 import { effectiveScope, selectedDisk } from '../core/diskPlan'
 import { TaskQueue } from '../core/taskQueue'
-import { buildUnattend } from '../core/unattend'
+import { buildUnattend, refreshesDesktop } from '../core/unattend'
 import { defaultConfig } from '../data/prefs'
 import { api, errorText, runTask } from '../services/api'
 import type { SavedLog } from '../services/api'
@@ -38,14 +39,14 @@ interface SetupValue {
   /** 준비한 파일을 지우고 디스크를 원래대로 되돌린다. 실패하면 이유를 돌려준다. */
   cleanUp: () => Promise<string | undefined>
   finishSetup: () => Promise<void>
+  /** 새 Windows를 설정하는 애니메이션이 화면 전체를 덮고 있는지 */
+  covered: boolean
+  setCovered: (covered: boolean) => void
   queues: Queues
   logs: LogEntry[]
   log: (level: LogLevel, message: string) => void
   clearLogs: () => void
 }
-
-/** 재설치하기 전에 정해 새 Windows로 넘긴 설정 */
-export type ResumeConfig = Pick<SetupConfig, 'appIds' | 'driverMode'>
 
 const SetupContext = createContext<SetupValue | null>(null)
 
@@ -56,10 +57,13 @@ interface ProviderProps {
 }
 
 export function SetupProvider({ resume, savedLogs, children }: ProviderProps) {
-  const [config, setConfig] = useState<SetupConfig>(() => ({ ...defaultConfig, ...resume }))
+  const [config, setConfig] = useState<SetupConfig>(() =>
+    resume ? { ...defaultConfig, appIds: resume.appIds, driverMode: resume.driverMode } : defaultConfig,
+  )
   const [reached, setReached] = useState(1)
   const [phase, setPhase] = useState<Phase>(resume ? 'setup' : 'configure')
   const [cleaning, setCleaning] = useState(false)
+  const [covered, setCovered] = useState(!!resume)
   const [logs, setLogs] = useState<LogEntry[]>(() =>
     savedLogs.map((entry, id) => ({ ...entry, id, at: new Date(entry.at) })),
   )
@@ -119,7 +123,7 @@ export function SetupProvider({ resume, savedLogs, children }: ProviderProps) {
       keepDrivers: keepsDrivers(driverMode),
       layeredDriver: config.keyboard === 'ko-KR' ? Number(config.koreanKeyboard) : null,
       unattendXml: buildUnattend(config, 'app'),
-      resume: { appIds, driverMode } satisfies ResumeConfig,
+      resume: { appIds, driverMode, refreshDesktop: refreshesDesktop(config) } satisfies ResumeConfig,
     })
     queues.prepare.load(prepareTasks(config))
     setPhase('prepare')
@@ -173,12 +177,14 @@ export function SetupProvider({ resume, savedLogs, children }: ProviderProps) {
       cleaning,
       cleanUp,
       finishSetup,
+      covered,
+      setCovered,
       queues,
       logs,
       log,
       clearLogs,
     }),
-    [config, updateConfig, reached, reach, phase, startPrepare, cleaning, cleanUp, finishSetup, queues, logs, log, clearLogs],
+    [config, updateConfig, reached, reach, phase, startPrepare, cleaning, cleanUp, finishSetup, covered, queues, logs, log, clearLogs],
   )
   return <SetupContext value={value}>{children}</SetupContext>
 }

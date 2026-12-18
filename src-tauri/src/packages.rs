@@ -1,9 +1,10 @@
 //! winget으로 앱을 확인하고 설치한다.
 
-use crate::tools::{fail, percent, powershell, run_with, Result};
+use crate::tools::{fail, percent, powershell, run_with, Result, TaskError};
 use serde::Serialize;
 use std::collections::HashMap;
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 #[derive(Serialize, Default, Clone)]
@@ -77,7 +78,10 @@ pub fn installed(ids: &[String]) -> std::result::Result<HashMap<String, Package>
     Ok(found)
 }
 
-fn online() -> bool {
+/// 사용자가 인터넷 없이 계속하기를 골랐는지. 남은 작업이 저마다 오래 기다리지 않게 한다.
+pub static OFFLINE: AtomicBool = AtomicBool::new(false);
+
+pub fn online() -> bool {
     use std::net::{TcpStream, ToSocketAddrs};
     ("cdn.winget.microsoft.com", 443)
         .to_socket_addrs()
@@ -86,17 +90,29 @@ fn online() -> bool {
         .is_some_and(|a| TcpStream::connect_timeout(&a, Duration::from_secs(5)).is_ok())
 }
 
+fn offline() -> TaskError {
+    fail("MT-2101", "인터넷에 연결되지 않았습니다.", "Wi-Fi나 랜선을 연결한 뒤 다시 시도해 주세요.")
+}
+
 pub fn wait_online(limit: Duration) -> Result<()> {
     let start = Instant::now();
     while !online() {
-        if start.elapsed() > limit {
-            return Err(fail(
-                "MT-2101",
-                "인터넷에 연결되지 않았습니다.",
-                "Wi-Fi나 랜선을 연결한 뒤 다시 시도해 주세요.",
-            ));
+        if OFFLINE.load(Ordering::SeqCst) || start.elapsed() > limit {
+            return Err(offline());
         }
         std::thread::sleep(Duration::from_secs(3));
+    }
+    Ok(())
+}
+
+/// 연결되거나 사용자가 건너뛸 때까지 기다린다. 화면에서는 그동안 Wi-Fi를 고를 수 있다.
+pub fn wait_for_network() -> Result<()> {
+    OFFLINE.store(false, Ordering::SeqCst);
+    while !online() {
+        if OFFLINE.load(Ordering::SeqCst) {
+            return Err(offline());
+        }
+        std::thread::sleep(Duration::from_secs(1));
     }
     Ok(())
 }

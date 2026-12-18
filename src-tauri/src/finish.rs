@@ -1,8 +1,10 @@
 //! 새 Windows에서 이어서 하는 일과 Windows Update 드라이버
 
-use crate::packages::wait_online;
+use crate::desktop;
+use crate::packages::{wait_for_network, wait_online};
 use crate::prepare::remove_staging;
 use crate::tools::*;
+use crate::wifi;
 use mosin_plan::{PartitionRef, StageResult, RESULT_FILE};
 use serde_json::Value;
 use std::fs;
@@ -17,6 +19,7 @@ pub fn load() -> Option<Value> {
 }
 
 pub fn done() {
+    wifi::restore_location();
     for name in [RESUME_FILE, RESULT_FILE, "MosinTools-setup.exe"] {
         let _ = fs::remove_file(data_dir().join(name));
     }
@@ -24,7 +27,14 @@ pub fn done() {
 
 pub fn run_task(id: &str, report: &dyn Fn(f64)) -> Result<bool> {
     match id {
+        "desktop" => desktop::ensure(Duration::from_secs(20)).map(|_| false),
+        "desktop-refresh" => desktop::refresh().map(|_| false),
         "cleanup" => clean().map(|_| false),
+        "network" => {
+            let online = wait_for_network();
+            wifi::restore_location();
+            online.map(|_| false)
+        }
         "driver-restore" => restored().map(|_| false),
         "driver-update" => update_drivers(&[], report),
         _ => Err(fail("MT-3000", "알 수 없는 작업입니다.", "")),

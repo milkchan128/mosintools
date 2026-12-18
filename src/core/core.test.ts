@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { appIcon } from '../components/AppIcon'
-import { apps } from '../data/catalog'
+import { apps, categories } from '../data/catalog'
 import { defaultConfig } from '../data/prefs'
 import { setDevice } from '../state/device'
 import { installSampleDevice, sampleDisks, samplePc } from '../test/fixtures'
@@ -8,6 +8,7 @@ import type { Task, TaskSpec } from '../types'
 import { setupTasks } from './buildTasks'
 import { eraseSummary, planErase, planReplaceWindows, selectedDisk } from './diskPlan'
 import { formatGb, formatMb, formatTime } from './format'
+import { filledCount, layMosaic } from './mosaic'
 import { InstallError, summarize, TaskQueue } from './taskQueue'
 import { validateAccountName, validateDisk, validateIso, validatePcName } from './validate'
 
@@ -16,8 +17,26 @@ const roles = (list: { role: string }[]) => list.map((p) => p.role)
 
 beforeEach(installSampleDevice)
 
-it('모든 앱에 아이콘이 있다', () => {
-  expect(apps.filter((a) => !appIcon(a.id)).map((a) => a.id)).toEqual([])
+describe('앱 목록', () => {
+  it('모든 앱에 아이콘이 있다', () => {
+    expect(apps.filter((a) => !appIcon(a.id)).map((a) => a.id)).toEqual([])
+  })
+  it('같은 앱을 두 번 넣지 않고, 빈 분류가 없다', () => {
+    expect(new Set(apps.map((a) => a.id)).size).toBe(apps.length)
+    expect(categories.filter((c) => !apps.some((a) => a.category === c.id))).toEqual([])
+  })
+})
+
+describe('마무리 화면의 모자이크', () => {
+  it('진행률만큼 아래부터 채우고 끝나면 빈칸이 없다', () => {
+    const mosaic = layMosaic(1920, 1080)
+    const { columns, rows, size, order } = mosaic
+    expect(new Set(order).size).toBe(columns * rows)
+    expect(columns * size).toBeGreaterThanOrEqual(1920)
+    expect(Math.floor(order[0] / columns)).toBeGreaterThan(rows - 4)
+    expect(Math.floor(order[order.length - 1] / columns)).toBeLessThan(4)
+    expect([0, 1].map((p) => filledCount(mosaic, p))).toEqual([0, order.length])
+  })
 })
 
 describe('디스크 삭제 범위', () => {
@@ -51,13 +70,19 @@ describe('디스크 삭제 범위', () => {
 })
 
 describe('새 Windows에서 할 일', () => {
-  const targets = (driverMode: typeof defaultConfig.driverMode) =>
-    setupTasks({ appIds: ['Git.Git', '없는 앱'], driverMode }).map((t) => t.target)
+  const targets = (driverMode: typeof defaultConfig.driverMode, appIds = ['Git.Git', '없는 앱']) =>
+    setupTasks({ appIds, driverMode, refreshDesktop: false }).map((t) => t.target)
   it('고른 드라이버 방법에 맞는 작업만 앱보다 먼저 한다', () => {
-    expect(targets('auto')).toEqual(['cleanup', 'driver-restore', 'driver-update', 'Git.Git'])
-    expect(targets('backup')).toEqual(['cleanup', 'driver-restore', 'Git.Git'])
-    expect(targets('windows-update')).toEqual(['cleanup', 'driver-update', 'Git.Git'])
-    expect(targets('none')).toEqual(['cleanup', 'Git.Git'])
+    expect(targets('auto')).toEqual(['desktop', 'cleanup', 'driver-restore', 'network', 'driver-update', 'Git.Git'])
+    expect(targets('backup')).toEqual(['desktop', 'cleanup', 'driver-restore', 'network', 'Git.Git'])
+    expect(targets('windows-update')).toEqual(['desktop', 'cleanup', 'network', 'driver-update', 'Git.Git'])
+    expect(targets('none')).toEqual(['desktop', 'cleanup', 'network', 'Git.Git'])
+  })
+  it('받을 것이 없으면 인터넷을 기다리지 않는다', () => {
+    expect(targets('backup', [])).toEqual(['desktop', 'cleanup', 'driver-restore'])
+  })
+  it('화면 설정을 바꿨으면 탐색기를 다시 연다', () => {
+    expect(setupTasks({ appIds: [], driverMode: 'none', refreshDesktop: true })[0].target).toBe('desktop-refresh')
   })
 })
 

@@ -46,6 +46,10 @@ const CONTINUE = [
   'cmd.exe /c start "" "C:\\Program Files\\MosinTools\\MosinTools.exe"',
 ]
 
+/** 첫 로그인 때 바꾼 화면 설정은 탐색기를 다시 열어야 보인다. */
+export const refreshesDesktop = (config: SetupConfig) =>
+  activePrefs(config).some((item) => item.commands.some((c) => c.stage === 'logon' && c.run.includes('HKCU')))
+
 /** 설치 중에 사용자가 직접 해야 하는 일. 비어 있으면 완전 무인 설치다. */
 export function manualSteps(config: SetupConfig): string[] {
   const steps: string[] = []
@@ -133,9 +137,12 @@ export function buildUnattend(config: SetupConfig, target: 'usb' | 'app' = 'usb'
   ]
   const logon = at('logon')
   if (local) logon.push('net.exe accounts /maxpwage:unlimited')
-  // 첫 로그인 때 바꾼 화면 설정은 탐색기를 다시 열어야 보인다.
-  if (logon.some((command) => command.includes('HKCU'))) logon.push('taskkill.exe /f /im explorer.exe')
+  // 강제로 끝낸 탐색기는 Windows가 다시 열지 않아 바탕 화면이 사라진다. 끝냈을 때만 직접 연다.
+  // 앱으로 설치할 때는 앱이 바탕 화면을 확인하며 다시 연다.
   if (target === 'app') logon.push(...CONTINUE)
+  else if (refreshesDesktop(config)) {
+    logon.push('cmd.exe /c "taskkill.exe /f /im explorer.exe && start C:\\Windows\\explorer.exe"')
+  }
 
   const component = (id: string, content: Node[]): Node[] =>
     content.length

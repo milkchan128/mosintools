@@ -48,7 +48,7 @@ export function StepSettings({ showErrors }: StepProps) {
           </p>
           {config.unattended && local && (
             <p className="hint">
-              무선 인터넷만 쓰는 PC는 바탕 화면이 나온 뒤 Wi-Fi에 연결해야 앱 설치를 이어갑니다.
+              무선 인터넷만 쓰는 PC는 새 Windows가 켜진 뒤 MosinTools 화면에서 Wi-Fi를 고르면 이어서 설치합니다.
             </p>
           )}
         </fieldset>

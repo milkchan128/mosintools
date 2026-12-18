@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { Power, RotateCw } from 'lucide-react'
+import { Maximize2, Power, RotateCw } from 'lucide-react'
 import { Button, Segmented } from '../components/controls'
+import { NetworkPanel } from '../components/NetworkPanel'
 import { Count, QueueStrip, TaskRow } from '../components/progress'
 import { UnknownDevices } from '../components/UnknownDevices'
 import { summarize } from '../core/taskQueue'
@@ -9,6 +10,7 @@ import { useDevice } from '../state/device'
 import { useSetup, useTasks } from '../state/SetupContext'
 import { useUi } from '../state/UiContext'
 import type { Task } from '../types'
+import { useWaitingForNetwork } from './SetupCover'
 
 type Filter = 'all' | 'app' | 'driver' | 'failed'
 
@@ -16,10 +18,11 @@ const matches = (task: Task, filter: Filter) =>
   filter === 'all' || (filter === 'failed' ? task.status === 'failed' : task.group === filter)
 
 export function NewWindows() {
-  const { config, queues, finishSetup, log } = useSetup()
+  const { config, queues, finishSetup, log, covered, setCovered } = useSetup()
   const { pc, unknown } = useDevice()
   const { navigate, notify } = useUi()
   const tasks = useTasks(queues.setup)
+  const waiting = useWaitingForNetwork(tasks) && !covered
   const [filter, setFilter] = useState<Filter>('all')
   const { total, done, failed, current, finished } = summarize(tasks)
   const count = (f: Filter) => tasks.filter((t) => matches(t, f)).length
@@ -86,6 +89,8 @@ export function NewWindows() {
         )}
       </p>
 
+      {waiting && <NetworkPanel />}
+
       {needsReboot && (
         <div className="notice reveal">
           <Power aria-hidden="true" />
@@ -145,6 +150,12 @@ export function NewWindows() {
         <Button variant="quiet" onClick={() => navigate('settings', 'logs')}>
           로그 보기
         </Button>
+        {!finished && (
+          <Button onClick={() => setCovered(true)}>
+            <Maximize2 aria-hidden="true" />
+            전체 화면으로 보기
+          </Button>
+        )}
         {failed > 0 && (
           <Button onClick={retryFailed}>
             <RotateCw aria-hidden="true" className="icon-spin-hover" />

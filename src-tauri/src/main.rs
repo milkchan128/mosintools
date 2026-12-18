@@ -1,10 +1,12 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod desktop;
 mod finish;
 mod packages;
 mod prepare;
 mod system;
 mod tools;
+mod wifi;
 
 use serde_json::Value;
 use std::collections::HashMap;
@@ -162,6 +164,45 @@ fn finish_resume() {
     finish::done();
 }
 
+/// 설치 도중 다른 프로그램이 탐색기를 닫았어도 바탕 화면이 남게 한다.
+#[tauri::command]
+async fn ensure_desktop() -> Result<()> {
+    blocking(|| desktop::ensure(std::time::Duration::from_secs(3))).await
+}
+
+/* ── 네트워크 ── */
+
+#[tauri::command]
+async fn is_online() -> bool {
+    blocking(packages::online).await
+}
+
+/// 인터넷을 기다리지 않고 남은 작업을 계속한다.
+#[tauri::command]
+fn skip_network() {
+    packages::OFFLINE.store(true, Ordering::SeqCst);
+}
+
+#[tauri::command]
+async fn wifi_list() -> wifi::WifiList {
+    blocking(wifi::list).await
+}
+
+#[tauri::command]
+async fn wifi_connect(request: wifi::Request) -> Result<()> {
+    blocking(move || wifi::connect(&request)).await
+}
+
+#[tauri::command]
+async fn wifi_allow_location() -> Text<()> {
+    blocking(wifi::allow_location).await
+}
+
+#[tauri::command]
+fn open_network_settings() -> Text<()> {
+    tools::run("cmd.exe", &["/c", "start", "ms-settings:network"]).map(|_| ())
+}
+
 /* ── 로그: 한 줄에 JSON 하나 ── */
 
 const LOG_FILE: &str = "app.log";
@@ -221,6 +262,13 @@ fn main() {
             restart_pc,
             load_resume,
             finish_resume,
+            ensure_desktop,
+            is_online,
+            skip_network,
+            wifi_list,
+            wifi_connect,
+            wifi_allow_location,
+            open_network_settings,
             append_log,
             read_logs,
             clear_logs

@@ -10,6 +10,7 @@ import { Manage } from './screens/Manage'
 import { NewWindows } from './screens/NewWindows'
 import { Prepare } from './screens/Prepare'
 import { Settings } from './screens/Settings'
+import { SetupCover } from './screens/SetupCover'
 import { Wizard } from './screens/wizard/Wizard'
 import { useSetup } from './state/SetupContext'
 import { useUi } from './state/UiContext'
@@ -48,7 +49,7 @@ function LeftoverDialog() {
 
 export function App({ leftover }: { leftover: boolean }) {
   const { route, notify } = useUi()
-  const { phase, queues } = useSetup()
+  const { phase, queues, covered } = useSetup()
   const main = useRef<HTMLElement>(null)
   const mounted = useRef(false)
   const Current = screens[route.screen]
@@ -86,7 +87,7 @@ export function App({ leftover }: { leftover: boolean }) {
         본문으로 건너뛰기
       </a>
       <TitleBar />
-      <div className="app-body">
+      <div className="app-body" inert={covered}>
         <Sidebar />
         <main id="main" ref={main} tabIndex={-1} className="main">
           <div className="screen" key={screenKey}>
@@ -94,6 +95,7 @@ export function App({ leftover }: { leftover: boolean }) {
           </div>
         </main>
       </div>
+      {covered && <SetupCover />}
       {leftover && <LeftoverDialog />}
       <Toaster />
     </div>

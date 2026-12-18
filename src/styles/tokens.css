@@ -45,7 +45,9 @@
 }
 
 :root[data-theme='dark'],
-.hero {
+.hero,
+.cover,
+.boot-cover {
   color-scheme: dark;
 
   --chrome: #0c0c0d;

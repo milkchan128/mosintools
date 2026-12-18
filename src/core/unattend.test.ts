@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { builtInApps, defaultConfig, defaultPrefs, prefItems } from '../data/prefs'
 import { installSampleDevice, sampleIso } from '../test/fixtures'
 import type { PrefKey, SetupConfig } from '../types'
-import { activePrefs, buildUnattend, manualSteps } from './unattend'
+import { activePrefs, buildUnattend, manualSteps, refreshesDesktop } from './unattend'
 import { validateSettings } from './validate'
 import { chooseIso } from './windowsImage'
 
@@ -72,7 +72,7 @@ describe('MosinTools로 재설치할 때 쓰는 응답 파일', () => {
     const xml = buildUnattend(base, 'app')
     expect(xml).not.toContain('pass="windowsPE"')
     const install = xml.indexOf('MosinTools-setup.exe&quot; /S')
-    expect(install).toBeGreaterThan(xml.indexOf('explorer.exe'))
+    expect(install).toBeGreaterThan(0)
     expect(xml.indexOf('MosinTools.exe&quot;', install + 10)).toBeGreaterThan(install)
     expect(buildUnattend(base)).not.toContain('MosinTools')
   })
@@ -82,6 +82,36 @@ describe('MosinTools로 재설치할 때 쓰는 응답 파일', () => {
   it('제품 키는 사용자가 넣었을 때만 쓴다', () => {
     expect(buildUnattend(base, 'app')).not.toContain('ProductKey')
     expect(buildUnattend({ ...base, productKey }, 'app')).toContain(`<ProductKey>${productKey}</ProductKey>`)
+  })
+})
+
+describe('탐색기 다시 열기', () => {
+  const dark = { ...base, prefs: { ...base.prefs, darkMode: true } }
+  it('탐색기를 끝내면 반드시 다시 연다', () => {
+    const kill = buildUnattend(dark).match(/<CommandLine>(.*taskkill.*)<\/CommandLine>/)?.[1]
+    expect(kill).toContain('&amp;&amp; start C:\\Windows\\explorer.exe')
+    expect(buildUnattend(base)).not.toContain('taskkill')
+  })
+  it('앱으로 설치할 때는 끝내지 않고 앱에 맡긴다', () => {
+    expect(buildUnattend(dark, 'app')).not.toContain('explorer.exe')
+    expect(refreshesDesktop(dark)).toBe(true)
+    expect(refreshesDesktop(base)).toBe(false)
+  })
+})
+
+describe('Edge와 관리자 권한', () => {
+  const on = { ...base, prefs: { ...base.prefs, blockEdge: true, disableUac: true } }
+  it('고르기 전에는 바꾸지 않는다', () => {
+    expect(buildUnattend(base)).not.toMatch(/EnableLUA|EdgeUpdate/)
+  })
+  it('Edge를 지우고 막지만 앱이 쓰는 WebView2는 건드리지 않는다', () => {
+    const xml = buildUnattend(on, 'app')
+    expect(xml).toContain('DoNotUpdateToEdgeWithChromium')
+    expect(xml).toContain('rd /s /q &quot;C:\\Program Files (x86)\\Microsoft\\Edge&quot;')
+    expect(xml).not.toMatch(/EdgeWebView|F3017226|InstallDefault/)
+  })
+  it('UAC를 끈다', () => {
+    expect(buildUnattend(on)).toMatch(/EnableLUA \/t REG_DWORD \/d 0/)
   })
 })
 
@@ -100,8 +130,10 @@ describe('무인 설치 상태', () => {
     expect(validateSettings({ ...base, accountName: 'minji', pcName: 'MINJI' })).toBeTruthy()
     expect(validateSettings({ ...base, accountName: '', unattended: false })).toBeUndefined()
   })
-  it('암호화와 요구 사양 우회는 사용자가 켜기 전에는 꺼져 있다', () => {
+  it('보안을 낮추거나 기본 앱을 빼는 설정은 사용자가 켜기 전에는 꺼져 있다', () => {
     expect(defaultPrefs.preventEncryption).toBe(false)
     expect(defaultPrefs.bypassRequirements).toBe(false)
+    expect(defaultPrefs.disableUac).toBe(false)
+    expect(defaultPrefs.blockEdge).toBe(false)
   })
 })

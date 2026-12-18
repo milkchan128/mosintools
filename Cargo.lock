@@ -2013,7 +2013,7 @@ dependencies = [
 
 [[package]]
 name = "mosin-pe"
-version = "0.1.1"
+version = "0.2.5"
 dependencies = [
  "mosin-plan",
  "serde_json",
@@ -2022,14 +2022,14 @@ dependencies = [
 
 [[package]]
 name = "mosin-plan"
-version = "0.1.1"
+version = "0.2.5"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "mosintools"
-version = "0.1.1"
+version = "0.2.5"
 dependencies = [
  "base64 0.22.1",
  "mosin-plan",
@@ -2042,6 +2042,7 @@ dependencies = [
  "tauri-plugin-process",
  "tauri-plugin-single-instance",
  "tauri-plugin-updater",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

@@ -69,6 +69,30 @@ export interface PrepareRequest {
   resume: unknown
 }
 
+export interface WifiNetwork {
+  /** SSID 바이트를 16진수로 적은 값 */
+  id: string
+  name: string
+  signal: number
+  security: 'open' | 'owe' | 'wep' | 'wpa' | 'wpa2' | 'wpa3' | 'enterprise'
+  connected: boolean
+}
+
+export interface WifiList {
+  adapter: boolean
+  /** 위치 권한이 없어 Windows가 목록을 주지 않는 상태 */
+  denied: boolean
+  radioOff: boolean
+  networks: WifiNetwork[]
+}
+
+export interface WifiRequest {
+  id: string | null
+  name: string
+  security: WifiNetwork['security'] | null
+  password: string
+}
+
 export interface SavedLog {
   at: string
   level: 'info' | 'warn' | 'error'
@@ -92,6 +116,13 @@ export const api = {
   restartPc: () => invoke<void>('restart_pc'),
   loadResume: () => invoke<{ windowsName?: string; config?: unknown } | null>('load_resume'),
   finishResume: () => invoke<void>('finish_resume'),
+  ensureDesktop: () => invoke<void>('ensure_desktop'),
+  isOnline: () => invoke<boolean>('is_online'),
+  skipNetwork: () => invoke<void>('skip_network'),
+  wifiList: () => invoke<WifiList>('wifi_list'),
+  wifiConnect: (request: WifiRequest) => invoke<void>('wifi_connect', { request }),
+  wifiAllowLocation: () => invoke<void>('wifi_allow_location'),
+  openNetworkSettings: () => invoke<void>('open_network_settings'),
   appendLog: (entry: SavedLog) => invoke<void>('append_log', { entry }),
   readLogs: () => invoke<SavedLog[]>('read_logs'),
   clearLogs: () => invoke<void>('clear_logs'),
