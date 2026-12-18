@@ -1,5 +1,6 @@
 import { useDeferredValue, useState } from 'react'
 import { Search } from 'lucide-react'
+import { AppIcon } from '../../components/AppIcon'
 import { Button, vars } from '../../components/controls'
 import { Count } from '../../components/progress'
 import { apps, categories } from '../../data/catalog'
@@ -77,9 +78,7 @@ export function StepApps() {
           {visible.map((app, i) => (
             <li key={app.id} style={vars({ '--i': Math.min(i, 8) })}>
               <label className="app-row">
-                <span className="app-letter" aria-hidden="true">
-                  {app.name[0]}
-                </span>
+                <AppIcon id={app.id} />
                 <span className="app-text">
                   <span className="app-name" translate="no">{app.name}</span>
                   <span className="hint">{app.summary}</span>

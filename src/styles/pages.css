@@ -49,6 +49,13 @@
   opacity: 0.6;
 }
 
+.manage-name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
 .manage-version {
   color: var(--ink-2);
   font-size: 13px;

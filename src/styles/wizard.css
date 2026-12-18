@@ -369,34 +369,15 @@
   background: var(--accent-soft);
 }
 
-.app-letter {
-  display: grid;
+.app-icon {
   flex: none;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 8px;
-  background: var(--raised);
-  color: var(--ink-2);
-  font-size: 16px;
-  font-weight: 700;
-  transition:
-    background-color var(--mid) var(--ease),
-    color var(--mid) var(--ease),
-    transform var(--mid) var(--ease);
+  width: 36px;
+  height: 36px;
+  transition: transform var(--mid) var(--ease);
 }
 
-.app-row:hover .app-letter {
-  background: var(--raised-strong);
-}
-
-.app-row:active .app-letter {
+.app-row:active .app-icon {
   transform: scale(0.94);
-}
-
-.app-row:has(:checked) .app-letter {
-  background: var(--accent);
-  color: var(--on-accent);
 }
 
 .app-text {

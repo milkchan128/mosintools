@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Download } from 'lucide-react'
+import { AppIcon } from '../components/AppIcon'
 import { Button, Segmented, vars } from '../components/controls'
 import { Count, QueueStrip, StatusGlyph, TaskRow } from '../components/progress'
 import { UnknownDevices } from '../components/UnknownDevices'
@@ -15,6 +16,8 @@ type RowState = 'current' | 'update' | 'none' | 'unknown'
 
 interface Row {
   id: string
+  /** 앱에만 있다. */
+  appId?: string
   name: string
   about: string
   version: string
@@ -41,6 +44,7 @@ function useRows(): Record<'apps' | 'drivers', Row[]> {
     const state = !packages.data ? 'unknown' : !found ? 'none' : found.available ? 'update' : 'current'
     return {
       id: `app-${app.id}`,
+      appId: app.id,
       name: app.name,
       about: app.summary,
       version: found?.installed ?? '',
@@ -196,9 +200,12 @@ export function Manage() {
                     }
                   />
                 )}
-                <span className="app-text">
-                  <span className="app-name" translate="no">{r.name}</span>
-                  <span className="hint">{r.about}</span>
+                <span className="manage-name">
+                  {r.appId && <AppIcon id={r.appId} />}
+                  <span className="app-text">
+                    <span className="app-name" translate="no">{r.name}</span>
+                    <span className="hint">{r.about}</span>
+                  </span>
                 </span>
                 <span className="manage-version num">
                   {r.next && !installed ? (

@@ -1,4 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
+import { appIcon } from '../components/AppIcon'
+import { apps } from '../data/catalog'
 import { defaultConfig } from '../data/prefs'
 import { setDevice } from '../state/device'
 import { installSampleDevice, sampleDisks, samplePc } from '../test/fixtures'
@@ -13,6 +15,10 @@ const [system, storage, usb] = sampleDisks
 const roles = (list: { role: string }[]) => list.map((p) => p.role)
 
 beforeEach(installSampleDevice)
+
+it('모든 앱에 아이콘이 있다', () => {
+  expect(apps.filter((a) => !appIcon(a.id)).map((a) => a.id)).toEqual([])
+})
 
 describe('디스크 삭제 범위', () => {
   it('Windows 파티션만 지우면 C:만 삭제 대상이다', () => {
