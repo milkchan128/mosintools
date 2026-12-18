@@ -9,7 +9,7 @@ src/                     # 화면 (React)
 │  ├─ api.ts             # Rust 명령 호출 지점
 │  ├─ isoReader.ts       # ISO(UDF) → install.wim/esd 정보
 │  └─ updater.ts, window.ts  # 앱 업데이트, 전체 화면 전환
-├─ state/                # device(PC 정보), SetupContext(선택·단계·큐), UiContext
+├─ state/                # device(PC 정보), SetupContext(선택·단계·큐), isoDownload, UiContext
 ├─ data/                 # catalog(winget 앱), prefs(설정과 적용 명령)
 ├─ assets/apps/          # 앱 아이콘 (파일 이름 = winget ID)
 ├─ screens/SetupCover.tsx  # 마무리 전체 화면 애니메이션, NetworkPanel(Wi-Fi) 표시
@@ -17,6 +17,7 @@ src/                     # 화면 (React)
 src-tauri/
 ├─ src/main.rs           # 명령 등록, 작업 잠금, 로그
 ├─ src/system.rs         # PC·디스크·드라이버 읽기, 설치 불가 디스크 판단
+├─ src/iso.rs            # Windows ISO 주소 찾기, 이어받기, 해시 확인
 ├─ src/prepare.rs        # 재부팅 전 준비 5단계, 취소, 재부팅
 ├─ src/finish.rs         # 새 Windows 뒷정리, Windows Update 드라이버
 ├─ src/desktop.rs        # 탐색기 확인, 다시 열기
@@ -34,6 +35,7 @@ prototype/               # 이전 화면 프로토타입 (빌드와 무관)
 ```
 
 ### Flow
+- ISO: 버전 선택 → 숨긴 창(Microsoft 다운로드 페이지) → 링크·SHA-256 → .part 이어받기 → 확인 → isoReader
 - 준비: 마법사 → SetupContext → start_prepare → verify → copy-iso → drivers → environment → reboot
 - 설치: 지금 재부팅 → BCD bootsequence → WinPE(mosin-pe) → plan.json → 포맷 → DISM → bcdboot
 - 이어하기: unattend FirstLogonCommands → 앱 설치·실행 → resume.json → 바탕 화면 → 뒷정리 → 인터넷·Wi-Fi → 드라이버 → 앱
@@ -41,6 +43,7 @@ prototype/               # 이전 화면 프로토타입 (빌드와 무관)
 
 ### Dependencies
 - Tauri 2 (updater, dialog, process, single-instance): 앱, 업데이트
+- reqwest(native-tls): ISO 다운로드
 - windows-sys: WinPE 화면, 디스크 조회, Wi-Fi
 - React, Vite, lucide-react, pretendard: 화면
 - Windows 내장 도구: DISM, bcdedit, bcdboot, diskpart, pnputil, winget
@@ -48,6 +51,8 @@ prototype/               # 이전 화면 프로토타입 (빌드와 무관)
 ### Decisions & Constraints
 - UEFI, GPT, x64만 지원하고 나머지는 시작 전에 차단
 - "지금 재부팅" 전에는 자료와 기본 부팅 설정을 바꾸지 않고, 모두 되돌릴 수 있어야 함
+- ISO는 Microsoft 서버에서만 받고, 링크는 24시간만 유효해 저장하지 않음
+- ISO 창에는 앱 권한(capabilities)을 주지 않음, 기존 파일은 덮어쓰지 않음
 - 포맷 대상은 디스크 번호가 아니라 GPT GUID와 크기로 확인
 - 지금 부팅에 쓰는 EFI 파티션은 전체 삭제여도 유지
 - 포맷 직전 기본 부팅을 WinPE로 바꿔 전원이 꺼져도 이어짐
