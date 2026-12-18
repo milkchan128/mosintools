@@ -148,11 +148,7 @@
 }
 
 .winpe-boot .mark {
-  stroke-width: 2;
-}
-
-.winpe-boot .mark path {
-  animation: draw 1800ms var(--ease) 200ms backwards;
+  --mark-time: 1000ms;
 }
 
 .winpe-inner {

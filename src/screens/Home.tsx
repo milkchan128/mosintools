@@ -23,7 +23,7 @@ export function Home() {
     <div className="page home">
       <header className="home-head">
         <h1 translate="no">
-          <Mark size={36} />
+          <Mark size={48} />
           MosinTools
         </h1>
         <p>USB 없이 Windows를 다시 설치하고, 쓰던 앱과 드라이버까지 이어서 설치합니다.</p>

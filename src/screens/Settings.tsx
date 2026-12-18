@@ -196,7 +196,7 @@ export function Settings() {
         <h2>프로그램 정보</h2>
         <div className="about-row">
           <span className="about-mark">
-            <Mark size={28} />
+            <Mark size={32} />
           </span>
           <div>
             <p className="about-name" translate="no">

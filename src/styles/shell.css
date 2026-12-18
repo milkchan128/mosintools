@@ -56,11 +56,6 @@
   font-weight: 500;
 }
 
-.titlebar-name .mark {
-  width: 14px;
-  height: 14px;
-}
-
 .proto-button {
   display: flex;
   align-items: center;

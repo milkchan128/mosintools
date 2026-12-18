@@ -42,7 +42,7 @@ export function WinPe() {
   if (booting) {
     return (
       <main className="winpe winpe-boot" id="main">
-        <Mark size={72} />
+        <Mark size={80} />
         <p role="status">WinPE를 불러오는 중…</p>
       </main>
     )
