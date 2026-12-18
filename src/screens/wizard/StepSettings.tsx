@@ -1,15 +1,16 @@
-import { ChevronDown, Info } from 'lucide-react'
+import { Info } from 'lucide-react'
 import { OptionRow, Segmented, SelectField, SwitchRow, TextField } from '../../components/controls'
-import { isAvailable, manualSteps } from '../../core/unattend'
+import { manualSteps } from '../../core/unattend'
 import {
   validateAccountName,
   validatePasswordConfirm,
   validatePcName,
   validateProductKey,
 } from '../../core/validate'
-import { builtInApps, koreanKeyboards, locales, prefGroups, timeZones } from '../../data/prefs'
+import { koreanKeyboards, locales, timeZones } from '../../data/prefs'
 import { useSetup } from '../../state/SetupContext'
 import { DesktopPreview } from './DesktopPreview'
+import { PrefGroups } from './PrefGroups'
 import { UnattendFile } from './UnattendFile'
 import type { StepProps } from './Wizard'
 
@@ -17,13 +18,6 @@ export function StepSettings({ showErrors }: StepProps) {
   const { config, updateConfig } = useSetup()
   const steps = manualSteps(config)
   const local = config.account === 'local'
-
-  const toggleApp = (id: string) =>
-    updateConfig({
-      removeApps: config.removeApps.includes(id)
-        ? config.removeApps.filter((a) => a !== id)
-        : [...config.removeApps, id],
-    })
 
   return (
     <div className="with-aside">
@@ -189,53 +183,7 @@ export function StepSettings({ showErrors }: StepProps) {
 
         <section className="block">
           <h2>세부 설정</h2>
-          {prefGroups.map((group, i) => {
-            const items = group.items.filter((item) => isAvailable(item, config))
-            const on = items.filter((item) => config.prefs[item.key]).length
-            return (
-              <details className="pref-group" key={group.title} open={i === 0}>
-                <summary>
-                  <span className="pref-title">{group.title}</span>
-                  <span className="hint num">
-                    {items.length}개 중 {on}개 켬
-                  </span>
-                  <ChevronDown aria-hidden="true" />
-                </summary>
-                <div className="row-list">
-                  {items.map((item) => (
-                    <SwitchRow
-                      key={item.key}
-                      label={item.label}
-                      description={item.description}
-                      checked={config.prefs[item.key]}
-                      onChange={(value) => updateConfig({ prefs: { ...config.prefs, [item.key]: value } })}
-                    />
-                  ))}
-                </div>
-              </details>
-            )
-          })}
-          <details className="pref-group">
-            <summary>
-              <span className="pref-title">설치하지 않을 기본 앱</span>
-              <span className="hint num">{config.removeApps.length}개 선택</span>
-              <ChevronDown aria-hidden="true" />
-            </summary>
-            <p className="hint">고른 앱은 새 Windows에서 빠집니다. 필요하면 Microsoft Store에서 다시 받을 수 있습니다.</p>
-            <div className="chips">
-              {builtInApps.map((app) => (
-                <button
-                  key={app.id}
-                  type="button"
-                  className="chip"
-                  aria-pressed={config.removeApps.includes(app.id)}
-                  onClick={() => toggleApp(app.id)}
-                >
-                  {app.name}
-                </button>
-              ))}
-            </div>
-          </details>
+          <PrefGroups />
         </section>
 
         <UnattendFile />

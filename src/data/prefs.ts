@@ -45,9 +45,17 @@ const CONTENT = 'Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryMa
 const POLICY = 'SOFTWARE\\Policies\\Microsoft'
 const CONTROL = 'SYSTEM\\CurrentControlSet\\Control'
 
-export const prefGroups: { title: string; items: PrefItem[] }[] = [
+export interface PrefGroup {
+  title: string
+  /** 바탕 화면 미리보기에서 바로 확인할 수 있는 설정 */
+  visible?: boolean
+  items: PrefItem[]
+}
+
+export const prefGroups: PrefGroup[] = [
   {
     title: '화면과 탐색기',
+    visible: true,
     items: [
       {
         key: 'showExtensions',
@@ -89,6 +97,7 @@ export const prefGroups: { title: string; items: PrefItem[] }[] = [
   },
   {
     title: '작업 표시줄',
+    visible: true,
     items: [
       {
         key: 'taskbarLeft',

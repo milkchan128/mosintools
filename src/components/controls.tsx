@@ -176,7 +176,9 @@ interface DialogProps {
   title: string
   children: ReactNode
   confirmLabel: string
-  cancelLabel: string
+  /** 없으면 확인 단추만 보여 주고, 바깥을 눌러도 닫힌다. */
+  cancelLabel?: string
+  size?: 'md' | 'lg' | 'xl'
   tone?: 'primary' | 'danger'
   onConfirm: () => void
   onClose: () => void
@@ -188,6 +190,7 @@ export function Dialog({
   children,
   confirmLabel,
   cancelLabel,
+  size = 'md',
   tone = 'primary',
   onConfirm,
   onClose,
@@ -203,11 +206,17 @@ export function Dialog({
   }, [open])
 
   return (
-    <dialog ref={ref} className="dialog" aria-labelledby={titleId} onClose={onClose}>
+    <dialog
+      ref={ref}
+      className={`dialog dialog-${size}`}
+      aria-labelledby={titleId}
+      closedby={cancelLabel ? 'closerequest' : 'any'}
+      onClose={onClose}
+    >
       <h2 id={titleId}>{title}</h2>
       <div className="dialog-body">{children}</div>
       <div className="dialog-actions">
-        <Button onClick={onClose}>{cancelLabel}</Button>
+        {cancelLabel && <Button onClick={onClose}>{cancelLabel}</Button>}
         <Button variant={tone} onClick={onConfirm}>
           {confirmLabel}
         </Button>

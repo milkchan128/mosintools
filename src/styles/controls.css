@@ -560,6 +560,30 @@ label:active > :is(.radio, .check):enabled {
     display var(--mid) allow-discrete;
 }
 
+.dialog-lg {
+  width: min(560px, calc(100vw - 32px));
+}
+
+.dialog-xl {
+  width: min(960px, calc(100vw - 32px));
+}
+
+/* 내용이 길면 제목과 단추는 두고 가운데만 스크롤한다. */
+:is(.dialog-lg, .dialog-xl)[open] {
+  display: flex;
+  flex-direction: column;
+  max-height: min(720px, calc(100vh - 32px));
+}
+
+:is(.dialog-lg, .dialog-xl) .dialog-body {
+  display: block;
+  flex: 1;
+  min-height: 0;
+  margin-inline: -24px;
+  padding-inline: 24px;
+  overflow-y: auto;
+}
+
 .dialog[open] {
   opacity: 1;
   transform: none;
@@ -598,6 +622,10 @@ label:active > :is(.radio, .check):enabled {
   gap: 8px;
   margin: 8px 0 24px;
   color: var(--ink-2);
+}
+
+.dialog .switch-label {
+  color: var(--ink);
 }
 
 .dialog-actions {
