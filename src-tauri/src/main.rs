@@ -1,0 +1,230 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+mod finish;
+mod packages;
+mod prepare;
+mod system;
+mod tools;
+
+use serde_json::Value;
+use std::collections::HashMap;
+use std::fs::{self, File};
+use std::io::{BufRead, Read, Seek, SeekFrom, Write};
+use std::path::Path;
+use std::sync::atomic::Ordering;
+use std::sync::Mutex;
+use tauri::ipc::{Channel, Response};
+use tauri::Manager;
+use tools::{fail, Result, CANCEL};
+
+type Text<T> = std::result::Result<T, String>;
+
+/// 오래 걸리는 일이 화면을 멈추지 않게 다른 스레드에서 실행한다.
+async fn blocking<T: Send + 'static>(work: impl FnOnce() -> T + Send + 'static) -> T {
+    tauri::async_runtime::spawn_blocking(work).await.expect("작업 스레드 오류")
+}
+
+/* ── 정보 읽기 ── */
+
+#[tauri::command]
+async fn get_pc() -> Text<Value> {
+    blocking(system::pc).await
+}
+
+#[tauri::command]
+async fn get_disks() -> Text<Vec<system::DiskInfo>> {
+    blocking(system::disks).await
+}
+
+#[tauri::command]
+async fn get_drivers() -> Text<Value> {
+    blocking(system::drivers).await
+}
+
+#[tauri::command]
+async fn get_packages(ids: Vec<String>) -> Text<HashMap<String, packages::Package>> {
+    blocking(move || packages::installed(&ids)).await
+}
+
+#[tauri::command]
+async fn search_driver_updates() -> Text<Value> {
+    blocking(finish::search_drivers).await
+}
+
+/* ── 파일 ── */
+
+fn has_extension(path: &str, extension: &str) -> bool {
+    Path::new(path).extension().is_some_and(|e| e.eq_ignore_ascii_case(extension))
+}
+
+#[tauri::command]
+async fn iso_size(path: String) -> Text<u64> {
+    if !has_extension(&path, "iso") {
+        return Err("ISO 파일이 아닙니다.".into());
+    }
+    blocking(move || fs::metadata(&path).map(|m| m.len()).map_err(|e| e.to_string())).await
+}
+
+/// ISO의 일부만 읽는다. 다른 파일은 열 수 없다.
+#[tauri::command]
+async fn read_iso(path: String, start: u64, length: u32) -> Text<Response> {
+    if !has_extension(&path, "iso") || length > 32 * 1024 * 1024 {
+        return Err("읽을 수 없는 범위입니다.".into());
+    }
+    let read = move || -> std::io::Result<Vec<u8>> {
+        let mut data = vec![0u8; length as usize];
+        let mut file = File::open(&path)?;
+        file.seek(SeekFrom::Start(start))?;
+        file.read_exact(&mut data)?;
+        Ok(data)
+    };
+    blocking(read).await.map(Response::new).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn save_unattend(path: String, content: String) -> Text<()> {
+    if !has_extension(&path, "xml") {
+        return Err("XML 파일로만 저장할 수 있습니다.".into());
+    }
+    blocking(move || fs::write(&path, content).map_err(|e| e.to_string())).await
+}
+
+/* ── 작업 ── */
+
+/// 디스크와 부팅 설정을 바꾸는 일은 한 번에 하나만 한다.
+static WORK: Mutex<()> = Mutex::new(());
+
+fn exclusive<T>(work: impl FnOnce() -> T) -> T {
+    let _guard = WORK.lock().unwrap_or_else(|e| e.into_inner());
+    work()
+}
+
+#[tauri::command]
+fn start_prepare(request: prepare::Request) {
+    prepare::start(request);
+}
+
+/// 작업 하나를 실행한다. 재부팅해야 적용되면 true를 돌려준다.
+#[tauri::command]
+async fn run_task(kind: String, id: String, on_progress: Channel<f64>) -> Result<bool> {
+    blocking(move || {
+        let report = move |p: f64| {
+            let _ = on_progress.send(p);
+        };
+        exclusive(|| match kind.as_str() {
+            "prepare" => prepare::run_step(&id, &report).map(|_| false),
+            "finish" => finish::run_task(&id, &report),
+            "app" => packages::install(&id, &report),
+            "driver" => finish::update_drivers(&[id], &report),
+            _ => Err(fail("MT-0002", "알 수 없는 작업입니다.", "")),
+        })
+    })
+    .await
+}
+
+#[tauri::command]
+fn has_leftover() -> bool {
+    prepare::has_leftover()
+}
+
+#[tauri::command]
+async fn cancel_prepare() -> Result<()> {
+    CANCEL.store(true, Ordering::SeqCst);
+    blocking(|| {
+        exclusive(prepare::cleanup).map_err(|e| {
+            fail(
+                "MT-1701",
+                format!("준비한 파일을 모두 정리하지 못했습니다. ({e})"),
+                "앱을 다시 열면 정리를 다시 시도할 수 있습니다.",
+            )
+        })
+    })
+    .await
+}
+
+#[tauri::command]
+async fn reboot_to_install() -> Result<()> {
+    blocking(|| exclusive(prepare::reboot_to_install)).await
+}
+
+#[tauri::command]
+async fn restart_pc() -> Result<()> {
+    blocking(prepare::restart).await
+}
+
+#[tauri::command]
+fn load_resume() -> Option<Value> {
+    finish::load()
+}
+
+#[tauri::command]
+fn finish_resume() {
+    finish::done();
+}
+
+/* ── 로그: 한 줄에 JSON 하나 ── */
+
+const LOG_FILE: &str = "app.log";
+
+#[tauri::command]
+fn append_log(entry: Value) {
+    let path = tools::data_dir().join(LOG_FILE);
+    if fs::metadata(&path).is_ok_and(|m| m.len() > 1024 * 1024) {
+        let _ = fs::rename(&path, path.with_extension("old.log"));
+    }
+    if let Ok(mut file) = fs::OpenOptions::new().create(true).append(true).open(path) {
+        let _ = writeln!(file, "{entry}");
+    }
+}
+
+#[tauri::command]
+fn read_logs() -> Vec<Value> {
+    let Ok(file) = File::open(tools::data_dir().join(LOG_FILE)) else { return vec![] };
+    let entries: Vec<Value> = std::io::BufReader::new(file)
+        .lines()
+        .map_while(|line| line.ok())
+        .filter_map(|line| serde_json::from_str(&line).ok())
+        .collect();
+    entries[entries.len().saturating_sub(200)..].to_vec()
+}
+
+#[tauri::command]
+fn clear_logs() {
+    let _ = fs::remove_file(tools::data_dir().join(LOG_FILE));
+}
+
+fn main() {
+    tauri::Builder::default()
+        .plugin(tauri_plugin_single_instance::init(|app, _, _| {
+            if let Some(window) = app.get_webview_window("main") {
+                let _ = window.unminimize();
+                let _ = window.set_focus();
+            }
+        }))
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_process::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .invoke_handler(tauri::generate_handler![
+            get_pc,
+            get_disks,
+            get_drivers,
+            get_packages,
+            search_driver_updates,
+            iso_size,
+            read_iso,
+            save_unattend,
+            start_prepare,
+            run_task,
+            has_leftover,
+            cancel_prepare,
+            reboot_to_install,
+            restart_pc,
+            load_resume,
+            finish_resume,
+            append_log,
+            read_logs,
+            clear_logs
+        ])
+        .run(tauri::generate_context!())
+        .expect("MosinTools를 시작하지 못했습니다.");
+}
