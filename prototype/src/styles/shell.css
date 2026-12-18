@@ -1,0 +1,480 @@
+.app {
+  position: relative;
+  display: grid;
+  grid-template-rows: 40px minmax(0, 1fr);
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--chrome);
+  color: var(--ink);
+  container: app / inline-size;
+  transition: background-color var(--slow) var(--ease);
+}
+
+/* 채팅 안에 넣는 단일 HTML은 화면 높이를 알 수 없어 창 크기를 고정한다 */
+[data-artifact] body {
+  background: transparent;
+}
+
+[data-artifact] .app {
+  height: 780px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.skip-link {
+  position: absolute;
+  z-index: 10;
+  top: 4px;
+  left: 8px;
+  padding: 4px 12px;
+  border-radius: 6px;
+  background: var(--solid);
+  color: var(--on-solid);
+  transform: translateY(-48px);
+  transition: transform var(--mid) var(--ease);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* ── 제목 표시줄 ── */
+
+.titlebar {
+  display: flex;
+  align-items: center;
+  padding-left: 16px;
+  user-select: none;
+}
+
+.titlebar-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: auto;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.proto-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  margin-right: 8px;
+  padding: 0 12px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 12px;
+  white-space: nowrap;
+  transition:
+    background-color var(--fast) var(--ease),
+    color var(--fast) var(--ease),
+    transform var(--fast) var(--ease);
+}
+
+.proto-button .lucide {
+  width: 14px;
+  height: 14px;
+  transform-origin: 50% 20%;
+  transition: transform var(--mid) var(--ease);
+}
+
+.proto-button:hover {
+  background: var(--raised);
+  color: var(--ink);
+}
+
+.proto-button:hover .lucide {
+  transform: rotate(-12deg);
+}
+
+.proto-button:active {
+  transform: scale(0.97);
+}
+
+.captions {
+  display: flex;
+  height: 100%;
+}
+
+.caption {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  transition:
+    background-color var(--fast) var(--ease),
+    color var(--fast) var(--ease);
+}
+
+.caption svg {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1;
+  transition: transform var(--fast) var(--ease);
+}
+
+.caption:hover {
+  background: var(--raised-strong);
+}
+
+.caption:last-child:hover {
+  background: #c42b1c;
+  color: #ffffff;
+}
+
+.caption:active svg {
+  transform: scale(0.8);
+}
+
+.caption:focus-visible {
+  outline-offset: -2px;
+}
+
+/* ── 프로토타입 조작판 ── */
+
+.proto-panel {
+  position: fixed;
+  inset: 44px 146px auto auto;
+  width: min(336px, calc(100vw - 32px));
+  max-height: calc(100vh - 64px);
+  margin: 0;
+  padding: 16px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: var(--shadow-float);
+  color: var(--ink);
+  opacity: 0;
+  overscroll-behavior: contain;
+  transform: translateY(-8px) scale(0.98);
+  transform-origin: 80% 0;
+  transition:
+    opacity var(--mid) var(--ease),
+    transform var(--mid) var(--ease),
+    overlay var(--mid) allow-discrete,
+    display var(--mid) allow-discrete;
+}
+
+.proto-panel:popover-open {
+  opacity: 1;
+  transform: none;
+}
+
+@starting-style {
+  .proto-panel:popover-open {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+}
+
+.proto-note {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.proto-group {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.proto-label {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.proto-group .switch-row {
+  min-height: 32px;
+  padding: 4px 0;
+}
+
+.proto-group .switch-label {
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.proto-jumps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.proto-jumps .btn {
+  padding: 4px 0;
+}
+
+/* ── 본문과 주 메뉴 ── */
+
+.app-body {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  min-height: 0;
+  animation: fade var(--slow) var(--ease);
+}
+
+.sidebar {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 12px;
+}
+
+.nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 8px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  transition:
+    background-color var(--fast) var(--ease),
+    color var(--fast) var(--ease);
+}
+
+.nav-item .lucide {
+  transition: transform var(--mid) var(--ease);
+}
+
+.nav-item:hover {
+  background: var(--raised);
+  color: var(--ink);
+}
+
+.nav-item:active .lucide {
+  transform: scale(0.86);
+}
+
+.nav-item[aria-current] {
+  background: transparent;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.nav-item[aria-current] .lucide {
+  color: var(--accent-ink);
+}
+
+.nav-thumb {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  left: 12px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--raised-strong);
+  transform: translateY(calc(var(--index) * 40px));
+  transition: transform 360ms var(--ease);
+}
+
+.nav-thumb::before {
+  position: absolute;
+  top: 10px;
+  left: 0;
+  width: 3px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--accent-ink);
+  content: '';
+}
+
+.job {
+  display: grid;
+  gap: 8px;
+  margin-top: auto;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  animation: rise var(--slow) var(--ease) backwards;
+  transition: background-color var(--fast) var(--ease);
+}
+
+.job:hover {
+  background: var(--raised);
+}
+
+.job-title {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.main {
+  min-width: 0;
+  overflow: auto;
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+  border-top-left-radius: 10px;
+  background: var(--bg);
+  scrollbar-gutter: stable;
+}
+
+.main:has(.wizard) {
+  overflow: hidden;
+  scrollbar-gutter: auto;
+}
+
+.screen:has(.wizard) {
+  height: 100%;
+}
+
+.page {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 40px 48px 48px;
+}
+
+.page-head h1 + p {
+  margin-top: 4px;
+  color: var(--ink-2);
+  font-size: 15px;
+  text-wrap: pretty;
+}
+
+.block {
+  margin-top: 32px;
+}
+
+.block > :is(h2, legend) {
+  margin-bottom: 12px;
+}
+
+.block-lead {
+  margin: -8px 0 12px;
+  color: var(--ink-2);
+}
+
+.list-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.list-head h2 {
+  margin-right: auto;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: 32px;
+}
+
+.toolbar-count {
+  margin-left: auto;
+  color: var(--ink-2);
+}
+
+.toolbar-count strong {
+  color: var(--accent-ink);
+}
+
+/* ── 좁은 창 ── */
+
+@container app (max-width: 860px) {
+  .app-body {
+    grid-template-columns: 60px minmax(0, 1fr);
+  }
+
+  .sidebar {
+    padding: 12px 8px;
+  }
+
+  .nav-thumb {
+    right: 8px;
+    left: 8px;
+  }
+
+  .nav-item {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .nav-item span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .job {
+    display: none;
+  }
+
+  .page {
+    padding: 32px 28px 40px;
+  }
+}
+
+@container app (max-width: 600px) {
+  .app-body {
+    grid-template-rows: minmax(0, 1fr) 60px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sidebar {
+    flex-direction: row;
+    justify-content: space-around;
+    order: 2;
+    padding: 12px;
+    border-top: 1px solid var(--line);
+  }
+
+  .nav-thumb {
+    display: none;
+  }
+
+  .nav-item {
+    flex: 1;
+  }
+
+  .nav-item[aria-current] {
+    background: var(--raised-strong);
+  }
+
+  .main {
+    border-top: 0;
+    border-left: 0;
+    border-radius: 0;
+  }
+
+  .page {
+    padding: 24px 20px 32px;
+  }
+
+  h1 {
+    font-size: 24px;
+  }
+
+  .proto-long {
+    display: none;
+  }
+
+  .caption {
+    width: 36px;
+  }
+}
+
+@media (max-width: 600px) {
+  .proto-panel {
+    right: 16px;
+  }
+}

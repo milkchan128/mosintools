@@ -1,0 +1,88 @@
+/* 색의 의미: 흑백 = 구조와 행동, 보라 = 선택한 것과 새로 들어갈 것, 빨강 = 지워질 것과 오류 */
+:root {
+  color-scheme: light;
+
+  --chrome: #f5f5f6;
+  --bg: #ffffff;
+  --card: #ffffff;
+  --raised: #f1f1f3;
+  --raised-strong: #e6e6e9;
+  --ink: #141416;
+  --ink-2: #4c4c54;
+  --ink-3: #6b6b74;
+  --line: rgb(20 20 22 / 0.1);
+  --line-strong: #8a8a94;
+
+  --solid: #141416;
+  --solid-hover: #33333a;
+  --on-solid: #ffffff;
+
+  --accent: #6b32c9;
+  --accent-hover: #5a27ae;
+  --on-accent: #ffffff;
+  --accent-ink: #6b32c9;
+  --accent-soft: #f2ecfb;
+  --mark: #6b32c9;
+
+  --danger: #c3262b;
+  --danger-hover: #a51d22;
+  --on-danger: #ffffff;
+  --danger-ink: #b42025;
+  --danger-soft: #fcedee;
+  --danger-hatch: rgb(195 38 43 / 0.3);
+
+  --shadow-float: 0 1px 2px rgb(0 0 0 / 0.06), 0 12px 32px rgb(0 0 0 / 0.12);
+  --scrim: rgb(20 20 22 / 0.36);
+
+  --sans: 'Pretendard Variable', Pretendard, 'Segoe UI Variable Text', 'Malgun Gothic', sans-serif;
+  --mono: 'Cascadia Mono', Consolas, 'Pretendard Variable', 'Malgun Gothic', monospace;
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --fast: 140ms;
+  --mid: 220ms;
+  --slow: 420ms;
+  --stagger: 45ms;
+}
+
+:root[data-theme='dark'],
+.app[data-phase='winpe'],
+.hero {
+  color-scheme: dark;
+
+  --chrome: #0c0c0d;
+  --bg: #131314;
+  --card: #1a1a1c;
+  --raised: #242427;
+  --raised-strong: #313136;
+  --ink: #f1f1f3;
+  --ink-2: #b0b0b8;
+  --ink-3: #92929c;
+  --line: rgb(241 241 243 / 0.11);
+  --line-strong: #7b7b86;
+
+  --solid: #f1f1f3;
+  --solid-hover: #d5d5da;
+  --on-solid: #141416;
+
+  --accent: #7a4be0;
+  --accent-hover: #8b60e8;
+  --on-accent: #ffffff;
+  --accent-ink: #bca2f7;
+  --accent-soft: #261d3b;
+  --mark: #8b60e8;
+
+  --danger: #cf3338;
+  --danger-hover: #dd474c;
+  --on-danger: #ffffff;
+  --danger-ink: #f58a8d;
+  --danger-soft: #341a1c;
+  --danger-hatch: rgb(245 138 141 / 0.3);
+
+  --shadow-float: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px rgb(0 0 0 / 0.5);
+  --scrim: rgb(0 0 0 / 0.56);
+}
+
+.app[data-phase='winpe'] {
+  --chrome: #000000;
+  --bg: #000000;
+}

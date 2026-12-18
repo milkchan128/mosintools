@@ -1,0 +1,264 @@
+import { DEFAULT_USER_HIVE, prefItems } from '../data/prefs'
+import type { CommandStage, PrefItem } from '../data/prefs'
+import type { SetupConfig, WindowsArch } from '../types'
+import { selectedImage } from './windowsImage'
+
+/**
+ * 에디션을 고르는 데만 쓰는 공개 설치용 키. 정품 인증은 되지 않는다.
+ * 출처: github.com/cschneegans/unattend-generator (WindowsEdition.json)
+ */
+const installKeys: Record<string, string> = {
+  Core: 'YTMG3-N6DKC-DKB77-7M9GH-8HVX7',
+  CoreN: '4CPRK-NM3K3-X6XXQ-RXX86-WXCHW',
+  CoreSingleLanguage: 'BT79Q-G7N6G-PGBYW-4YWX6-6F4BT',
+  Professional: 'VK7JG-NPHTM-C97JM-9MPGT-3V66T',
+  ProfessionalN: '2B87N-8KFHP-DKV6R-Y2C8J-PKCKT',
+  Education: 'YNMGQ-8RYV3-4PGQ3-C8XTP-7CFBY',
+  EducationN: '84NGF-MHBT6-FXBX8-QWJK7-DRR8H',
+  ProfessionalEducation: '8PTT6-RNW4C-6V7J2-C2D3X-MHBPB',
+  ProfessionalWorkstation: 'DXG7C-N36C4-C4HTG-X4T3X-2YV77',
+  Enterprise: 'XGVPP-NMH47-7TTHJ-W3FW7-8HV2C',
+}
+
+const architectures: Record<WindowsArch, string> = { x86: 'x86', x64: 'amd64', ARM64: 'arm64' }
+
+export const isWindows11 = (config: SetupConfig) => {
+  const image = selectedImage(config)
+  return !image || parseInt(image.build, 10) >= 22000
+}
+
+/** 선택한 ISO에 없는 기능은 화면과 응답 파일에서 모두 뺀다. */
+export const isAvailable = (item: PrefItem, config: SetupConfig) => !item.win11 || isWindows11(config)
+
+export const activePrefs = (config: SetupConfig): PrefItem[] =>
+  prefItems.filter((item) => config.prefs[item.key] && isAvailable(item, config))
+
+const productKey = (config: SetupConfig) =>
+  config.productKey.trim().toUpperCase() || installKeys[selectedImage(config)?.editionId ?? '']
+
+/** 설치 중에 사용자가 직접 해야 하는 일. 비어 있으면 완전 무인 설치다. */
+export function manualSteps(config: SetupConfig): string[] {
+  const steps: string[] = []
+  if (!productKey(config)) steps.push('제품 키 입력')
+  if (!config.unattended) {
+    return [...steps, '지역과 키보드 확인', '네트워크 연결', '계정 만들기', '개인정보 설정']
+  }
+  if (config.account === 'microsoft') steps.push('네트워크 연결', 'Microsoft 계정 로그인')
+  else if (config.password && !config.autoLogon) steps.push('첫 로그인 비밀번호 입력')
+  return steps
+}
+
+type Node = [tag: string, content: string | Node[]]
+
+const escapeXml = (value: string) =>
+  value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+
+function render([tag, content]: Node, depth: number): string {
+  const pad = '  '.repeat(depth)
+  const close = `</${tag.split(' ')[0]}>`
+  if (typeof content === 'string') return `${pad}<${tag}>${escapeXml(content)}${close}`
+  return [`${pad}<${tag}>`, ...content.map((node) => render(node, depth + 1)), `${pad}${close}`].join('\n')
+}
+
+const ADD = 'wcm:action="add"'
+
+const commandList = (wrapper: string, item: string, line: string, commands: string[]): Node[] =>
+  commands.length
+    ? [
+        [
+          wrapper,
+          commands.map((command, i): Node => [
+            `${item} ${ADD}`,
+            [
+              ['Order', String(i + 1)],
+              [line, command],
+            ],
+          ]),
+        ],
+      ]
+    : []
+
+const runSynchronous = (commands: string[]) =>
+  commandList('RunSynchronous', 'RunSynchronousCommand', 'Path', commands)
+
+const removeApp = (id: string) =>
+  `powershell.exe -NoProfile -Command "Get-AppxProvisionedPackage -Online | Where-Object DisplayName -eq '${id}' | Remove-AppxProvisionedPackage -Online"`
+
+/**
+ * Windows 설치 프로그램이 읽는 autounattend.xml을 만든다.
+ * 다른 PC에서 쓰면 엉뚱한 디스크를 지울 수 있으므로 DiskConfiguration은 절대 넣지 않는다.
+ */
+export function buildUnattend(config: SetupConfig): string {
+  const image = selectedImage(config)
+  if (!image) throw new Error('ISO를 선택해야 응답 파일을 만들 수 있습니다.')
+
+  const commands = activePrefs(config).flatMap((item) => item.commands)
+  const at = (stage: CommandStage) => commands.filter((c) => c.stage === stage).map((c) => c.run)
+  const local = config.unattended && config.account === 'local'
+  const name = config.accountName.trim()
+  const key = productKey(config)
+  const password: Node[] = [
+    ['Value', config.password],
+    ['PlainText', 'true'],
+  ]
+  const locale = (): Node[] => [
+    ['InputLocale', config.keyboard],
+    ['SystemLocale', config.language],
+    ['UILanguage', config.language],
+    ['UserLocale', config.region],
+  ]
+
+  const user = at('user')
+  const specialize = [
+    ...at('machine'),
+    ...(user.length
+      ? [
+          `reg.exe load "${DEFAULT_USER_HIVE}" "C:\\Users\\Default\\NTUSER.DAT"`,
+          ...user,
+          `reg.exe unload "${DEFAULT_USER_HIVE}"`,
+        ]
+      : []),
+    ...config.removeApps.map(removeApp),
+  ]
+  const logon = at('logon')
+  if (local) logon.push('net.exe accounts /maxpwage:unlimited')
+  // 첫 로그인 때 바꾼 화면 설정은 탐색기를 다시 열어야 보인다.
+  if (logon.some((command) => command.includes('HKCU'))) logon.push('taskkill.exe /f /im explorer.exe')
+
+  const component = (id: string, content: Node[]): Node[] =>
+    content.length
+      ? [
+          [
+            `component name="${id}" processorArchitecture="${architectures[image.arch]}" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS"`,
+            content,
+          ],
+        ]
+      : []
+  const pass = (id: string, components: Node[]): Node[] =>
+    components.length ? [[`settings pass="${id}"`, components]] : []
+
+  const passes = [
+    ...pass('windowsPE', [
+      ...component('Microsoft-Windows-International-Core-WinPE', [
+        ['SetupUILanguage', [['UILanguage', config.language]]],
+        ...locale(),
+        ...(config.keyboard === 'ko-KR' ? [['LayeredDriver', config.koreanKeyboard] as Node] : []),
+      ]),
+      ...component('Microsoft-Windows-Setup', [
+        ...runSynchronous(at('pe')),
+        [
+          'ImageInstall',
+          [
+            [
+              'OSImage',
+              [
+                [
+                  'InstallFrom',
+                  [
+                    [
+                      `MetaData ${ADD}`,
+                      [
+                        ['Key', '/IMAGE/INDEX'],
+                        ['Value', String(image.index)],
+                      ],
+                    ],
+                  ],
+                ],
+              ],
+            ],
+          ],
+        ],
+        [
+          'UserData',
+          [
+            ['AcceptEula', 'true'],
+            ...(key
+              ? [
+                  [
+                    'ProductKey',
+                    [
+                      ['Key', key],
+                      ['WillShowUI', 'OnError'],
+                    ],
+                  ] as Node,
+                ]
+              : []),
+          ],
+        ],
+      ]),
+    ]),
+    ...pass('specialize', [
+      ...component('Microsoft-Windows-Deployment', runSynchronous(specialize)),
+      ...component(
+        'Microsoft-Windows-Shell-Setup',
+        config.pcName.trim() ? [['ComputerName', config.pcName.trim()]] : [],
+      ),
+    ]),
+    ...pass('oobeSystem', [
+      ...(config.unattended ? component('Microsoft-Windows-International-Core', locale()) : []),
+      ...component('Microsoft-Windows-Shell-Setup', [
+        ...(config.unattended
+          ? ([
+              ['TimeZone', config.timeZone],
+              [
+                'OOBE',
+                [
+                  ['HideEULAPage', 'true'],
+                  ...(local
+                    ? ([
+                        ['HideOnlineAccountScreens', 'true'],
+                        ['HideWirelessSetupInOOBE', 'true'],
+                      ] as Node[])
+                    : []),
+                  ['ProtectYourPC', '3'],
+                ],
+              ],
+            ] as Node[])
+          : []),
+        ...(local
+          ? ([
+              [
+                'UserAccounts',
+                [
+                  [
+                    'LocalAccounts',
+                    [
+                      [
+                        `LocalAccount ${ADD}`,
+                        [
+                          ['Name', name],
+                          ['DisplayName', name],
+                          ['Group', 'Administrators'],
+                          ['Password', password],
+                        ],
+                      ],
+                    ],
+                  ],
+                ],
+              ],
+              ...(config.autoLogon
+                ? [
+                    [
+                      'AutoLogon',
+                      [
+                        ['Enabled', 'true'],
+                        ['Username', name],
+                        ['LogonCount', '1'],
+                        ['Password', password],
+                      ],
+                    ],
+                  ]
+                : []),
+            ] as Node[])
+          : []),
+        ...commandList('FirstLogonCommands', 'SynchronousCommand', 'CommandLine', logon),
+      ]),
+    ]),
+  ]
+
+  const root: Node = [
+    'unattend xmlns="urn:schemas-microsoft-com:unattend" xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State"',
+    passes,
+  ]
+  return `<?xml version="1.0" encoding="utf-8"?>\n${render(root, 0)}\n`.replace(/\n/g, '\r\n')
+}
