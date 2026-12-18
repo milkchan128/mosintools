@@ -29,6 +29,7 @@ crates/
 └─ pe/                   # mosin-pe.exe: 포맷, 이미지 적용, 부팅 설정 (scene.rs = 애니메이션)
 updates/                 # latest.json(업데이트 주소), 릴리스 노트
 scripts/sign-update.mjs  # 릴리스 파일 서명 → latest.json
+.github/                 # 릴리스 빌드, 이슈 양식, README 그림(assets)
 prototype/               # 이전 화면 프로토타입 (빌드와 무관)
 ```
 
