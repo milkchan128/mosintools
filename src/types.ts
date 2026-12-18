@@ -61,7 +61,7 @@ export interface IsoInfo {
   images: WindowsImage[]
 }
 
-export type AppCategory = 'browser' | 'chat' | 'media' | 'work' | 'dev' | 'tool'
+export type AppCategory = 'browser' | 'ai' | 'chat' | 'work' | 'media' | 'dev' | 'game' | 'tool'
 
 export interface AppItem {
   /** winget 패키지 ID */
