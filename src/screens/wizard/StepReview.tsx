@@ -56,7 +56,12 @@ export function StepReview({ goTo }: StepProps) {
       step: 3,
       term: '앱',
       value: apps.length ? `${apps.length}개` : '설치하지 않음',
-      detail: apps.map((a) => a.name).join(', '),
+      detail: [
+        ...(config.prefs.blockEdge && !apps.some((a) => a.category === 'browser')
+          ? ['Edge를 빼고 다른 브라우저를 고르지 않아 새 Windows에 웹 브라우저가 없습니다.']
+          : []),
+        apps.map((a) => a.name).join(', '),
+      ].join(' '),
     },
     {
       step: 4,

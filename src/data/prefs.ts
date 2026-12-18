@@ -45,6 +45,38 @@ const CONTENT = 'Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryMa
 const POLICY = 'SOFTWARE\\Policies\\Microsoft'
 const CONTROL = 'SYSTEM\\CurrentControlSet\\Control'
 
+const EDGE = '{56EB18F8-B008-4CBD-B6D2-8C97FE7E9062}'
+const EDGE_32 = 'HKLM\\SOFTWARE\\WOW6432Node\\Microsoft'
+
+/** 없는 항목을 지우다 실패해도 설치가 멈추지 않게 한다. */
+const quiet = (command: string): PrefCommand => ({ stage: 'machine', run: `cmd.exe /c "${command} & exit 0"` })
+
+/**
+ * Edge의 제거 프로그램은 확인 창을 띄우고 기다려서 무인 설치가 멈춘다. 그래서 파일과 등록 정보를 직접 지운다.
+ * 앱 화면에 쓰는 WebView2(EdgeWebView)와 그 업데이트 프로그램은 남겨야 한다.
+ */
+const blockEdge: PrefCommand[] = [
+  reg('machine', 'SOFTWARE\\Microsoft\\EdgeUpdate', 'DoNotUpdateToEdgeWithChromium', 1),
+  reg('machine', `${POLICY}\\EdgeUpdate`, `Install${EDGE}`, 0),
+  {
+    stage: 'machine',
+    run: `powershell.exe -NoProfile -Command "Get-AppxProvisionedPackage -Online | Where-Object DisplayName -eq 'Microsoft.MicrosoftEdge.Stable' | Remove-AppxProvisionedPackage -Online"`,
+  },
+  quiet('rd /s /q "C:\\Program Files (x86)\\Microsoft\\Edge"'),
+  quiet('del /f /q "C:\\Users\\Public\\Desktop\\Microsoft Edge.lnk" "C:\\ProgramData\\Microsoft\\Windows\\Start Menu\\Programs\\Microsoft Edge.lnk"'),
+  quiet('sc.exe delete MicrosoftEdgeElevationService'),
+  quiet('reg.exe delete HKLM\\SOFTWARE\\RegisteredApplications /v "Microsoft Edge" /f'),
+  ...[
+    `${EDGE_32}\\EdgeUpdate\\Clients\\${EDGE}`,
+    `${EDGE_32}\\EdgeUpdate\\ClientState\\${EDGE}`,
+    `${EDGE_32}\\Windows\\CurrentVersion\\Uninstall\\Microsoft Edge`,
+    'HKLM\\SOFTWARE\\Clients\\StartMenuInternet\\Microsoft Edge',
+    'HKLM\\SOFTWARE\\Microsoft\\Active Setup\\Installed Components\\{9459C573-B17A-45AE-9F64-1857B5D58CEE}',
+    'HKLM\\SOFTWARE\\Classes\\MSEdgeHTM',
+    'HKLM\\SOFTWARE\\Classes\\MSEdgePDF',
+  ].map((key) => quiet(`reg.exe delete "${key}" /f`)),
+]
+
 export interface PrefGroup {
   title: string
   /** 바탕 화면 미리보기에서 바로 확인할 수 있는 설정 */
@@ -249,6 +281,19 @@ export const prefGroups: PrefGroup[] = [
         label: '긴 파일 경로 허용',
         description: '260자가 넘는 경로를 지원합니다. 개발할 때 유용합니다.',
         commands: [reg('machine', `${CONTROL}\\FileSystem`, 'LongPathsEnabled', 1)],
+      },
+      {
+        key: 'blockEdge',
+        label: 'Microsoft Edge 설치 막기',
+        description: 'Edge를 빼고 설치하고, 자동으로 다시 설치되지 않게 합니다. 앱 단계에서 다른 브라우저를 골라 주세요.',
+        commands: blockEdge,
+      },
+      {
+        key: 'disableUac',
+        label: '항상 관리자 권한으로 실행',
+        description:
+          '권한을 묻는 창(UAC) 없이 모든 프로그램이 관리자 권한으로 실행됩니다. 악성 프로그램도 묻지 않고 실행되니 꼭 필요할 때만 켜세요.',
+        commands: [reg('machine', 'SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System', 'EnableLUA', 0)],
       },
     ],
   },

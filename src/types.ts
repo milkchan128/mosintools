@@ -113,6 +113,8 @@ export type PrefKey =
   | 'disableOneDrive'
   | 'noAutoReboot'
   | 'longPaths'
+  | 'blockEdge'
+  | 'disableUac'
   | 'noMouseAcceleration'
   | 'noStickyKeys'
   | 'neverSleep'
