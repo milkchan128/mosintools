@@ -24,6 +24,15 @@ fn valid_id(id: &str) -> bool {
     !id.is_empty() && id.chars().all(|c| c.is_ascii_alphanumeric() || ".-+_".contains(c))
 }
 
+/// 앱을 받을 곳. winget 저장소의 ID에는 항상 점이 있고 Microsoft Store ID에는 없다.
+fn source(id: &str) -> &'static str {
+    if id.contains('.') {
+        "winget"
+    } else {
+        "msstore"
+    }
+}
+
 /// `winget upgrade` 표에서 앱 ID 다음에 나오는 현재 버전과 새 버전을 읽는다.
 pub fn parse_upgrade(table: &str, id: &str) -> Option<(String, String)> {
     table.lines().find_map(|line| {
@@ -41,20 +50,12 @@ pub fn installed(ids: &[String]) -> std::result::Result<HashMap<String, Package>
     let export = {
         let (program, file) = (program.clone(), file.to_string_lossy().into_owned());
         std::thread::spawn(move || {
-            let args = [
-                "export",
-                "-o",
-                &file,
-                "--include-versions",
-                "--source",
-                "winget",
-                "--accept-source-agreements",
-                "--disable-interactivity",
-            ];
+            let args =
+                ["export", "-o", &file, "--include-versions", "--accept-source-agreements", "--disable-interactivity"];
             run_with(&program, &args, &[], false, &mut |_| {})
         })
     };
-    let args = ["upgrade", "--source", "winget", "--accept-source-agreements", "--disable-interactivity"];
+    let args = ["upgrade", "--accept-source-agreements", "--disable-interactivity"];
     let table = run_with(&program, &args, &[], false, &mut |_| {})?.text;
     export.join().map_err(|_| "winget 실행 오류")??;
 
@@ -183,7 +184,7 @@ pub fn install(id: &str, report: &dyn Fn(f64)) -> Result<bool> {
         id,
         "-e",
         "--source",
-        "winget",
+        source(id),
         "--silent",
         "--accept-package-agreements",
         "--accept-source-agreements",
@@ -222,6 +223,12 @@ mod tests {
         assert_eq!(parse_upgrade(table, "Kakao.KakaoTalk"), Some(("26.11.0.5".into(), "26.12.0.1".into())));
         assert_eq!(parse_upgrade(table, "Microsoft.VisualStudioCode"), Some(("1.146.0".into(), "1.151.0".into())));
         assert_eq!(parse_upgrade(table, "Git.Git"), None);
+    }
+
+    #[test]
+    fn picks_source_from_id() {
+        assert_eq!(source("Notion.NotionCalendar"), "winget");
+        assert_eq!(source("XPDDSV0G8L24ZM"), "msstore");
     }
 
     #[test]

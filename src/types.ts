@@ -64,7 +64,7 @@ export interface IsoInfo {
 export type AppCategory = 'browser' | 'ai' | 'chat' | 'work' | 'media' | 'dev' | 'game' | 'tool'
 
 export interface AppItem {
-  /** winget 패키지 ID */
+  /** winget 패키지 ID 또는 Microsoft Store ID(XP…) */
   id: string
   name: string
   summary: string

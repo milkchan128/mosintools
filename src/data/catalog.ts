@@ -15,7 +15,7 @@ const group = (category: AppCategory, items: [id: string, name: string, summary:
   items.map(([id, name, summary]) => ({ id, name, summary, category }))
 
 /**
- * 설치할 수 있는 앱. id는 winget 저장소의 패키지 ID다.
+ * 설치할 수 있는 앱. id는 winget 저장소의 패키지 ID다. 점이 없는 ID(XP…)는 Microsoft Store에서 받는다.
  * 관리자 권한에서 설치를 거부하거나(Spotify) 무음 설치를 지원하지 않는 앱(VALORANT)은 넣지 않는다.
  */
 export const apps: AppItem[] = [
@@ -79,7 +79,8 @@ export const apps: AppItem[] = [
     ['Evernote.Evernote', 'Evernote', '메모와 자료 보관'],
     ['Doist.Todoist', 'Todoist', '할 일 관리'],
     ['Appest.TickTick', 'TickTick', '할 일과 습관 관리'],
-    ['XiaoweiCloud.CalendarTask', '캘린더 목록', '바탕 화면에 띄우는 달력과 할 일'],
+    // winget 저장소판은 제작사가 같은 주소의 파일을 자주 바꿔 해시 검사에서 막힌다.
+    ['XPDDSV0G8L24ZM', '캘린더 목록', '바탕 화면에 띄우는 달력과 할 일'],
     ['ClickUp.ClickUp', 'ClickUp', '업무와 프로젝트 관리'],
     ['Asana.Asana', 'Asana', '팀 업무 관리'],
     ['LinearOrbit.Linear', 'Linear', '개발 팀 이슈 관리'],

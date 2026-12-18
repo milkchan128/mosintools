@@ -21,6 +21,9 @@ describe('앱 목록', () => {
   it('모든 앱에 아이콘이 있다', () => {
     expect(apps.filter((a) => !appIcon(a.id)).map((a) => a.id)).toEqual([])
   })
+  it('ID로 winget 저장소와 Microsoft Store를 구분할 수 있다', () => {
+    expect(apps.filter((a) => !a.id.includes('.') && !/^XP[A-Z0-9]{12}$/.test(a.id)).map((a) => a.id)).toEqual([])
+  })
   it('같은 앱을 두 번 넣지 않고, 빈 분류가 없다', () => {
     expect(new Set(apps.map((a) => a.id)).size).toBe(apps.length)
     expect(categories.filter((c) => !apps.some((a) => a.category === c.id))).toEqual([])
