@@ -10,8 +10,10 @@ src/
 │  ├─ taskQueue.ts       # 작업 순차 실행, 실패, 재시도
 │  ├─ buildTasks.ts      # 선택 내용 → 작업 목록
 │  ├─ diskPlan.ts        # 삭제 범위, 설치 후 파티션 계산
+│  ├─ windowsImage.ts    # ISO 안의 언어, 에디션 선택
 │  └─ validate.ts, format.ts
 ├─ services/
+│  ├─ isoReader.ts       # ISO(UDF) → install.wim/esd 정보 읽기
 │  ├─ installer.ts       # 실제 설치 기능 연결 인터페이스
 │  └─ mockInstaller.ts   # 시간만 흐르는 목업, 오류 시나리오
 ├─ state/
@@ -25,6 +27,7 @@ src/
 ```
 
 ### Flow
+- ISO: 파일 선택 → readIso → chooseIso → SetupConfig(iso, imageIndex, language)
 - 재설치: 마법사(configure) → 준비(prepare) → WinPE(winpe) → 새 Windows(setup) → 홈
 - 작업: SetupConfig → buildTasks → TaskQueue → Installer.runTask → useTasks → 화면
 
@@ -37,6 +40,8 @@ src/
 ### Decisions & Constraints
 - 실제 포맷, 재부팅, 다운로드, 설치를 실행하지 않는 프로토타입
 - 모든 화면에 프로토타입 표시 유지
+- 선택한 ISO는 읽기만 하고 필요한 부분만 읽음 (전체 로드 금지)
+- 유효한 ISO가 없으면 재설치 1단계를 넘어가지 못함
 - 설치 기능은 `Installer` 인터페이스로만 연결
 - 디스크나 삭제 범위가 바뀌면 삭제 확인 체크 해제
 - 색의 의미: 보라 = 선택·새로 설치, 빨강 = 삭제·오류, 나머지는 흑백
