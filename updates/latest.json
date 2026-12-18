@@ -1,11 +1,11 @@
 {
-  "version": "0.1.0",
-  "notes": "MosinTools의 첫 버전입니다. USB 없이 Windows를 다시 설치하고, 앱과 드라이버까지 이어서 설치합니다.\n\n## 할 수 있는 일\n\n- Windows 10·11 설치 ISO를 골라 USB 없이 재설치\n- 계정, 지역, 개인정보, 화면 설정까지 미리 정하는 무인 설치\n- C:만 지우거나 디스크 전체를 지우도록 선택\n- 새 Windows에서 드라이버와 앱 설치를 자동으로 이어서 진행\n- 재설치하지 않고 앱과 드라이버만 설치하거나 업데이트\n- 새 버전 자동 업데이트\n\n## 사용할 수 있는 PC\n\n- 64비트 인텔·AMD PC, UEFI 부팅, GPT 디스크\n- Windows 10 또는 11\n\n## 설치하기 전에\n\n- 재설치하면 선택한 영역의 자료가 모두 지워집니다. 중요한 자료는 다른 곳에 먼저 백업해 주세요.\n- 코드 서명 인증서가 없어 Windows SmartScreen 경고가 나올 수 있습니다. 아래 `MosinTools_0.1.0_x64-setup.exe`만 받아 주세요.",
-  "pub_date": "2026-12-18T12:31:54.947Z",
+  "version": "0.1.1",
+  "notes": "설치할 앱을 고를 때 앱 아이콘이 함께 보입니다.\n\n## 바뀐 점\n\n- Windows 재설치의 앱 선택 화면에 앱 아이콘 추가\n- 드라이버 및 앱 화면의 앱 목록에 앱 아이콘 추가\n\n이미 MosinTools를 쓰고 있다면 앱을 다시 켤 때 자동으로 업데이트됩니다.\n\n## 처음 설치하기 전에\n\n- 64비트 인텔·AMD PC, UEFI 부팅, GPT 디스크에서 쓸 수 있습니다.\n- 재설치하면 선택한 영역의 자료가 모두 지워집니다. 중요한 자료는 다른 곳에 먼저 백업해 주세요.\n- 코드 서명 인증서가 없어 Windows SmartScreen 경고가 나올 수 있습니다. 아래 `MosinTools_0.1.1_x64-setup.exe`만 받아 주세요.",
+  "pub_date": "2026-12-18T13:07:15.086Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUalhHMjAvVTA0ZENaZmJERnd4UjhxSVYrOEMzLzU2VXNFUEpBZFBQM1J4M1FmZVNzdmtJdENSdm4wdnhYekdzNjY0aW9HN1JiQzVJazBCVnhTWGUzQUp0WTQxVzF0QlFvPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NTk3MTE0CWZpbGU6TW9zaW5Ub29sc18wLjEuMF94NjQtc2V0dXAuZXhlCXZlcnNpb246MC4xLjAKZFA0endmUi90djVkbFBqN1ptWUVic2duQjR2Z2UvOEhNSHMzQ0tQbTdaYXJMOTRieG0xNThpVzNzbG9qb3JOZDQzeUJxdmtZdTkvYTZsNUk4bzBhRHc9PQo=",
-      "url": "https://github.com/milkchan128/mosintools/releases/download/v0.1.0/MosinTools_0.1.0_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUalhHMjAvVTA0ZEUrQ3hzTlZncjRRblNORHZ5SXBRdXB0WXVvY2hSci9NZi80QjBreGlHYlpNcldZUzFZZVNEWHNqNmdTU1JCeUczM3doRnZaVCtWbkhESUduZk05N2dNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NTk5MjM1CWZpbGU6TW9zaW5Ub29sc18wLjEuMV94NjQtc2V0dXAuZXhlCXZlcnNpb246MC4xLjEKVnNQSlJtUjNZY0UxN2pVMXpMSzRVQmhsMzJiYm54MnhFK3haQkI2cmJ6TjZ4aVdTQ0hXZFAvUkw1U2Jhcjc5bXdKK1pway95YmhkUDdBd2VUTzZHQnc9PQo=",
+      "url": "https://github.com/milkchan128/mosintools/releases/download/v0.1.1/MosinTools_0.1.1_x64-setup.exe"
     }
   }
 }
