@@ -3,6 +3,7 @@
 #![windows_subsystem = "windows"]
 
 mod disk;
+mod scene;
 mod steps;
 mod ui;
 
@@ -108,6 +109,8 @@ fn work(actions: Receiver<Action>) {
         v.lead = "몇 분 동안 여러 번 재부팅될 수 있습니다. 앱과 드라이버 설치는 이어서 진행합니다.".into();
     });
     std::thread::sleep(Duration::from_secs(5));
+    ui::update(|v| v.leaving = true);
+    std::thread::sleep(Duration::from_millis(scene::LEAVE as u64 + 200));
     reboot();
 }
 
@@ -125,6 +128,7 @@ fn main() {
             tasks: STEPS.iter().map(|s| (s.0, Status::Waiting)).collect(),
             error: None,
             buttons: vec![],
+            leaving: false,
         },
         sender,
     );
