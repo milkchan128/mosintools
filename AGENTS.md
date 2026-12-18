@@ -1,0 +1,45 @@
+## Development Map
+
+### Structure
+```
+src/
+├─ App.tsx               # 창 구조, 화면 전환
+├─ types.ts              # 공용 타입
+├─ core/                 # React와 무관한 로직
+│  ├─ taskQueue.ts       # 작업 순차 실행, 실패, 재시도
+│  ├─ buildTasks.ts      # 선택 내용 → 작업 목록
+│  ├─ diskPlan.ts        # 삭제 범위, 설치 후 파티션 계산
+│  └─ validate.ts, format.ts
+├─ services/
+│  ├─ installer.ts       # 실제 설치 기능 연결 인터페이스
+│  └─ mockInstaller.ts   # 시간만 흐르는 목업, 오류 시나리오
+├─ state/
+│  ├─ SetupContext.tsx   # 선택 내용, 단계(phase), 작업 큐, 로그
+│  └─ UiContext.tsx      # 화면 이동, 테마, 알림
+├─ data/                 # 목업 데이터, 설정 항목 문구
+├─ components/           # 공용 UI (controls, progress, DiskStrip 등)
+├─ screens/              # 홈, 준비, WinPE, 새 Windows, 관리, 설정
+│  └─ wizard/            # 재설치 6단계
+└─ styles/               # tokens(색·모션) → base → 영역별 CSS
+```
+
+### Flow
+- 재설치: 마법사(configure) → 준비(prepare) → WinPE(winpe) → 새 Windows(setup) → 홈
+- 작업: SetupConfig → buildTasks → TaskQueue → Installer.runTask → useTasks → 화면
+
+### Dependencies
+- React, Vite, TypeScript: 화면과 빌드
+- lucide-react: 아이콘
+- pretendard: 글꼴
+- vite-plugin-singlefile: `build:artifact` 단일 HTML 빌드
+
+### Decisions & Constraints
+- 실제 포맷, 재부팅, 다운로드, 설치를 실행하지 않는 프로토타입
+- 모든 화면에 프로토타입 표시 유지
+- 설치 기능은 `Installer` 인터페이스로만 연결
+- 디스크나 삭제 범위가 바뀌면 삭제 확인 체크 해제
+- 색의 의미: 보라 = 선택·새로 설치, 빨강 = 삭제·오류, 나머지는 흑백
+- 색과 모션 값은 `tokens.css` 변수만 사용
+- 움직임은 transform, opacity, clip-path, 색상만, 동작 줄이기 설정 준수
+- 확인되지 않은 장치는 설치 결과와 분리해 표시
+- 시각은 `core/format.ts`에서 Asia/Seoul로 표시
