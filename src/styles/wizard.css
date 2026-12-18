@@ -278,8 +278,8 @@
 
 .with-aside {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
-  gap: 48px;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 40px;
 }
 
 .preview-wrap {
@@ -291,131 +291,6 @@
 
 .preview-wrap figcaption {
   margin-top: 12px;
-}
-
-.desktop {
-  --d-wall: #dcd3ec;
-  --d-window: #ffffff;
-  --d-title: #f1f1f3;
-  --d-ink: #141416;
-  --d-icon: #5d5d66;
-  --d-bar: #f5f5f6;
-
-  position: relative;
-  height: 248px;
-  overflow: hidden;
-  border-radius: 10px;
-  background: var(--d-wall);
-  color: var(--d-ink);
-  container-type: inline-size;
-  transition: background-color var(--slow) var(--ease);
-}
-
-.desktop[data-dark] {
-  --d-wall: #2c2440;
-  --d-window: #1f1f22;
-  --d-title: #2a2a2e;
-  --d-ink: #f1f1f3;
-  --d-icon: #b0b0b8;
-  --d-bar: #18181a;
-}
-
-.desktop-window {
-  position: absolute;
-  top: 24px;
-  right: 32px;
-  left: 32px;
-  overflow: hidden;
-  border-radius: 8px;
-  background: var(--d-window);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 0.16);
-  font-size: 12px;
-  line-height: 16px;
-  transition: background-color var(--slow) var(--ease);
-}
-
-.desktop-title {
-  padding: 8px 12px;
-  background: var(--d-title);
-  transition: background-color var(--slow) var(--ease);
-}
-
-.desktop-window ul {
-  padding: 4px 12px 8px;
-}
-
-.desktop-window li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 28px;
-}
-
-.desktop .lucide {
-  width: 16px;
-  height: 16px;
-  color: var(--d-icon);
-}
-
-.desktop-ext {
-  display: inline-block;
-  color: var(--accent-ink);
-  font-weight: 500;
-  opacity: 0;
-  transform: translateX(-6px);
-  transition:
-    opacity var(--mid) var(--ease),
-    transform 300ms var(--ease);
-}
-
-.desktop[data-ext] .desktop-ext {
-  opacity: 1;
-  transform: none;
-}
-
-.desktop:not([data-dark]) .desktop-ext {
-  color: #6b32c9;
-}
-
-.desktop[data-dark] .desktop-ext {
-  color: #bca2f7;
-}
-
-.desktop-hidden {
-  opacity: 0;
-  transform: translateY(-6px);
-  transition:
-    opacity var(--mid) var(--ease),
-    transform 300ms var(--ease);
-}
-
-.desktop[data-hidden] .desktop-hidden {
-  opacity: 0.62;
-  transform: none;
-}
-
-.desktop-taskbar {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 36px;
-  background: var(--d-bar);
-  transition: background-color var(--slow) var(--ease);
-}
-
-.desktop-icons {
-  position: absolute;
-  top: 10px;
-  left: 0;
-  display: flex;
-  gap: 16px;
-  transform: translateX(calc(50cqw - 50%));
-  transition: transform 480ms var(--ease);
-}
-
-.desktop[data-left] .desktop-icons {
-  transform: translateX(12px);
 }
 
 /* ── 3단계: 앱 ── */
@@ -637,6 +512,7 @@
   .preview-wrap {
     position: static;
     order: -1;
+    max-width: 480px;
   }
 }
 

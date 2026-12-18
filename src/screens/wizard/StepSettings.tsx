@@ -240,7 +240,10 @@ export function StepSettings({ showErrors }: StepProps) {
 
         <UnattendFile />
       </div>
-      <DesktopPreview prefs={config.prefs} />
+      <figure className="preview-wrap">
+        <DesktopPreview config={config} />
+        <figcaption className="hint">화면, 탐색기, 작업 표시줄 설정을 바꾸면 여기에 바로 보입니다.</figcaption>
+      </figure>
     </div>
   )
 }

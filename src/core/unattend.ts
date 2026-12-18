@@ -22,7 +22,7 @@ const installKeys: Record<string, string> = {
 
 const architectures: Record<WindowsArch, string> = { x86: 'x86', x64: 'amd64', ARM64: 'arm64' }
 
-const isWindows11 = (config: SetupConfig) => {
+export const isWindows11 = (config: SetupConfig) => {
   const image = selectedImage(config)
   return !image || parseInt(image.build, 10) >= 22000
 }
