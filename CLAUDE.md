@@ -68,7 +68,21 @@ Request → api/ → services/ → db/ → Response
 
 - After completing changes, run tests and validation. If successful, review `git status` and `git diff`, then create separate commits by feature or concern with concise, descriptive Korean commit messages.
 - Never commit pre-existing changes or user-owned work without permission. Inform the user if changes cannot be safely separated.
-- After committing, verify the working tree status and report commit hashes and messages. Never run `git push`, force-push, or merge branches unless explicitly requested. Always honor requests not to commit.
+- After committing, verify the working tree status and report commit hashes and messages. Never run `git push`, force-push, or merge branches unless explicitly requested, except for the pushes listed in **Release Rules**. Always honor requests not to commit.
+
+## Release Rules
+
+- After every change that affects the app, and once all tests and validation pass, raise the version and publish an update release without asking again. Changes to documentation or rules only are pushed to `main` without a release.
+- This is standing permission to push commits to `main` and to push new `v*` tags. It does not cover force-pushing, moving or deleting tags, or touching other branches.
+- Raise the patch version by default (`0.1.0` → `0.1.1`). Raise the minor version for large new features.
+- Release steps:
+  1. Set the same version in `package.json` and `Cargo.toml`, and update both lock files.
+  2. Rewrite `updates/notes.md` in Korean with what changed in this version.
+  3. Commit, push `main`, then push the tag `vX.Y.Z`. GitHub Actions builds and publishes the release.
+  4. After the release is published, run `npm run release:sign`, then commit and push `updates/latest.json`. Existing users receive the update only after this step.
+  5. Confirm that the published `updates/latest.json` shows the new version, then report the release link.
+- If a release build fails, fix the cause and release the next patch version. Never reuse a published tag.
+- Never upload the signing key to the repository or CI, and never print its contents.
 
 ## Final Instructions
 
