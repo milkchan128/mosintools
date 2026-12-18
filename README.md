@@ -106,11 +106,9 @@ USB, SD 카드, 저장소 공간, 동적 디스크, MBR 디스크에는 설치�
 
 설치가 멈추거나 이상한 점이 있으면 **[이슈를 열어 주세요](https://github.com/milkchan128/mosintools/issues/new/choose)**. 사소한 것도 괜찮습니다.
 
-| | |
-|---|---|
-| [버그 신고](https://github.com/milkchan128/mosintools/issues/new?template=bug.yml) | 오류가 나거나 설명과 다르게 움직일 때 |
-| [앱 추가 요청](https://github.com/milkchan128/mosintools/issues/new?template=app.yml) | 목록에 없는 앱을 자동으로 설치하고 싶을 때 |
-| [기능 제안](https://github.com/milkchan128/mosintools/issues/new?template=feature.yml) | 있었으면 하는 기능이 떠올랐을 때 |
+- [버그 신고](https://github.com/milkchan128/mosintools/issues/new?template=bug.yml): 오류가 나거나 설명과 다르게 움직일 때
+- [앱 추가 요청](https://github.com/milkchan128/mosintools/issues/new?template=app.yml): 목록에 없는 앱을 자동으로 설치하고 싶을 때
+- [기능 제안](https://github.com/milkchan128/mosintools/issues/new?template=feature.yml): 있었으면 하는 기능이 떠올랐을 때
 
 오류 화면의 `MT-`로 시작하는 코드와 `설정 → 로그 → 복사`로 복사한 내용을 함께 적어 주시면 원인을 훨씬 빨리 찾을 수 있습니다. 이슈는 누구나 볼 수 있으니 **제품 키, 비밀번호, 이름 같은 개인정보는 지우고 올려 주세요.**
 
