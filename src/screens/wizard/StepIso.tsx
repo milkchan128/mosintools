@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from 'react'
-import { CircleAlert, Disc3, Info } from 'lucide-react'
+import { CircleAlert, Disc3 } from 'lucide-react'
 import { Button, OptionRow, SelectField } from '../../components/controls'
 import { formatMb } from '../../core/format'
 import { validateIso } from '../../core/validate'
@@ -11,7 +11,7 @@ import {
   languageName,
   selectedImage,
 } from '../../core/windowsImage'
-import { pcInfo, sampleIso } from '../../data/mock'
+import { sampleIso } from '../../data/mock'
 import { IsoError, readIso } from '../../services/isoReader'
 import { useSetup } from '../../state/SetupContext'
 import type { StepProps } from './Wizard'
@@ -145,16 +145,6 @@ export function StepIso({ showErrors }: StepProps) {
               ))}
             </div>
           </fieldset>
-
-          <p
-            className="note iso-license"
-            data-tone={image.editionId === pcInfo.license ? undefined : 'strong'}
-          >
-            <Info aria-hidden="true" />
-            {image.editionId === pcInfo.license
-              ? '이 PC의 디지털 라이선스와 같은 에디션입니다. 설치 후 인터넷에 연결되면 정품 인증을 시도합니다.'
-              : `이 PC의 라이선스는 Home입니다. ${image.name}에 맞는 제품 키가 따로 필요합니다.`}
-          </p>
         </>
       )}
     </>
