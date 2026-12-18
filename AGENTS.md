@@ -11,6 +11,7 @@ src/                     # 화면 (React)
 │  └─ updater.ts         # 앱 업데이트
 ├─ state/                # device(PC 정보), SetupContext(선택·단계·큐), UiContext
 ├─ data/                 # catalog(winget 앱), prefs(설정과 적용 명령)
+├─ assets/apps/          # 앱 아이콘 (파일 이름 = winget ID)
 ├─ screens/, components/, styles/
 src-tauri/
 ├─ src/main.rs           # 명령 등록, 작업 잠금, 로그
@@ -51,6 +52,7 @@ prototype/               # 이전 화면 프로토타입 (빌드와 무관)
 - 외부 명령의 안내 문구는 언어마다 달라 종료 코드와 GUID만 해석
 - 재설치 준비·이어하기 중에는 앱 업데이트 금지
 - 서명 키는 저장소와 CI에 올리지 않음, 버전은 package.json과 Cargo.toml 함께 수정
+- catalog에 앱을 추가하면 같은 ID의 아이콘도 추가
 - 재설치 시험은 가상 머신에서만
 - 색: 보라 = 선택·새로 설치, 빨강 = 삭제·오류, 값은 `tokens.css`만 사용
 - 시각은 `core/format.ts`에서 Asia/Seoul로 표시
