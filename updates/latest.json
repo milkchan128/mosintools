@@ -1,11 +1,11 @@
 {
-  "version": "0.2.6",
-  "notes": "‘캘린더 목록’ 앱이 설치되지 않던 문제를 고쳤습니다.\n\n## 고친 점\n\n- **캘린더 목록**: 제작사가 설치 파일을 바꾸면서 winget의 파일 검사에서 막히던 문제를 고쳤습니다. 이제 Microsoft Store에 등록된 설치 파일을 받습니다. 처음에는 조금 예전 버전이 설치될 수 있습니다.\n- Microsoft Store에서 받은 앱도 설치된 앱으로 표시합니다.\n\n이미 MosinTools를 쓰고 있다면 앱을 다시 켤 때 자동으로 업데이트됩니다.\n\n## 처음 설치하기 전에\n\n- 64비트 인텔·AMD PC, UEFI 부팅, GPT 디스크에서 쓸 수 있습니다.\n- 재설치하면 선택한 영역의 자료가 모두 지워집니다. 중요한 자료는 다른 곳에 먼저 백업해 주세요.\n- 코드 서명 인증서가 없어 Windows SmartScreen 경고가 나올 수 있습니다. 아래 `MosinTools_0.2.6_x64-setup.exe`만 받아 주세요.",
-  "pub_date": "2026-12-18T16:52:19.542Z",
+  "version": "0.2.7",
+  "notes": "가지고 있는 제품 키로 Windows를 인증하는 ‘정품 인증’ 탭을 추가했습니다.\n\n## 바뀐 점\n\n- **정품 인증 상태**: Windows 에디션, 라이선스 종류, 인증 여부를 자동으로 확인합니다.\n- **메인보드에 저장된 키**: PC를 살 때 함께 받은 키가 있으면 찾아서 단추 한 번으로 인증합니다. 다른 에디션의 키라면 미리 알려 드립니다.\n- **제품 키 입력**: 가지고 있는 정품 키를 넣어 인증할 수 있습니다. 실패하면 이유와 해결 방법을 보여 줍니다. 제품 키는 MosinTools에 저장하지 않습니다.\n- **재설치 전 안내**: 지금과 다른 에디션을 고르면 정품 인증이 풀릴 수 있다고 알려 드립니다.\n\n이미 MosinTools를 쓰고 있다면 앱을 다시 켤 때 자동으로 업데이트됩니다.\n\n## 처음 설치하기 전에\n\n- 64비트 인텔·AMD PC, UEFI 부팅, GPT 디스크에서 쓸 수 있습니다.\n- 재설치하면 선택한 영역의 자료가 모두 지워집니다. 중요한 자료는 다른 곳에 먼저 백업해 주세요.\n- 코드 서명 인증서가 없어 Windows SmartScreen 경고가 나올 수 있습니다. 아래 `MosinTools_0.2.7_x64-setup.exe`만 받아 주세요.",
+  "pub_date": "2026-12-18T17:25:49.989Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUalhHMjAvVTA0ZE9qSVhKY1BBd0cyNU9adFQreGoyVmFQQUNlOWF5bXV0TlRzNXhyNHJFbUZmanFqK2REcHZrNmUwQ09ha3l2M0U1UTVzS2FobUpZMG95djJwelFzcWdzPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NjEyNzM5CWZpbGU6TW9zaW5Ub29sc18wLjIuNl94NjQtc2V0dXAuZXhlCXZlcnNpb246MC4yLjYKdUtJVUZkRzRwTG9zWjU3UTlwc0hwK2o0WlRuOHVVTXZXbUZNZnZlQnIzMUYxL3NuV2t0WnZRRlNVRmNZZFRYQzV4RXhFRE9Xb1lGcUNEcUQ2S2VVREE9PQo=",
-      "url": "https://github.com/milkchan128/mosintools/releases/download/v0.2.6/MosinTools_0.2.6_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUalhHMjAvVTA0ZERZSnJMRUdNQ2wrZmFGSkozV3NSVGZ3L3FrQTRVZFJQa2pGZWZmU3lqNXVFeGpOY3k2TkN4NTZHeittU3JjWGtWUHZJb2QzVUJiR2NZL0FvN0pWR1E4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NjE0NzQ5CWZpbGU6TW9zaW5Ub29sc18wLjIuN194NjQtc2V0dXAuZXhlCXZlcnNpb246MC4yLjcKaisrTkJNNlgzTE8vUXJPbUR2eU4zOVZ2MXFwUS85blB0MkpUdXlzSzB4WDdDMDJzTThDSW9LTkMvV1FRQTlKbnZSTTgxK2JWMS9RTGZEdnRlM2ZlREE9PQo=",
+      "url": "https://github.com/milkchan128/mosintools/releases/download/v0.2.7/MosinTools_0.2.7_x64-setup.exe"
     }
   }
 }
