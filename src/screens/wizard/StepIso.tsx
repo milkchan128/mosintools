@@ -3,6 +3,7 @@ import { open as chooseFile } from '@tauri-apps/plugin-dialog'
 import { CircleAlert, Disc3 } from 'lucide-react'
 import { Button, OptionRow, SelectField } from '../../components/controls'
 import { formatMb } from '../../core/format'
+import { editionName } from '../../core/license'
 import { validateIso } from '../../core/validate'
 import {
   chooseIso,
@@ -14,11 +15,13 @@ import {
 } from '../../core/windowsImage'
 import { api } from '../../services/api'
 import { IsoError, readIso } from '../../services/isoReader'
+import { useDevice } from '../../state/device'
 import { useSetup } from '../../state/SetupContext'
 import type { StepProps } from './Wizard'
 
 export function StepIso({ showErrors }: StepProps) {
   const { config, updateConfig, log } = useSetup()
+  const { pc } = useDevice()
   const [reading, setReading] = useState(false)
   const [readError, setReadError] = useState<string>()
   const request = useRef(0)
@@ -123,6 +126,12 @@ export function StepIso({ showErrors }: StepProps) {
                 />
               ))}
             </div>
+            {pc.license && image.editionId !== pc.license && (
+              <p className="note edition-note" data-tone="strong" role="status">
+                <CircleAlert aria-hidden="true" />
+                지금 Windows({editionName(pc.license)})와 에디션이 달라 재설치한 뒤 정품 인증이 풀릴 수 있습니다.
+              </p>
+            )}
           </fieldset>
         </>
       )}

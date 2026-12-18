@@ -140,7 +140,7 @@ export function StepSettings({ showErrors }: StepProps) {
               name="productKey"
               value={config.productKey}
               placeholder="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX"
-              hint="비워 두면 설치 후 Windows 설정에서 인증합니다."
+              hint="비워 두면 설치한 뒤 ‘정품 인증’ 탭에서 인증할 수 있습니다."
               error={showErrors ? validateProductKey(config.productKey) : undefined}
               onChange={(e) => updateConfig({ productKey: e.target.value })}
             />
