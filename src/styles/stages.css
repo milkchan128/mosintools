@@ -1,0 +1,252 @@
+/* ── 설치 준비, 새 Windows ── */
+
+.stage-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  margin-bottom: 20px;
+}
+
+.stage-figure {
+  flex: none;
+  font-size: 56px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.stage-figure > span:last-child {
+  margin-left: 2px;
+  color: var(--ink-3);
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+.now {
+  min-height: 24px;
+  margin-top: 12px;
+  color: var(--ink-2);
+}
+
+.reboot-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 32px;
+  color: var(--ink-3);
+  font-size: 13px;
+  font-weight: 500;
+  transition: color var(--slow) var(--ease);
+}
+
+.reboot-line::after {
+  flex: 1;
+  height: 0;
+  border-top: 1px dashed var(--line-strong);
+  content: '';
+}
+
+.reboot-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  transition:
+    background-color var(--slow) var(--ease),
+    border-color var(--slow) var(--ease),
+    color var(--slow) var(--ease);
+}
+
+.reboot-icon .lucide {
+  width: 16px;
+  height: 16px;
+}
+
+.reboot-line[data-ready] {
+  color: var(--ink);
+}
+
+.reboot-line[data-ready] .reboot-icon {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.later-list li {
+  display: grid;
+  grid-template-columns: 20px 120px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding: 12px 8px;
+  border-top: 1px dashed var(--line);
+  animation: rise var(--slow) var(--ease) calc(var(--i) * var(--stagger)) backwards;
+}
+
+.later-list .task-title {
+  color: var(--ink-2);
+}
+
+.stage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 32px;
+}
+
+.stage-actions > :first-child {
+  margin-right: auto;
+}
+
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-top: 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--accent-ink);
+  border-radius: 10px;
+  background: var(--accent-soft);
+}
+
+.notice > .lucide {
+  color: var(--accent-ink);
+}
+
+.notice > div {
+  flex: 1 1 260px;
+}
+
+.notice .hint {
+  color: var(--ink-2);
+}
+
+.notice .btn:enabled {
+  background: var(--card);
+}
+
+/* ── WinPE: 메뉴 없이 디스크만 보이는 검은 화면 ── */
+
+.winpe {
+  display: grid;
+  padding: 24px 48px 48px;
+  overflow: auto;
+  background: var(--bg);
+  animation: fade 600ms var(--ease);
+}
+
+.winpe-boot {
+  align-content: center;
+  justify-items: center;
+  gap: 32px;
+  color: var(--ink-2);
+}
+
+.winpe-boot .mark {
+  stroke-width: 2;
+}
+
+.winpe-boot .mark path {
+  animation: draw 1800ms var(--ease) 200ms backwards;
+}
+
+.winpe-inner {
+  width: 100%;
+  max-width: 880px;
+  margin: auto;
+}
+
+.winpe-inner > * {
+  animation: rise 560ms var(--ease) backwards;
+}
+
+.winpe-figure {
+  margin-left: -6px;
+  font-size: 120px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.winpe-figure > span:last-child {
+  margin-left: 4px;
+  color: var(--ink-3);
+  font-size: 40px;
+  letter-spacing: 0;
+}
+
+.winpe h1 {
+  margin-top: 16px;
+}
+
+.winpe-lead {
+  margin: 4px 0 32px;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+
+.winpe .disk[data-size] .disk-cell {
+  height: 112px;
+}
+
+.winpe-tasks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 24px;
+}
+
+.winpe-tasks li {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.winpe-tasks :is(.hint, .btn) {
+  grid-column: 2;
+  justify-self: start;
+}
+
+.winpe-tasks li[data-status='waiting'] .task-title {
+  color: var(--ink-3);
+}
+
+.winpe-note {
+  margin-top: 48px;
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+@container app (max-width: 640px) {
+  .stage-figure {
+    font-size: 40px;
+  }
+
+  .later-list li {
+    grid-template-columns: 20px minmax(0, 1fr);
+    gap: 0 16px;
+  }
+
+  .later-list .hint {
+    grid-column: 2;
+  }
+
+  .winpe {
+    padding: 24px;
+  }
+
+  .winpe-figure {
+    font-size: 80px;
+  }
+
+  .winpe-tasks {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+}

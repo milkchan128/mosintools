@@ -1,0 +1,550 @@
+.wizard {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  height: 100%;
+}
+
+/* ── 단계 막대 ── */
+
+.steps {
+  padding: 20px 48px 12px;
+  overflow: hidden;
+  scrollbar-gutter: stable both-edges;
+  border-bottom: 1px solid var(--line);
+}
+
+.steps ol {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+  max-width: 864px;
+  margin: 0 auto;
+}
+
+.steps li {
+  animation: rise var(--slow) var(--ease) calc(var(--i) * var(--stagger)) backwards;
+}
+
+.steps button {
+  display: block;
+  width: 100%;
+  padding: 4px 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  text-align: left;
+}
+
+.steps-bar {
+  position: relative;
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--raised-strong);
+}
+
+.steps-bar::after {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  content: '';
+  transform: scaleX(0);
+  transform-origin: left;
+  transition:
+    transform 480ms var(--ease),
+    background-color var(--slow) var(--ease);
+}
+
+.steps li:is([data-state='current'], [data-state='done']) .steps-bar::after {
+  transform: none;
+}
+
+.steps li[data-state='done'] .steps-bar::after {
+  background: var(--ink);
+}
+
+.steps-name {
+  display: block;
+  margin-top: 8px;
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: 13px;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color var(--mid) var(--ease);
+}
+
+.steps li[data-state='current'] .steps-name {
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+.steps li[data-state='done'] .steps-name,
+.steps button:hover:enabled .steps-name {
+  color: var(--ink);
+}
+
+/* ── 단계 본문 ── */
+
+.wizard-body {
+  overflow: hidden auto;
+  scrollbar-gutter: stable both-edges;
+}
+
+.wizard-page {
+  padding-top: 32px;
+  animation: slide-forward 380ms var(--ease) backwards;
+}
+
+.wizard-page[data-direction='back'] {
+  animation-name: slide-back;
+}
+
+.wizard-page > * {
+  animation: none;
+}
+
+.wizard-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 64px;
+  padding: 12px 24px;
+  border-top: 1px solid var(--line);
+}
+
+.wizard-summary {
+  min-width: 0;
+  margin-right: auto;
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin: 24px 0;
+}
+
+.note-inline {
+  align-content: center;
+  color: var(--ink-2);
+  animation: rise 300ms var(--ease) backwards;
+}
+
+/* ── 2단계: 설정과 미리보기 ── */
+
+.with-aside {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 48px;
+}
+
+.preview-wrap {
+  position: sticky;
+  top: 32px;
+  align-self: start;
+  margin-top: 32px;
+}
+
+.preview-wrap figcaption {
+  margin-top: 12px;
+}
+
+.desktop {
+  --d-wall: #dcd3ec;
+  --d-window: #ffffff;
+  --d-title: #f1f1f3;
+  --d-ink: #141416;
+  --d-icon: #5d5d66;
+  --d-bar: #f5f5f6;
+
+  position: relative;
+  height: 248px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--d-wall);
+  color: var(--d-ink);
+  container-type: inline-size;
+  transition: background-color var(--slow) var(--ease);
+}
+
+.desktop[data-dark] {
+  --d-wall: #2c2440;
+  --d-window: #1f1f22;
+  --d-title: #2a2a2e;
+  --d-ink: #f1f1f3;
+  --d-icon: #b0b0b8;
+  --d-bar: #18181a;
+}
+
+.desktop-window {
+  position: absolute;
+  top: 24px;
+  right: 32px;
+  left: 32px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--d-window);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.16);
+  font-size: 12px;
+  line-height: 16px;
+  transition: background-color var(--slow) var(--ease);
+}
+
+.desktop-title {
+  padding: 8px 12px;
+  background: var(--d-title);
+  transition: background-color var(--slow) var(--ease);
+}
+
+.desktop-window ul {
+  padding: 4px 12px 8px;
+}
+
+.desktop-window li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+}
+
+.desktop .lucide {
+  width: 16px;
+  height: 16px;
+  color: var(--d-icon);
+}
+
+.desktop-ext {
+  display: inline-block;
+  color: var(--accent-ink);
+  font-weight: 500;
+  opacity: 0;
+  transform: translateX(-6px);
+  transition:
+    opacity var(--mid) var(--ease),
+    transform 300ms var(--ease);
+}
+
+.desktop[data-ext] .desktop-ext {
+  opacity: 1;
+  transform: none;
+}
+
+.desktop:not([data-dark]) .desktop-ext {
+  color: #6b32c9;
+}
+
+.desktop[data-dark] .desktop-ext {
+  color: #bca2f7;
+}
+
+.desktop-hidden {
+  opacity: 0;
+  transform: translateY(-6px);
+  transition:
+    opacity var(--mid) var(--ease),
+    transform 300ms var(--ease);
+}
+
+.desktop[data-hidden] .desktop-hidden {
+  opacity: 0.62;
+  transform: none;
+}
+
+.desktop-taskbar {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 36px;
+  background: var(--d-bar);
+  transition: background-color var(--slow) var(--ease);
+}
+
+.desktop-icons {
+  position: absolute;
+  top: 10px;
+  left: 0;
+  display: flex;
+  gap: 16px;
+  transform: translateX(calc(50cqw - 50%));
+  transition: transform 480ms var(--ease);
+}
+
+.desktop[data-left] .desktop-icons {
+  transform: translateX(12px);
+}
+
+/* ── 3단계: 앱 ── */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 16px 0;
+}
+
+.chip {
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 13px;
+  transition:
+    background-color var(--fast) var(--ease),
+    border-color var(--fast) var(--ease),
+    color var(--fast) var(--ease),
+    transform var(--fast) var(--ease);
+}
+
+.chip:hover {
+  background: var(--raised);
+  color: var(--ink);
+}
+
+.chip:active {
+  transform: scale(0.96);
+}
+
+.chip[aria-pressed='true'] {
+  border-color: var(--accent-ink);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-weight: 500;
+}
+
+.app-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.app-grid li {
+  animation: rise var(--slow) var(--ease) calc(var(--i) * 30ms) backwards;
+}
+
+.app-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 64px;
+  padding: 0 16px 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  cursor: pointer;
+  transition:
+    background-color var(--fast) var(--ease),
+    border-color var(--fast) var(--ease);
+}
+
+.app-row:hover {
+  background: var(--raised);
+}
+
+.app-row:has(:checked) {
+  border-color: var(--accent-ink);
+  background: var(--accent-soft);
+}
+
+.app-letter {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: var(--raised);
+  color: var(--ink-2);
+  font-size: 16px;
+  font-weight: 700;
+  transition:
+    background-color var(--mid) var(--ease),
+    color var(--mid) var(--ease),
+    transform var(--mid) var(--ease);
+}
+
+.app-row:hover .app-letter {
+  background: var(--raised-strong);
+}
+
+.app-row:active .app-letter {
+  transform: scale(0.94);
+}
+
+.app-row:has(:checked) .app-letter {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.app-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.app-name,
+.app-text .hint {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-name {
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.app-row:has(:checked) .hint {
+  color: var(--ink-2);
+}
+
+/* ── 5단계와 6단계 ── */
+
+.disk-result .table-wrap {
+  margin: 8px 0 12px;
+}
+
+.erase-line {
+  margin-top: 16px;
+  font-size: 15px;
+}
+
+.erase-line strong,
+.ack strong {
+  color: var(--danger-ink);
+}
+
+.review {
+  margin-top: 24px;
+}
+
+.review > div {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  animation: rise var(--slow) var(--ease) calc(var(--i) * var(--stagger)) backwards;
+}
+
+.review dt {
+  color: var(--ink-3);
+  line-height: 24px;
+}
+
+.review dd {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+.review .hint {
+  font-weight: 400;
+}
+
+.erase-box {
+  padding: 20px 24px 24px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  transition: border-color var(--mid) var(--ease);
+}
+
+.erase-box:has(.ack :checked) {
+  border-color: var(--danger-ink);
+}
+
+.erase-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.ack {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 8px -12px 0;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 15px;
+  cursor: pointer;
+  transition: background-color var(--fast) var(--ease);
+}
+
+.ack .check {
+  margin-top: 2px;
+}
+
+.ack:hover {
+  background: var(--raised);
+}
+
+@container app (max-width: 980px) {
+  .with-aside {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .preview-wrap {
+    position: static;
+    order: -1;
+  }
+}
+
+@container app (max-width: 860px) {
+  .steps {
+    padding-inline: 28px;
+  }
+}
+
+@container app (max-width: 640px) {
+  .steps {
+    padding: 12px 20px 8px;
+  }
+
+  .steps-name {
+    visibility: hidden;
+  }
+
+  .steps li[data-state='current'] .steps-name {
+    display: flex;
+    gap: 4px;
+    overflow: visible;
+    visibility: visible;
+  }
+
+  .steps li[data-state='current']:nth-child(n + 5) .steps-name {
+    justify-content: flex-end;
+  }
+
+  .split,
+  .app-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wizard-foot {
+    padding: 12px 20px;
+  }
+
+  .erase-box {
+    padding: 16px;
+  }
+
+  .review > div {
+    grid-template-columns: 72px minmax(0, 1fr) auto;
+  }
+}

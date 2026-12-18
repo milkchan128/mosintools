@@ -1,0 +1,467 @@
+/* 분할 막대: 단계, 작업 진행률, 디스크 파티션이 모두 같은 모양을 쓴다 */
+
+/* ── 작업 진행 막대 ── */
+
+.strip {
+  display: flex;
+  gap: 3px;
+  height: 8px;
+}
+
+.strip-cell {
+  position: relative;
+  flex-basis: 0;
+  min-width: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--raised-strong);
+  animation: wipe-right var(--slow) var(--ease) calc(var(--i) * 30ms) backwards;
+}
+
+.strip-cell::after {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  content: '';
+  transform: scaleX(var(--p));
+  transform-origin: left;
+  transition:
+    transform 180ms linear,
+    background-color var(--slow) var(--ease);
+}
+
+.strip-cell[data-status='done']::after {
+  background: var(--ink);
+}
+
+.strip-cell[data-status='failed']::after {
+  background: var(--danger);
+  transform: scaleX(1);
+}
+
+/* ── 상태 표시 ── */
+
+.glyph {
+  flex: none;
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.glyph-ring {
+  stroke: var(--line-strong);
+  stroke-dasharray: 2 3;
+  transition: opacity var(--mid) var(--ease);
+}
+
+.glyph-arc {
+  stroke: var(--accent-ink);
+  stroke-width: 2.5;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--p));
+  opacity: 0;
+  transform: rotate(-90deg);
+  transform-origin: center;
+  transition:
+    stroke-dashoffset 180ms linear,
+    opacity var(--mid) var(--ease);
+}
+
+.glyph-fill {
+  fill: var(--ink);
+  opacity: 0;
+  transform: scale(0.6);
+  transform-origin: center;
+  transition:
+    opacity var(--mid) var(--ease),
+    transform 320ms var(--ease);
+}
+
+.glyph-check,
+.glyph-cross {
+  stroke: var(--bg);
+  stroke-width: 1.75;
+  opacity: 0;
+}
+
+.glyph-check {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 320ms var(--ease) 100ms;
+}
+
+.glyph[data-status='running'] .glyph-ring {
+  stroke: var(--line);
+  stroke-dasharray: none;
+  stroke-width: 2.5;
+}
+
+.glyph[data-status='running'] .glyph-arc {
+  opacity: 1;
+}
+
+.glyph:is([data-status='done'], [data-status='failed']) .glyph-ring {
+  opacity: 0;
+}
+
+.glyph:is([data-status='done'], [data-status='failed']) .glyph-fill {
+  opacity: 1;
+  transform: none;
+}
+
+.glyph[data-status='done'] .glyph-check {
+  opacity: 1;
+  stroke-dashoffset: 0;
+}
+
+.glyph[data-status='failed'] {
+  animation: nudge-fail 300ms var(--ease);
+}
+
+.glyph[data-status='failed'] .glyph-fill {
+  fill: var(--danger);
+}
+
+.glyph[data-status='failed'] .glyph-cross {
+  stroke: var(--on-danger);
+  opacity: 1;
+}
+
+/* ── 작업 줄 ── */
+
+.task-list {
+  border-top: 1px solid var(--line);
+}
+
+.task {
+  position: relative;
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 16px;
+  padding: 12px 8px;
+  border-bottom: 1px solid var(--line);
+  animation: rise var(--slow) var(--ease) calc(var(--i) * var(--stagger)) backwards;
+}
+
+.task::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--accent-soft);
+  content: '';
+  opacity: 0;
+  transition: opacity var(--slow) var(--ease);
+}
+
+.task,
+.screen {
+  isolation: isolate;
+}
+
+.task[data-status='running']::before {
+  opacity: 1;
+}
+
+.task[data-status='failed']::before {
+  background: var(--danger-soft);
+  opacity: 1;
+}
+
+.task-main {
+  min-width: 0;
+}
+
+.task-title {
+  display: block;
+  font-weight: 500;
+  line-height: 20px;
+  transition: color var(--mid) var(--ease);
+}
+
+.task[data-status='waiting'] .task-title {
+  color: var(--ink-2);
+}
+
+.task[data-status='running'] .hint {
+  color: var(--ink-2);
+}
+
+.task-state {
+  color: var(--ink-3);
+  font-size: 13px;
+  text-align: right;
+  animation: rise var(--mid) var(--ease);
+}
+
+.task[data-status='running'] .task-state {
+  min-width: 40px;
+  color: var(--accent-ink);
+  font-weight: 500;
+}
+
+.task[data-status='failed'] .task-state {
+  color: var(--danger-ink);
+  font-weight: 500;
+}
+
+.task-track {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  background: var(--accent);
+  opacity: 0;
+  transform: scaleX(var(--p));
+  transform-origin: left;
+  transition:
+    transform 180ms linear,
+    opacity var(--slow) var(--ease);
+}
+
+.task[data-status='running'] .task-track {
+  opacity: 1;
+}
+
+.task-error {
+  display: flex;
+  grid-column: 2 / -1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 8px;
+  color: var(--ink);
+  font-size: 13px;
+  animation: rise var(--slow) var(--ease) 80ms backwards;
+}
+
+.task-error p {
+  flex: 1 1 260px;
+}
+
+.task-error code {
+  color: var(--ink-2);
+}
+
+.task-error .btn {
+  background: var(--card);
+}
+
+.task-error .btn:hover {
+  background: var(--raised-strong);
+}
+
+/* ── 디스크 막대 ── */
+
+.disk {
+  display: flex;
+  gap: 4px;
+}
+
+.disk-cell {
+  position: relative;
+  flex-basis: 0;
+  min-width: 0;
+  height: 64px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--raised);
+  animation: wipe-right 560ms var(--ease) calc(var(--i) * 70ms) backwards;
+}
+
+.disk[data-size='lg'] .disk-cell {
+  height: 80px;
+}
+
+.disk-cell[data-small] {
+  flex: none;
+  width: 16px;
+  border-radius: 4px;
+}
+
+.disk-cell::after {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--line);
+  border-radius: inherit;
+  content: '';
+  pointer-events: none;
+  transition: border-color var(--mid) var(--ease);
+}
+
+.disk-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.disk-cell[data-fate='erase'] .disk-layer {
+  background: repeating-linear-gradient(
+      -45deg,
+      var(--danger-hatch) 0 1.5px,
+      transparent 1.5px 8px
+    )
+    var(--danger-soft);
+  clip-path: inset(0 0 0 calc(var(--wipe) * 100%));
+  animation: wipe-right 520ms var(--ease) backwards;
+  transition: clip-path 180ms linear;
+}
+
+.disk-cell[data-fate='erase']::after {
+  border-color: var(--danger-ink);
+}
+
+.disk-cell[data-fate='new'] .disk-layer {
+  background: var(--accent);
+  transform: scaleX(var(--fill));
+  transform-origin: left;
+  transition: transform 180ms linear;
+}
+
+.disk-text {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  left: 12px;
+  display: grid;
+  line-height: 20px;
+}
+
+.disk-name {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.disk-size {
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 빗금이 글자를 가리지 않도록 글자 뒤만 비운다 */
+.disk-cell[data-fate='erase'] .disk-text {
+  right: auto;
+  max-width: calc(100% - 24px);
+  border-radius: 2px;
+  background: var(--danger-soft);
+  box-shadow: 0 0 0 4px var(--danger-soft);
+}
+
+.winpe .disk-cell[data-fate='erase'] .disk-text {
+  background: none;
+  box-shadow: none;
+}
+
+.disk-cell[data-fate='erase'] .disk-fate {
+  color: var(--danger-ink);
+  font-weight: 700;
+}
+
+.disk-cell[data-fate='new'] .disk-text,
+.disk-cell[data-fate='new'] .disk-size {
+  color: var(--on-accent);
+}
+
+.disk-cell[data-small] .disk-text {
+  clip-path: inset(50%);
+}
+
+/* ── 표 ── */
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.table th,
+.table td {
+  padding: 12px 16px 12px 0;
+  border-bottom: 1px solid var(--line);
+  font-weight: 400;
+  line-height: 20px;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.table thead th {
+  padding-block: 8px;
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+.table tbody th {
+  font-weight: 500;
+  white-space: normal;
+}
+
+.table tbody tr {
+  animation: rise var(--slow) var(--ease) calc(var(--i) * var(--stagger)) backwards;
+  transition: background-color var(--fast) var(--ease);
+}
+
+.table tbody tr:hover {
+  background: var(--raised);
+}
+
+.fate {
+  font-weight: 500;
+}
+
+.fate[data-fate='erase'] {
+  color: var(--danger-ink);
+  font-weight: 700;
+}
+
+tr[data-fate='erase'] th {
+  text-decoration: line-through;
+  text-decoration-color: var(--danger-ink);
+}
+
+/* ── 확인되지 않은 장치 ── */
+
+.unknown-list {
+  border: 1px dashed var(--line-strong);
+  border-radius: 10px;
+}
+
+.unknown-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 12px 16px;
+  animation: rise var(--slow) var(--ease) calc(var(--i) * var(--stagger)) backwards;
+}
+
+.unknown-list li + li {
+  border-top: 1px dashed var(--line-strong);
+}
+
+.unknown-list li > .lucide {
+  color: var(--ink-3);
+}
+
+.unknown-list div {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.unknown-name {
+  display: block;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.unknown-list code {
+  color: var(--ink-2);
+}
