@@ -23,7 +23,7 @@ src/
 ├─ data/                 # 목업 데이터, prefs(설정 문구와 적용 명령)
 ├─ components/           # 공용 UI (controls, progress, DiskStrip 등)
 ├─ screens/              # 홈, 준비, WinPE, 새 Windows, 관리, 설정
-│  └─ wizard/            # 재설치 6단계
+│  └─ wizard/            # 재설치 6단계, 설정 팝업(PrefGroups), Windows 미리보기
 └─ styles/               # tokens(색·모션) → base → 영역별 CSS
 ```
 
@@ -50,7 +50,8 @@ src/
 - 디스크나 삭제 범위가 바뀌면 삭제 확인 체크 해제
 - 색의 의미: 보라 = 선택·새로 설치, 빨강 = 삭제·오류, 나머지는 흑백
 - 로고 형태는 `brand/mark.svg`와 `components/Mark.tsx`를 함께 수정
-- 색과 모션 값은 `tokens.css` 변수만 사용
+- 색과 모션 값은 `tokens.css` 변수만 사용 (Windows 미리보기 색만 `windows.css`)
+- 미리보기의 Windows 배경과 아이콘은 직접 그린 SVG만 사용 (Microsoft 이미지 파일 금지)
 - 움직임은 transform, opacity, clip-path, 색상만, 동작 줄이기 설정 준수
 - 확인되지 않은 장치는 설치 결과와 분리해 표시
 - 시각은 `core/format.ts`에서 Asia/Seoul로 표시
