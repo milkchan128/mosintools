@@ -5,7 +5,7 @@ import type { FailureKey, Phase } from '../types'
 import { Button, Segmented, SwitchRow } from './controls'
 
 const failures: { key: FailureKey; label: string }[] = [
-  { key: 'download', label: '설치 파일 다운로드 실패' },
+  { key: 'copy', label: '설치 파일 복사 실패' },
   { key: 'app', label: '앱 1개 설치 실패' },
   { key: 'driver', label: '드라이버 1개 설치 실패' },
 ]
@@ -38,7 +38,7 @@ export function PrototypePanel() {
       aria-label="프로토타입 조작"
     >
       <p className="proto-note">
-        화면 흐름을 확인하는 시제품입니다. 포맷, 재부팅, 다운로드, 설치는 실행되지 않고 PC 정보도 예시입니다.
+        화면 흐름을 확인하는 시제품입니다. 포맷, 재부팅, 다운로드, 설치는 실행되지 않고 PC 정보도 예시입니다. 선택한 ISO는 읽기만 합니다.
       </p>
       <div className="proto-group">
         <span className="proto-label">진행 속도</span>

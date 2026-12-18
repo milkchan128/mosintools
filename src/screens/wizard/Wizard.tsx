@@ -2,18 +2,18 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { Button, vars } from '../../components/controls'
 import { selectedApps, windowsName } from '../../core/buildTasks'
-import { validateAccountName, validatePcName } from '../../core/validate'
+import { validateAccountName, validateIso, validatePcName } from '../../core/validate'
 import { useSetup } from '../../state/SetupContext'
 import { useUi } from '../../state/UiContext'
 import { StepApps } from './StepApps'
 import { StepDisk } from './StepDisk'
 import { StepDrivers } from './StepDrivers'
+import { StepIso } from './StepIso'
 import { StepReview } from './StepReview'
 import { StepSettings } from './StepSettings'
-import { StepVersion } from './StepVersion'
 
 const steps = [
-  { name: '버전', title: '설치할 Windows 선택', lead: '새로 설치할 버전과 에디션을 고르세요.', Body: StepVersion },
+  { name: 'ISO 파일', title: 'Windows ISO 파일 선택', lead: 'ISO를 선택하면 그 안에 든 언어와 에디션을 보여 드립니다.', Body: StepIso },
   { name: '기본 설정', title: '설치 후 적용할 기본 설정', lead: '새 Windows가 처음 켜질 때 한 번에 적용합니다.', Body: StepSettings },
   { name: '앱', title: '함께 설치할 앱', lead: '새 Windows가 켜지면 MosinTools가 이어서 설치합니다.', Body: StepApps },
   { name: '드라이버', title: '드라이버 설치 방법', lead: '이 PC에서 찾은 장치를 기준으로 준비합니다.', Body: StepDrivers },
@@ -33,8 +33,9 @@ export function Wizard() {
   const body = useRef<HTMLDivElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
 
+  const isoInvalid = !!validateIso(config)
   const requested = Number(route.param) || 1
-  const step = Math.min(Math.max(1, requested), steps.length, reached)
+  const step = isoInvalid ? 1 : Math.min(Math.max(1, requested), steps.length, reached)
   const [previous, setPrevious] = useState(step)
   const [direction, setDirection] = useState<'forward' | 'back'>('forward')
   if (previous !== step) {
@@ -55,14 +56,16 @@ export function Wizard() {
   const settingsInvalid = !!(validateAccountName(config) ?? validatePcName(config.pcName))
 
   const goTo = (target: number) => {
-    if (target > 2 && settingsInvalid) {
+    const blocked = target > 1 && isoInvalid ? 1 : target > 2 && settingsInvalid ? 2 : undefined
+    if (blocked) {
       setShowErrors(true)
-      if (step !== 2) navigate('reinstall', '2')
+      if (step !== blocked) navigate('reinstall', String(blocked))
       requestAnimationFrame(() =>
-        body.current?.querySelector<HTMLInputElement>('[aria-invalid="true"]')?.focus(),
+        body.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(),
       )
       return
     }
+    setShowErrors(false)
     reach(target)
     navigate('reinstall', String(target))
   }

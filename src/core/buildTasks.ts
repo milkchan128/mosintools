@@ -1,6 +1,7 @@
-import { apps, drivers, releases } from '../data/mock'
+import { apps, drivers } from '../data/mock'
 import type { AppItem, DriverItem, DriverMode, SetupConfig, TaskSpec } from '../types'
 import { formatMb } from './format'
+import { selectedImage } from './windowsImage'
 
 const driverPrepareDetail: Record<DriverMode, string> = {
   auto: '이 PC의 장치에 맞는 드라이버를 받습니다.',
@@ -20,16 +21,14 @@ export const selectedApps = (config: SetupConfig): AppItem[] =>
   apps.filter((a) => config.appIds.includes(a.id))
 
 export function windowsName(config: SetupConfig): string {
-  const release = releases.find((r) => r.id === config.release)!
-  const edition = { home: 'Home', pro: 'Pro', education: 'Education' }[config.edition]
-  return `${release.name} ${edition} ${release.version}`
+  const image = selectedImage(config)
+  return image ? `${image.name} (빌드 ${image.build})` : 'ISO 선택 전'
 }
 
 export function prepareTasks(config: SetupConfig): TaskSpec[] {
-  const release = releases.find((r) => r.id === config.release)!
   return [
-    { id: 'verify', group: 'prepare', title: '설치 파일 확인', detail: `${windowsName(config)} 원본 정보를 확인합니다.`, duration: 1800 },
-    { id: 'download', group: 'prepare', title: '설치 파일 다운로드', detail: 'Windows 설치 파일을 받습니다.', duration: 6500, sizeMb: release.sizeMb, failure: 'download' },
+    { id: 'verify', group: 'prepare', title: 'ISO 파일 확인', detail: `${windowsName(config)} 설치 파일이 온전한지 확인합니다.`, duration: 1800 },
+    { id: 'copy-iso', group: 'prepare', title: '설치 파일 복사', detail: '재부팅 후에도 읽을 수 있도록 ISO에서 설치 파일을 꺼내 둡니다.', duration: 6500, sizeMb: config.iso?.sizeMb, failure: 'copy' },
     { id: 'drivers', group: 'prepare', title: '드라이버 준비', detail: driverPrepareDetail[config.driverMode], duration: 2800 },
     { id: 'environment', group: 'prepare', title: '설치 환경 준비', detail: '재부팅 후 사용할 WinPE를 구성합니다.', duration: 2600 },
     { id: 'reboot', group: 'prepare', title: '재부팅 준비', detail: '다음에 켜질 때 WinPE가 한 번 실행되도록 설정합니다.', duration: 1400 },

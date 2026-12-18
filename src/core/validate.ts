@@ -1,4 +1,15 @@
+import { pcInfo } from '../data/mock'
 import type { SetupConfig } from '../types'
+import { selectedImage } from './windowsImage'
+
+export function validateIso(config: SetupConfig): string | undefined {
+  const image = selectedImage(config)
+  if (!image) return 'Windows 설치 ISO 파일을 선택해 주세요.'
+  if (image.arch !== pcInfo.arch) {
+    return `${image.arch}용 Windows라서 이 PC(${pcInfo.arch})에 설치할 수 없습니다. 다른 ISO를 선택해 주세요.`
+  }
+  return undefined
+}
 
 export function validateAccountName(
   config: Pick<SetupConfig, 'account' | 'accountName'>,

@@ -10,13 +10,15 @@ import {
 import type { ReactNode } from 'react'
 import { prepareTasks, setupTasks, windowsName, winpeTasks } from '../core/buildTasks'
 import { TaskQueue } from '../core/taskQueue'
+import { chooseIso } from '../core/windowsImage'
+import { sampleIso } from '../data/mock'
 import { createMockInstaller } from '../services/mockInstaller'
 import type { Scenario } from '../services/mockInstaller'
 import type { LogEntry, LogLevel, Phase, SetupConfig, Task } from '../types'
 
 export const defaultConfig: SetupConfig = {
-  release: '11-25h2',
-  edition: 'home',
+  iso: null,
+  imageIndex: 0,
   language: 'ko-KR',
   account: 'local',
   accountName: 'user',
@@ -66,7 +68,7 @@ const SetupContext = createContext<SetupValue | null>(null)
 
 const initialScenario: Scenario = {
   speed: 1,
-  failures: { download: true, app: true, driver: true },
+  failures: { copy: true, app: true, driver: true },
 }
 
 function seedLogs(): LogEntry[] {
@@ -125,15 +127,19 @@ export function SetupProvider({ children }: { children: ReactNode }) {
     (next: Phase) => {
       for (const key of ['prepare', 'winpe', 'setup'] as const) queues[key].load([])
       setPhase(next)
+      if (next === 'configure') return
+      // 프로토타입 패널에서 ISO 없이 설치 화면을 바로 열면 예시로 채운다.
+      const target = config.iso ? config : { ...config, ...chooseIso(sampleIso) }
+      setConfig(target)
       if (next === 'prepare') {
-        queues.prepare.load(prepareTasks(config))
-        log('info', `${windowsName(config)} 재설치 준비를 시작했습니다.`)
+        queues.prepare.load(prepareTasks(target))
+        log('info', `${windowsName(target)} 재설치 준비를 시작했습니다.`)
         void queues.prepare.run()
       } else if (next === 'winpe') {
         queues.winpe.load(winpeTasks)
         log('info', 'WinPE 단계로 넘어갔습니다. (시뮬레이션)')
       } else if (next === 'setup') {
-        queues.setup.load(setupTasks(config))
+        queues.setup.load(setupTasks(target))
         log('info', '새 Windows에서 앱과 드라이버 설치를 이어갑니다. (시뮬레이션)')
         void queues.setup.run()
       }

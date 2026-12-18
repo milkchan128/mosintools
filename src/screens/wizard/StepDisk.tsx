@@ -104,6 +104,9 @@ export function StepDisk() {
         <p className="hint">
           {otherDisks.map((d) => `디스크 ${d.index} (${d.name})`).join(', ')}에는 아무 변화가 없습니다.
         </p>
+        <p className="hint">
+          선택한 ISO가 지울 영역에 있으면 원본 파일도 함께 삭제됩니다. 계속 보관하려면 다른 디스크로 옮겨 두세요.
+        </p>
       </section>
     </>
   )

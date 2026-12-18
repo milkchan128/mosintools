@@ -139,6 +139,63 @@
   animation: rise 300ms var(--ease) backwards;
 }
 
+/* ── 1단계: ISO 파일 ── */
+
+.iso-file {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--card);
+  transition: border-color var(--mid) var(--ease);
+}
+
+.iso-file[data-selected] {
+  border-color: var(--accent-ink);
+}
+
+.iso-file > .lucide {
+  flex: none;
+  color: var(--ink-3);
+}
+
+.iso-file[data-selected] > .lucide {
+  color: var(--accent-ink);
+}
+
+.iso-text {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.iso-name {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.iso-message:not(:empty) {
+  margin-top: 8px;
+}
+
+.iso-sample {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.iso-language .field {
+  max-width: 320px;
+}
+
+.iso-license {
+  margin-top: 24px;
+}
+
 /* ── 2단계: 설정과 미리보기 ── */
 
 .with-aside {

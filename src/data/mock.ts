@@ -3,11 +3,9 @@ import type {
   AppItem,
   Disk,
   DriverItem,
-  EditionId,
-  LanguageId,
+  IsoInfo,
   PcInfo,
   UnknownDevice,
-  WindowsRelease,
 } from '../types'
 
 /* 화면 확인용 목업 데이터. 실제 PC를 읽은 값이 아니다. */
@@ -16,49 +14,33 @@ export const pcInfo: PcInfo = {
   deviceName: 'DESKTOP-7K2M',
   windows: 'Windows 11 Home 24H2',
   build: '26100.4652',
-  license: 'home',
+  license: 'Core',
+  arch: 'x64',
   processor: 'AMD Ryzen 7 7700',
   memory: '32GB DDR5',
   graphics: 'NVIDIA GeForce RTX 4060',
   firmware: 'UEFI, 보안 부팅 켜짐',
 }
 
-export const releases: WindowsRelease[] = [
-  {
-    id: '11-25h2',
-    name: 'Windows 11',
-    version: '25H2',
-    summary: '특별한 이유가 없다면 이 버전을 권장합니다.',
-    sizeMb: 5840,
-  },
-  {
-    id: '11-24h2',
-    name: 'Windows 11',
-    version: '24H2',
-    summary: '지금 이 PC에서 쓰고 있는 버전입니다.',
-    sizeMb: 5610,
-  },
-  {
-    id: '10-22h2',
-    name: 'Windows 10',
-    version: '22H2',
-    summary: 'Windows 11에서 실행되지 않는 프로그램이 있을 때만 고르세요.',
-    sizeMb: 4720,
-    warning: '2025년 10월에 일반 지원이 끝나 보안 업데이트가 제한됩니다.',
-  },
-]
-
-export const editions: { value: EditionId; label: string }[] = [
-  { value: 'home', label: 'Home' },
-  { value: 'pro', label: 'Pro' },
-  { value: 'education', label: 'Education' },
-]
-
-export const languages: { value: LanguageId; label: string }[] = [
-  { value: 'ko-KR', label: '한국어' },
-  { value: 'en-US', label: 'English (United States)' },
-  { value: 'ja-JP', label: '日本語' },
-]
+/** ISO 파일 없이 화면을 둘러볼 때 쓴다. */
+export const sampleIso: IsoInfo = {
+  fileName: '예시_Windows11.iso',
+  sizeMb: 5840,
+  images: ['ko-KR', 'en-US'].flatMap((language, group) =>
+    [
+      { name: 'Windows 11 Home', editionId: 'Core' },
+      { name: 'Windows 11 Pro', editionId: 'Professional' },
+      { name: 'Windows 11 Education', editionId: 'Education' },
+    ].map((edition, i) => ({
+      ...edition,
+      index: group * 3 + i + 1,
+      languages: [language],
+      build: '26200.6584',
+      arch: 'x64' as const,
+      sizeMb: 18200,
+    })),
+  ),
+}
 
 export const categories: { id: AppCategory; name: string }[] = [
   { id: 'browser', name: '브라우저' },

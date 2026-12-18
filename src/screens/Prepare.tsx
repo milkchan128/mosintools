@@ -100,7 +100,7 @@ export function Prepare() {
           enterPhase('configure')
         }}
       >
-        <p>지금까지 받은 설치 파일을 지웁니다. 디스크와 자료는 바뀌지 않습니다.</p>
+        <p>지금까지 복사한 설치 파일을 지웁니다. 원본 ISO와 디스크의 자료는 바뀌지 않습니다.</p>
       </Dialog>
       <Dialog
         open={dialog === 'reboot'}

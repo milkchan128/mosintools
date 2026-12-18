@@ -3,7 +3,8 @@ import { DiskStrip } from '../../components/DiskStrip'
 import { selectedApps, windowsName } from '../../core/buildTasks'
 import { effectiveScope, eraseSummary, partitionName, planErase } from '../../core/diskPlan'
 import { formatGb } from '../../core/format'
-import { disks, languages } from '../../data/mock'
+import { languageName } from '../../core/windowsImage'
+import { disks } from '../../data/mock'
 import { driverModes, prefLabels } from '../../data/prefs'
 import { useSetup } from '../../state/SetupContext'
 import type { PrefKey } from '../../types'
@@ -24,7 +25,7 @@ export function StepReview({ goTo }: StepProps) {
       step: 1,
       term: 'Windows',
       value: windowsName(config),
-      detail: languages.find((l) => l.value === config.language)!.label,
+      detail: `${languageName(config.language)}, ${config.iso?.fileName}`,
     },
     {
       step: 2,

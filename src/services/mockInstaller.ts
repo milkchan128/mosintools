@@ -8,9 +8,9 @@ export interface Scenario {
 }
 
 const errors: Record<FailureKey, TaskError> = {
-  download: {
-    reason: '다운로드 중에 인터넷 연결이 끊겼습니다.',
-    action: '네트워크 연결을 확인한 뒤 다시 시도해 주세요.',
+  copy: {
+    reason: 'ISO 파일을 읽는 중에 드라이브 연결이 끊겼습니다.',
+    action: 'ISO가 있는 드라이브가 연결되어 있는지 확인한 뒤 다시 시도해 주세요.',
     code: 'MT-1207',
   },
   app: {

@@ -25,23 +25,33 @@ export interface PcInfo {
   deviceName: string
   windows: string
   build: string
-  license: EditionId
+  /** Windows 이미지의 EDITIONID와 같은 값 */
+  license: string
+  arch: WindowsArch
   processor: string
   memory: string
   graphics: string
   firmware: string
 }
 
-export type ReleaseId = '11-25h2' | '11-24h2' | '10-22h2'
-export type EditionId = 'home' | 'pro' | 'education'
+export type WindowsArch = 'x86' | 'x64' | 'ARM64'
 
-export interface WindowsRelease {
-  id: ReleaseId
+/** 설치 ISO의 install.wim(esd)에 든 Windows 하나 */
+export interface WindowsImage {
+  index: number
   name: string
-  version: string
-  summary: string
+  editionId: string
+  languages: string[]
+  build: string
+  arch: WindowsArch
+  /** 설치했을 때 차지하는 용량 */
   sizeMb: number
-  warning?: string
+}
+
+export interface IsoInfo {
+  fileName: string
+  sizeMb: number
+  images: WindowsImage[]
 }
 
 export type AppCategory = 'browser' | 'chat' | 'media' | 'work' | 'dev' | 'tool'
@@ -86,12 +96,10 @@ export type PrefKey =
   | 'minimalDiagnostics'
   | 'neverSleep'
 
-export type LanguageId = 'ko-KR' | 'en-US' | 'ja-JP'
-
 export interface SetupConfig {
-  release: ReleaseId
-  edition: EditionId
-  language: LanguageId
+  iso: IsoInfo | null
+  imageIndex: number
+  language: string
   account: 'local' | 'microsoft'
   accountName: string
   pcName: string
@@ -106,7 +114,7 @@ export interface SetupConfig {
 
 export type TaskStatus = 'waiting' | 'running' | 'done' | 'failed'
 export type TaskGroup = 'prepare' | 'winpe' | 'app' | 'driver'
-export type FailureKey = 'download' | 'app' | 'driver'
+export type FailureKey = 'copy' | 'app' | 'driver'
 
 export interface TaskError {
   reason: string
