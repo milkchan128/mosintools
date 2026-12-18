@@ -2,6 +2,7 @@
 
 ### Structure
 ```
+brand/                   # 로고 원본 (마크, 가로형, 앱 아이콘)
 src/
 ├─ App.tsx               # 창 구조, 화면 전환
 ├─ types.ts              # 공용 타입
@@ -39,6 +40,7 @@ src/
 - 설치 기능은 `Installer` 인터페이스로만 연결
 - 디스크나 삭제 범위가 바뀌면 삭제 확인 체크 해제
 - 색의 의미: 보라 = 선택·새로 설치, 빨강 = 삭제·오류, 나머지는 흑백
+- 로고 형태는 `brand/mark.svg`와 `components/Mark.tsx`를 함께 수정
 - 색과 모션 값은 `tokens.css` 변수만 사용
 - 움직임은 transform, opacity, clip-path, 색상만, 동작 줄이기 설정 준수
 - 확인되지 않은 장치는 설치 결과와 분리해 표시
