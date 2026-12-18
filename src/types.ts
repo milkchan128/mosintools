@@ -40,6 +40,8 @@ export interface PcInfo {
   uefi: boolean
 }
 
+export type WindowsVersion = '10' | '11'
+
 export type WindowsArch = 'x86' | 'x64' | 'ARM64'
 
 /** 설치 ISO의 install.wim(esd)에 든 Windows 하나 */

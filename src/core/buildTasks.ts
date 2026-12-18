@@ -16,7 +16,7 @@ export const selectedApps = (config: Pick<SetupConfig, 'appIds'>): AppItem[] =>
 
 export function windowsName(config: SetupConfig): string {
   const image = selectedImage(config)
-  return image ? `${image.name} (빌드 ${image.build})` : 'ISO 선택 전'
+  return image ? `${image.name} (빌드 ${image.build})` : 'Windows 선택 전'
 }
 
 const task = (kind: TaskSpec['kind'], target: string, rest: Omit<TaskSpec, 'id' | 'group' | 'kind' | 'target'>) => ({

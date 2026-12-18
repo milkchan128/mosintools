@@ -15,7 +15,7 @@ import { StepReview } from './StepReview'
 import { StepSettings } from './StepSettings'
 
 const steps = [
-  { name: 'ISO 파일', title: 'Windows ISO 파일 선택', lead: 'ISO를 선택하면 그 안에 든 언어와 에디션을 보여 드립니다.', Body: StepIso },
+  { name: 'Windows', title: '설치할 Windows', lead: '버전을 고르면 Microsoft에서 설치 파일(ISO)을 바로 받습니다.', Body: StepIso },
   { name: '기본 설정', title: '설치 방식과 기본 설정', lead: '여기서 정해 두면 새 Windows가 처음 켜질 때 한 번에 적용합니다.', Body: StepSettings },
   { name: '앱', title: '함께 설치할 앱', lead: '새 Windows가 켜지면 MosinTools가 이어서 설치합니다.', Body: StepApps },
   { name: '드라이버', title: '드라이버 설치 방법', lead: '이 PC에서 찾은 장치를 기준으로 준비합니다.', Body: StepDrivers },

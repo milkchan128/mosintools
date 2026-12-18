@@ -37,6 +37,13 @@ export function formatGb(gb: number): string {
   return gb < 1 ? `${numberFormat.format(Math.round(gb * 1024))}MB` : `${numberFormat.format(gb)}GB`
 }
 
+/** 남은 시간을 어림해서 알려 준다. */
+export function formatLeft(seconds: number): string {
+  if (seconds < 60) return '1분 안에 끝남'
+  const minutes = Math.round(seconds / 60)
+  return minutes < 60 ? `약 ${minutes}분 남음` : `약 ${Math.floor(minutes / 60)}시간 ${minutes % 60}분 남음`
+}
+
 export function formatMb(mb: number): string {
   return mb >= 1024 ? `${numberFormat.format(mb / 1024)}GB` : `${numberFormat.format(Math.round(mb))}MB`
 }

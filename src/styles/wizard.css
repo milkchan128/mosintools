@@ -139,7 +139,7 @@
   animation: rise 300ms var(--ease) backwards;
 }
 
-/* ── 1단계: ISO 파일 ── */
+/* ── 1단계: Windows 다운로드와 ISO 파일 ── */
 
 .iso-file {
   display: flex;
@@ -174,6 +174,69 @@
 .iso-name {
   font-weight: 500;
   overflow-wrap: anywhere;
+}
+
+.iso-percent {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.iso-bar {
+  flex: 1 0 100%;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--raised-strong);
+}
+
+.iso-bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform: scaleX(var(--ratio));
+  transform-origin: left;
+  transition: transform 300ms linear;
+}
+
+@keyframes iso-wait {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(340%);
+  }
+}
+
+.iso-bar[data-waiting] span {
+  width: 30%;
+  animation: iso-wait 1.4s ease-in-out infinite;
+}
+
+@keyframes iso-arrow {
+  50% {
+    transform: translateY(3px);
+  }
+}
+
+.iso-download > .iso-arrow {
+  color: var(--accent-ink);
+  animation: iso-arrow 1.2s ease-in-out infinite;
+}
+
+.iso-folder {
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.iso-folder > .lucide {
+  color: var(--ink-3);
+}
+
+.iso-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
 }
 
 .iso-message:not(:empty) {

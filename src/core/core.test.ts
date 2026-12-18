@@ -7,7 +7,7 @@ import { installSampleDevice, sampleDisks, samplePc } from '../test/fixtures'
 import type { Task, TaskSpec } from '../types'
 import { setupTasks } from './buildTasks'
 import { eraseSummary, planErase, planReplaceWindows, selectedDisk } from './diskPlan'
-import { formatGb, formatMb, formatTime } from './format'
+import { formatGb, formatLeft, formatMb, formatTime } from './format'
 import { channelName, firmwareEdition, formatKey } from './license'
 import { filledCount, layMosaic } from './mosaic'
 import { InstallError, summarize, TaskQueue } from './taskQueue'
@@ -162,6 +162,7 @@ describe('입력값과 표기', () => {
   it('용량과 한국 시각을 표기한다', () => {
     expect(formatGb(0.1)).toBe('102MB')
     expect(formatMb(5840)).toBe('5.7GB')
+    expect([20, 150, 4500].map(formatLeft)).toEqual(['1분 안에 끝남', '약 3분 남음', '약 1시간 15분 남음'])
     expect(formatTime(new Date('2026-01-01T00:00:00Z'))).toBe('09:00:00')
   })
 })

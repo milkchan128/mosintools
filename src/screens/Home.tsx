@@ -44,7 +44,7 @@ export function Home() {
           <div>
             <h2 id="reinstall-title">Windows 재설치</h2>
             <p>
-              ISO 파일과 앱을 고르면 재부팅 후 설치가 이어집니다. 어디를 지울지는 시작하기 전에 직접 확인합니다.
+              Windows와 앱을 고르면 재부팅 후 설치가 이어집니다. 어디를 지울지는 시작하기 전에 직접 확인합니다.
             </p>
           </div>
           <NavLink screen="reinstall" className="btn btn-primary btn-md">

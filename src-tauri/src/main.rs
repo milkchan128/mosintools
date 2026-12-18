@@ -3,6 +3,7 @@
 mod activation;
 mod desktop;
 mod finish;
+mod iso;
 mod packages;
 mod prepare;
 mod system;
@@ -82,6 +83,32 @@ async fn read_iso(path: String, start: u64, length: u32) -> Text<Response> {
         Ok(data)
     };
     blocking(read).await.map(Response::new).map_err(|e| e.to_string())
+}
+
+/// ISO를 저장할 기본 폴더
+#[tauri::command]
+fn downloads_folder(app: tauri::AppHandle) -> Text<String> {
+    app.path().download_dir().map(|p| p.to_string_lossy().into_owned()).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn download_iso(
+    app: tauri::AppHandle,
+    version: String,
+    folder: String,
+    on_progress: Channel<iso::Progress>,
+) -> Result<String> {
+    blocking(move || {
+        iso::download(&app, &version, &folder, &|p| {
+            let _ = on_progress.send(p);
+        })
+    })
+    .await
+}
+
+#[tauri::command]
+fn cancel_iso_download() {
+    iso::cancel();
 }
 
 #[tauri::command]
@@ -271,6 +298,9 @@ fn main() {
             search_driver_updates,
             iso_size,
             read_iso,
+            downloads_folder,
+            download_iso,
+            cancel_iso_download,
             save_unattend,
             start_prepare,
             run_task,

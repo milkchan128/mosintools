@@ -1,7 +1,7 @@
 import { Channel, invoke } from '@tauri-apps/api/core'
 import { InstallError } from '../core/taskQueue'
 import type { TaskRunner } from '../core/taskQueue'
-import type { Scope } from '../types'
+import type { Scope, WindowsVersion } from '../types'
 
 /** src-tauri의 명령과 주고받는 값. 이름은 Rust 구조체와 같다. */
 export interface RawPc {
@@ -105,6 +105,13 @@ export interface LicenseStatus {
   firmwareEdition: string
 }
 
+export interface IsoProgress {
+  step: 'find' | 'download' | 'verify'
+  /** 바이트 */
+  done: number
+  total: number
+}
+
 export interface SavedLog {
   at: string
   level: 'info' | 'warn' | 'error'
@@ -120,6 +127,14 @@ export const api = {
   isoSize: (path: string) => invoke<number>('iso_size', { path }),
   readIso: async (path: string, start: number, length: number) =>
     new Uint8Array(await invoke<ArrayBuffer>('read_iso', { path, start, length })),
+  downloadsFolder: () => invoke<string>('downloads_folder'),
+  /** Microsoft에서 ISO를 받아 저장한 경로를 돌려준다. */
+  downloadIso: (version: WindowsVersion, folder: string, report: (progress: IsoProgress) => void) => {
+    const onProgress = new Channel<IsoProgress>()
+    onProgress.onmessage = report
+    return invoke<string>('download_iso', { version, folder, onProgress })
+  },
+  cancelIsoDownload: () => invoke<void>('cancel_iso_download'),
   saveUnattend: (path: string, content: string) => invoke<void>('save_unattend', { path, content }),
   startPrepare: (request: PrepareRequest) => invoke<void>('start_prepare', { request }),
   hasLeftover: () => invoke<boolean>('has_leftover'),

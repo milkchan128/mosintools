@@ -8,7 +8,7 @@ export function validateIso(config: SetupConfig): string | undefined {
   if (!pc.uefi) return '이 PC는 레거시(BIOS) 방식으로 켜져 있습니다. UEFI 방식 PC에서만 설치할 수 있습니다.'
   if (pc.arch !== 'x64') return '64비트 인텔·AMD PC에서만 설치할 수 있습니다.'
   const image = selectedImage(config)
-  if (!image) return 'Windows 설치 ISO 파일을 선택해 주세요.'
+  if (!image) return 'Windows를 다운로드하거나 ISO 파일을 선택해 주세요.'
   if (image.arch !== pc.arch) {
     return `${image.arch}용 Windows라서 이 PC(${pc.arch})에 설치할 수 없습니다. 다른 ISO를 선택해 주세요.`
   }
