@@ -1,0 +1,100 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { App } from './App'
+import { Button } from './components/controls'
+import { Mark } from './components/Mark'
+import { TitleBar } from './components/TitleBar'
+import { api, errorText } from './services/api'
+import type { SavedLog } from './services/api'
+import { updateOnStart } from './services/updater'
+import { loadPc } from './state/device'
+import { SetupProvider } from './state/SetupContext'
+import type { ResumeConfig } from './state/SetupContext'
+import { UiProvider } from './state/UiContext'
+import type { DriverMode } from './types'
+
+interface BootData {
+  resume: ResumeConfig | null
+  leftover: boolean
+  logs: SavedLog[]
+}
+
+const driverModes: DriverMode[] = ['auto', 'backup', 'windows-update', 'none']
+
+function readResume(value: Awaited<ReturnType<typeof api.loadResume>>): ResumeConfig | null {
+  if (!value) return null
+  const { appIds, driverMode } = (value.config ?? {}) as Partial<ResumeConfig>
+  return {
+    appIds: Array.isArray(appIds) ? appIds.filter((id) => typeof id === 'string') : [],
+    driverMode: driverModes.find((m) => m === driverMode) ?? 'none',
+  }
+}
+
+/** PC 정보를 읽고, 켤 때 할 일을 정한 뒤 화면을 연다. */
+export function Boot() {
+  const [data, setData] = useState<BootData>()
+  const [message, setMessage] = useState('PC 정보를 읽고 있습니다')
+  const [error, setError] = useState<string>()
+  const started = useRef(false)
+
+  const start = useCallback(async () => {
+    setError(undefined)
+    try {
+      const [saved, leftover, logs] = await Promise.all([api.loadResume(), api.hasLeftover(), api.readLogs()])
+      const resume = readResume(saved)
+      // 재설치를 잇는 중에는 앱을 바꾸지 않는다.
+      const update = async () => {
+        if (resume || leftover) return
+        let name = ''
+        try {
+          await updateOnStart(
+            (version) => setMessage((name = `새 버전 ${version}을 받고 있습니다`)),
+            (progress) => setMessage(progress < 1 ? `${name} (${Math.round(progress * 100)}%)` : '새 버전을 설치하고 있습니다'),
+          )
+        } catch (cause) {
+          const entry = { at: new Date().toISOString(), level: 'warn', message: `새 버전을 확인하지 못했습니다. ${errorText(cause)}` } as const
+          logs.push(entry)
+          void api.appendLog(entry)
+        }
+      }
+      await Promise.all([loadPc(), update()])
+      setData({ resume, leftover, logs })
+    } catch (cause) {
+      setError(errorText(cause))
+    }
+  }, [])
+
+  useEffect(() => {
+    if (started.current) return
+    started.current = true
+    void start()
+  }, [start])
+
+  if (!data) {
+    return (
+      <div className="app">
+        <TitleBar />
+        <main className="boot">
+          <Mark size={64} />
+          {error ? (
+            <div className="boot-error" role="alert">
+              <h1>PC 정보를 읽지 못했습니다</h1>
+              <p className="hint">{error}</p>
+              <Button variant="primary" onClick={() => void start()}>
+                다시 시도
+              </Button>
+            </div>
+          ) : (
+            <p role="status">{message}</p>
+          )}
+        </main>
+      </div>
+    )
+  }
+  return (
+    <UiProvider start={data.resume ? 'reinstall' : 'home'}>
+      <SetupProvider resume={data.resume} savedLogs={data.logs}>
+        <App leftover={data.leftover && !data.resume} />
+      </SetupProvider>
+    </UiProvider>
+  )
+}

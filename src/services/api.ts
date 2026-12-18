@@ -1,0 +1,119 @@
+import { Channel, invoke } from '@tauri-apps/api/core'
+import { InstallError } from '../core/taskQueue'
+import type { TaskRunner } from '../core/taskQueue'
+import type { Scope } from '../types'
+
+/** src-tauri의 명령과 주고받는 값. 이름은 Rust 구조체와 같다. */
+export interface RawPc {
+  deviceName: string
+  windows: string
+  build: string
+  license: string
+  arch: 'x86' | 'x64' | 'ARM64'
+  processor: string
+  memory: string
+  graphics: string
+  uefi: boolean
+  secureBoot: boolean
+}
+
+export interface RawPartition {
+  guid: string
+  kind: 'efi' | 'reserved' | 'recovery' | 'dynamic' | ''
+  letter: string
+  label: string
+  fileSystem: string
+  size: number
+  used: number
+  isBoot: boolean
+  isSystem: boolean
+}
+
+export interface RawDisk {
+  guid: string
+  number: number
+  name: string
+  bus: string
+  media: string
+  size: number
+  partitions: RawPartition[]
+  blocked: string | null
+}
+
+export interface RawDrivers {
+  drivers: { id: string; name: string; kind: string; provider: string; version: string }[]
+  unknown: { id: string; name: string; hardwareId: string; problem: number }[]
+}
+
+export interface RawDriverUpdate {
+  id: string
+  title: string
+  model: string
+  date: string
+}
+
+export interface PackageState {
+  installed: string
+  available: string | null
+}
+
+export interface PrepareRequest {
+  isoPath: string
+  imageIndex: number
+  windowsName: string
+  diskId: string
+  scope: Scope
+  keepDrivers: boolean
+  layeredDriver: number | null
+  unattendXml: string
+  resume: unknown
+}
+
+export interface SavedLog {
+  at: string
+  level: 'info' | 'warn' | 'error'
+  message: string
+}
+
+export const api = {
+  pc: () => invoke<RawPc>('get_pc'),
+  disks: () => invoke<RawDisk[]>('get_disks'),
+  drivers: () => invoke<RawDrivers>('get_drivers'),
+  packages: (ids: string[]) => invoke<Record<string, PackageState>>('get_packages', { ids }),
+  driverUpdates: () => invoke<RawDriverUpdate[]>('search_driver_updates'),
+  isoSize: (path: string) => invoke<number>('iso_size', { path }),
+  readIso: async (path: string, start: number, length: number) =>
+    new Uint8Array(await invoke<ArrayBuffer>('read_iso', { path, start, length })),
+  saveUnattend: (path: string, content: string) => invoke<void>('save_unattend', { path, content }),
+  startPrepare: (request: PrepareRequest) => invoke<void>('start_prepare', { request }),
+  hasLeftover: () => invoke<boolean>('has_leftover'),
+  cancelPrepare: () => invoke<void>('cancel_prepare'),
+  rebootToInstall: () => invoke<void>('reboot_to_install'),
+  restartPc: () => invoke<void>('restart_pc'),
+  loadResume: () => invoke<{ windowsName?: string; config?: unknown } | null>('load_resume'),
+  finishResume: () => invoke<void>('finish_resume'),
+  appendLog: (entry: SavedLog) => invoke<void>('append_log', { entry }),
+  readLogs: () => invoke<SavedLog[]>('read_logs'),
+  clearLogs: () => invoke<void>('clear_logs'),
+}
+
+const isTaskError = (e: unknown): e is { reason: string; action: string; code: string } =>
+  typeof e === 'object' && e !== null && 'reason' in e && 'code' in e
+
+/** 명령이 실패한 이유를 화면에 보여 줄 문장으로 바꾼다. */
+export function errorText(error: unknown): string {
+  if (isTaskError(error)) return `${error.reason} ${error.action}`.trim()
+  return error instanceof Error ? error.message : String(error)
+}
+
+/** 작업 하나를 Rust에 맡긴다. 재부팅해야 적용되는 작업이면 true를 돌려준다. */
+export const runTask: TaskRunner = async (task, onProgress) => {
+  const channel = new Channel<number>()
+  channel.onmessage = onProgress
+  try {
+    return await invoke<boolean>('run_task', { kind: task.kind, id: task.target, onProgress: channel })
+  } catch (error) {
+    if (isTaskError(error)) throw new InstallError(error)
+    throw error
+  }
+}

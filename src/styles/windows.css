@@ -1,0 +1,648 @@
+/* 설정 미리보기에 나오는 Windows 화면.
+   색은 앱 테마가 아니라 실제 Windows의 라이트·다크 색을 따르므로 여기에서만 정한다.
+   480×300으로 그린 뒤 칸 너비에 맞춰 통째로 확대하거나 줄인다. */
+
+.win {
+  --win-ink: #1b1b1b;
+  --win-ink-3: #6a6a6a;
+  --win-strip: #dfe7f2;
+  --win-bar: #f7f9fc;
+  --win-content: #ffffff;
+  --win-field: #ffffff;
+  --win-line: rgb(0 0 0 / 0.09);
+  --win-hover: rgb(0 0 0 / 0.06);
+  --win-task: #e9eff7;
+  --win-menu: #f9f9f9;
+  --win-accent: #005fb8;
+  --win-logo: #0078d4;
+  --win-radius: 6px;
+
+  position: relative;
+  aspect-ratio: 480 / 300;
+  overflow: hidden;
+  border-radius: 10px;
+  color: var(--win-ink);
+  container-type: inline-size;
+  user-select: none;
+}
+
+.win[data-dark] {
+  --win-ink: #ffffff;
+  --win-ink-3: #a6a6a6;
+  --win-strip: #1c2230;
+  --win-bar: #2b2d33;
+  --win-content: #1b1b1d;
+  --win-field: #1f2024;
+  --win-line: rgb(255 255 255 / 0.09);
+  --win-hover: rgb(255 255 255 / 0.08);
+  --win-task: #1d222c;
+  --win-menu: #2c2c2c;
+  --win-accent: #4cc2ff;
+  --win-logo: #4cc2ff;
+}
+
+.win[data-win10] {
+  --win-strip: #ffffff;
+  --win-bar: #ffffff;
+  --win-task: #e4e8ec;
+  --win-menu: #eeeeee;
+  --win-radius: 0;
+  --win-logo: var(--win-ink);
+}
+
+.win[data-win10][data-dark] {
+  --win-strip: #000000;
+  --win-bar: #191919;
+  --win-content: #202020;
+  --win-field: #191919;
+  --win-task: #101418;
+  --win-menu: #2b2b2b;
+}
+
+.win-screen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 480px;
+  height: 300px;
+  font-family: 'Segoe UI Variable Text', 'Segoe UI', 'Malgun Gothic', var(--sans);
+  font-size: 9px;
+  line-height: 12px;
+  transform: scale(tan(atan2(100cqw, 480px)));
+  transform-origin: 0 0;
+}
+
+.win svg {
+  display: block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+}
+
+.win small {
+  color: var(--win-ink-3);
+  font-size: 7.5px;
+}
+
+.win .win-wallpaper {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* ── 바탕 화면 아이콘 ── */
+
+.win-shortcuts {
+  position: absolute;
+  top: 8px;
+  left: 6px;
+  display: grid;
+  gap: 8px;
+  width: 64px;
+  color: #ffffff;
+  text-align: center;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.9);
+}
+
+.win-shortcuts li {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+}
+
+.win-shortcuts svg {
+  width: 28px;
+  height: 28px;
+}
+
+.win-hidden {
+  animation: fade var(--slow) var(--ease) backwards;
+}
+
+.win-hidden svg {
+  opacity: 0.5;
+}
+
+.win-ext {
+  display: inline-block;
+  animation: win-ext var(--mid) var(--ease) backwards;
+}
+
+@keyframes win-ext {
+  from {
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+}
+
+/* ── 파일 탐색기 ── */
+
+.win-window {
+  position: absolute;
+  top: 18px;
+  left: 78px;
+  display: flex;
+  flex-direction: column;
+  width: 388px;
+  height: 236px;
+  overflow: hidden;
+  border-radius: var(--win-radius);
+  background: var(--win-content);
+  box-shadow:
+    0 0 0 0.5px rgb(0 0 0 / 0.3),
+    0 12px 28px rgb(0 0 0 / 0.32);
+  transition:
+    opacity var(--mid) var(--ease),
+    transform var(--mid) var(--ease);
+}
+
+.win-window[data-away] {
+  opacity: 0;
+  transform: translateY(16px) scale(0.94);
+}
+
+.win-titlebar,
+.win-nav,
+.win-commands,
+.win-ribbon {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+.win-titlebar {
+  gap: 8px;
+  height: 24px;
+  padding-left: 6px;
+  background: var(--win-strip);
+}
+
+.win-tab {
+  display: flex;
+  align-self: end;
+  align-items: center;
+  gap: 6px;
+  width: 112px;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 5px 5px 0 0;
+  background: var(--win-bar);
+}
+
+.win-tab svg:last-child:not(:first-child),
+.win-titlebar > svg {
+  width: 8px;
+  height: 8px;
+  margin-left: auto;
+}
+
+.win-titlebar > svg {
+  margin-left: 0;
+}
+
+.win-caption {
+  display: flex;
+  gap: 20px;
+  margin-left: auto;
+  padding-right: 12px;
+}
+
+.win-caption svg {
+  width: 8px;
+  height: 8px;
+}
+
+.win-caption svg:nth-child(2) {
+  width: 7px;
+}
+
+.win-nav {
+  gap: 10px;
+  height: 26px;
+  padding: 0 8px;
+  background: var(--win-bar);
+}
+
+.win-nav > svg:nth-child(2) {
+  opacity: 0.4;
+}
+
+.win-address,
+.win-find {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 18px;
+  padding: 0 8px;
+  border-radius: 3px;
+  background: var(--win-field);
+  box-shadow: inset 0 0 0 0.5px var(--win-line);
+}
+
+.win-address {
+  flex: 1;
+}
+
+.win-address svg:nth-child(2) {
+  width: 7px;
+}
+
+.win-find {
+  justify-content: space-between;
+  width: 92px;
+  color: var(--win-ink-3);
+}
+
+.win-commands {
+  gap: 8px;
+  height: 24px;
+  padding: 0 10px;
+  border-bottom: 0.5px solid var(--win-line);
+  background: var(--win-bar);
+}
+
+.win-commands span {
+  margin-left: -3px;
+}
+
+.win-commands i {
+  width: 0.5px;
+  height: 12px;
+  background: var(--win-ink-3);
+  opacity: 0.5;
+}
+
+.win-ribbon {
+  gap: 16px;
+  height: 18px;
+  padding-right: 8px;
+  border-bottom: 0.5px solid var(--win-line);
+  background: var(--win-bar);
+}
+
+.win-ribbon b {
+  padding: 3px 12px;
+  background: #0078d7;
+  color: #ffffff;
+  font-weight: 400;
+}
+
+.win-body {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 92px 1fr;
+  min-height: 0;
+}
+
+.win-side {
+  padding: 6px 4px;
+  border-right: 0.5px solid var(--win-line);
+}
+
+.win-side li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 19px;
+  padding: 0 8px;
+  border-radius: 3px;
+}
+
+.win-side li[data-here] {
+  background: var(--win-hover);
+}
+
+.win:not([data-win10]) .win-side li[data-here] {
+  box-shadow: inset 2px 0 0 -0.5px var(--win-accent);
+}
+
+.win-side .win-side-pc {
+  position: relative;
+  margin-top: 9px;
+}
+
+.win-side-pc::before {
+  position: absolute;
+  top: -5px;
+  right: 4px;
+  left: 4px;
+  height: 0.5px;
+  background: var(--win-line);
+  content: '';
+}
+
+.win-content {
+  padding: 8px 12px;
+  animation: fade var(--slow) var(--ease) backwards;
+}
+
+.win-content h3 {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 14px;
+  margin: 0;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 12px;
+}
+
+.win-content h3 svg {
+  width: 8px;
+}
+
+.win-places,
+.win-drives {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 8px;
+  padding: 4px 0 8px 12px;
+}
+
+.win-places li,
+.win-drives li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.win-places li {
+  height: 28px;
+}
+
+.win-places svg,
+.win-drives svg {
+  width: 22px;
+  height: 22px;
+}
+
+.win-places small,
+.win-drives small {
+  display: block;
+  line-height: 10px;
+}
+
+.win-drives {
+  padding-top: 8px;
+}
+
+.win-drives li > span {
+  flex: 1;
+}
+
+.win-drives svg {
+  width: 28px;
+  height: 28px;
+}
+
+.win-usage {
+  display: block;
+  height: 6px;
+  margin: 2px 0;
+  background: linear-gradient(90deg, #26a0da 57%, var(--win-hover) 0);
+}
+
+.win-usage[data-size='low'] {
+  background: linear-gradient(90deg, #26a0da 18%, var(--win-hover) 0);
+}
+
+.win-recent {
+  padding: 2px 0 0 12px;
+}
+
+.win-recent li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 18px;
+}
+
+.win-recent svg {
+  width: 12px;
+  height: 12px;
+}
+
+.win-recent small {
+  margin-left: auto;
+  padding-right: 28px;
+}
+
+/* ── 우클릭 메뉴 ── */
+
+.win-menu {
+  position: absolute;
+  top: 34px;
+  left: 168px;
+  width: 136px;
+  padding: 3px;
+  border-radius: 6px;
+  background: var(--win-menu);
+  box-shadow:
+    0 0 0 0.5px rgb(0 0 0 / 0.25),
+    0 8px 18px rgb(0 0 0 / 0.3);
+  color: var(--win-ink);
+  text-align: left;
+  animation: rise var(--mid) var(--ease) backwards;
+}
+
+.win-menu li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 19px;
+  padding: 0 8px;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
+.win-menu li > svg {
+  width: 8px;
+  margin-left: auto;
+  opacity: 0.7;
+}
+
+.win-menu-icon {
+  flex: none;
+  width: 10px;
+}
+
+.win-menu .win-menu-line {
+  height: 0.5px;
+  margin: 3px 0;
+  padding: 0;
+  border-radius: 0;
+  background: var(--win-ink-3);
+  opacity: 0.35;
+}
+
+.win-menu[data-classic] {
+  width: 148px;
+  padding: 2px;
+  border-radius: 3px;
+}
+
+.win-menu[data-classic] li {
+  height: 16px;
+  border-radius: 0;
+}
+
+.win-menu[data-classic] .win-menu-line {
+  height: 0.5px;
+}
+
+.win-jump {
+  top: auto;
+  bottom: 30px;
+  left: -50px;
+  width: 120px;
+}
+
+.win-menu-new {
+  background: var(--win-hover);
+}
+
+/* ── 작업 표시줄 ── */
+
+.win-taskbar {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 30px;
+  border-top: 0.5px solid var(--win-line);
+  background: var(--win-task);
+}
+
+.win-taskbar > span {
+  position: absolute;
+  top: 0;
+  display: flex;
+  align-items: center;
+  height: 30px;
+}
+
+.win-apps {
+  left: 50%;
+  gap: 3px;
+  transform: translateX(-50%);
+  transition:
+    left var(--slow) var(--ease),
+    transform var(--slow) var(--ease);
+}
+
+.win-taskbar[data-left] .win-apps {
+  left: 6px;
+  transform: none;
+}
+
+.win-app {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+}
+
+.win-app > svg {
+  width: 16px;
+  height: 16px;
+}
+
+.win-app:first-child > svg {
+  width: 15px;
+  height: 15px;
+}
+
+.win-app[data-open] {
+  background: var(--win-hover);
+}
+
+.win-app[data-open]::after {
+  position: absolute;
+  bottom: 0;
+  width: 9px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: var(--win-accent);
+  content: '';
+}
+
+.win-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 76px;
+  height: 20px;
+  margin: 0 3px;
+  padding: 0 8px;
+  border-radius: 10px;
+  background: var(--win-field);
+  box-shadow: inset 0 0 0 0.5px var(--win-line);
+  color: var(--win-ink-3);
+  white-space: nowrap;
+  animation: fade var(--mid) var(--ease) backwards;
+}
+
+.win-widget {
+  left: 10px;
+  gap: 6px;
+  line-height: 10px;
+  animation: fade var(--mid) var(--ease) backwards;
+}
+
+.win-widget > svg {
+  width: 16px;
+  height: 16px;
+  color: #f2a516;
+}
+
+.win-widget small {
+  display: block;
+}
+
+/* 왼쪽 정렬이면 위젯은 알림 영역 옆으로 옮겨 간다. */
+.win-taskbar[data-left] .win-widget {
+  right: 130px;
+  left: auto;
+}
+
+.win-tray {
+  right: 10px;
+  gap: 7px;
+}
+
+.win-clock {
+  font-size: 8px;
+  line-height: 11px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.win[data-win10] .win-apps {
+  left: 0;
+  gap: 0;
+}
+
+.win[data-win10] .win-app {
+  width: 32px;
+  height: 30px;
+  border-radius: 0;
+}
+
+.win[data-win10] .win-app[data-open]::after {
+  width: 26px;
+}
+
+.win[data-win10] .win-search {
+  width: 148px;
+  height: 30px;
+  margin: 0;
+  border-radius: 0;
+}
+
+.win[data-win10] .win-tab {
+  width: auto;
+  background: none;
+}

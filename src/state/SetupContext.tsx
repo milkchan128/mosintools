@@ -1,0 +1,195 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
+import type { ReactNode } from 'react'
+import { keepsDrivers, prepareTasks, setupTasks, windowsName } from '../core/buildTasks'
+import { effectiveScope, selectedDisk } from '../core/diskPlan'
+import { TaskQueue } from '../core/taskQueue'
+import { buildUnattend } from '../core/unattend'
+import { defaultConfig } from '../data/prefs'
+import { api, errorText, runTask } from '../services/api'
+import type { SavedLog } from '../services/api'
+import type { LogEntry, LogLevel, Phase, SetupConfig, Task } from '../types'
+import { loadDetails, loadDisks } from './device'
+
+interface Queues {
+  prepare: TaskQueue
+  setup: TaskQueue
+  manage: TaskQueue
+}
+
+interface SetupValue {
+  config: SetupConfig
+  updateConfig: (patch: Partial<SetupConfig>) => void
+  /** 지금까지 열어 본 가장 뒤 단계. 건너뛰지 못하게 막는 데 쓴다. */
+  reached: number
+  reach: (step: number) => void
+  phase: Phase
+  startPrepare: () => Promise<void>
+  /** 준비한 것을 되돌리는 중인지 */
+  cleaning: boolean
+  /** 준비한 파일을 지우고 디스크를 원래대로 되돌린다. 실패하면 이유를 돌려준다. */
+  cleanUp: () => Promise<string | undefined>
+  finishSetup: () => Promise<void>
+  queues: Queues
+  logs: LogEntry[]
+  log: (level: LogLevel, message: string) => void
+  clearLogs: () => void
+}
+
+/** 재설치하기 전에 정해 새 Windows로 넘긴 설정 */
+export type ResumeConfig = Pick<SetupConfig, 'appIds' | 'driverMode'>
+
+const SetupContext = createContext<SetupValue | null>(null)
+
+interface ProviderProps {
+  resume: ResumeConfig | null
+  savedLogs: SavedLog[]
+  children: ReactNode
+}
+
+export function SetupProvider({ resume, savedLogs, children }: ProviderProps) {
+  const [config, setConfig] = useState<SetupConfig>(() => ({ ...defaultConfig, ...resume }))
+  const [reached, setReached] = useState(1)
+  const [phase, setPhase] = useState<Phase>(resume ? 'setup' : 'configure')
+  const [cleaning, setCleaning] = useState(false)
+  const [logs, setLogs] = useState<LogEntry[]>(() =>
+    savedLogs.map((entry, id) => ({ ...entry, id, at: new Date(entry.at) })),
+  )
+  const logId = useRef(savedLogs.length)
+
+  const log = useCallback((level: LogLevel, message: string) => {
+    const at = new Date()
+    setLogs((list) => [...list, { id: logId.current++, at, level, message }].slice(-200))
+    void api.appendLog({ at: at.toISOString(), level, message })
+  }, [])
+
+  const [queues] = useState<Queues>(() => {
+    const onSettled = (task: Task) =>
+      task.error
+        ? log('error', `${task.title} 실패: ${task.error.reason} (${task.error.code})`)
+        : log('info', `${task.title} 완료`)
+    return {
+      prepare: new TaskQueue({ runner: runTask, onSettled, stopOnError: true }),
+      setup: new TaskQueue({ runner: runTask, onSettled, stopOnError: false }),
+      manage: new TaskQueue({ runner: runTask, onSettled, stopOnError: false }),
+    }
+  })
+
+  const started = useRef(false)
+  useEffect(() => {
+    if (started.current) return
+    started.current = true
+    if (!resume) {
+      loadDetails()
+      return
+    }
+    log('info', '새 Windows에서 앱과 드라이버 설치를 이어갑니다.')
+    queues.setup.load(setupTasks(resume))
+    void queues.setup.run().then(loadDetails)
+  }, [log, queues, resume])
+
+  const updateConfig = useCallback((patch: Partial<SetupConfig>) => {
+    setConfig((current) => {
+      // 삭제 대상이 바뀌면 이전에 한 확인은 무효가 된다.
+      const targetChanged =
+        (patch.diskId !== undefined && patch.diskId !== current.diskId) ||
+        (patch.eraseScope !== undefined && patch.eraseScope !== current.eraseScope)
+      return { ...current, ...patch, ...(targetChanged ? { acknowledged: false } : {}) }
+    })
+  }, [])
+
+  const startPrepare = useCallback(async () => {
+    const disk = selectedDisk(config)
+    if (!config.iso || !disk || disk.blocked || !config.acknowledged) return
+    const { appIds, driverMode } = config
+    await api.startPrepare({
+      isoPath: config.iso.path,
+      imageIndex: config.imageIndex,
+      windowsName: windowsName(config),
+      diskId: disk.id,
+      scope: effectiveScope(disk, config.eraseScope),
+      keepDrivers: keepsDrivers(driverMode),
+      layeredDriver: config.keyboard === 'ko-KR' ? Number(config.koreanKeyboard) : null,
+      unattendXml: buildUnattend(config, 'app'),
+      resume: { appIds, driverMode } satisfies ResumeConfig,
+    })
+    queues.prepare.load(prepareTasks(config))
+    setPhase('prepare')
+    log('info', `${windowsName(config)} 재설치 준비를 시작했습니다.`)
+    void queues.prepare.run()
+  }, [config, log, queues])
+
+  const cleanUp = useCallback(async () => {
+    queues.prepare.load([])
+    setCleaning(true)
+    let reason: string | undefined
+    try {
+      await api.cancelPrepare()
+      log('info', '준비한 설치 파일을 지우고 디스크를 원래대로 되돌렸습니다.')
+    } catch (error) {
+      reason = errorText(error)
+      log('error', reason)
+    }
+    await loadDisks().catch((error: unknown) => log('error', `디스크를 읽지 못했습니다. ${errorText(error)}`))
+    // 디스크를 다시 읽었으므로 삭제 확인도 다시 받는다.
+    setConfig((current) => ({ ...current, acknowledged: false }))
+    setPhase('configure')
+    setCleaning(false)
+    return reason
+  }, [log, queues])
+
+  const finishSetup = useCallback(async () => {
+    await api.finishResume()
+    queues.setup.load([])
+    setConfig(defaultConfig)
+    setReached(1)
+    setPhase('configure')
+    log('info', '새 Windows 설정을 마쳤습니다.')
+    await loadDisks().catch(() => {})
+  }, [log, queues])
+
+  const reach = useCallback((step: number) => setReached((r) => Math.max(r, step)), [])
+  const clearLogs = useCallback(() => {
+    setLogs([])
+    void api.clearLogs()
+  }, [])
+
+  const value = useMemo(
+    () => ({
+      config,
+      updateConfig,
+      reached,
+      reach,
+      phase,
+      startPrepare,
+      cleaning,
+      cleanUp,
+      finishSetup,
+      queues,
+      logs,
+      log,
+      clearLogs,
+    }),
+    [config, updateConfig, reached, reach, phase, startPrepare, cleaning, cleanUp, finishSetup, queues, logs, log, clearLogs],
+  )
+  return <SetupContext value={value}>{children}</SetupContext>
+}
+
+export function useSetup() {
+  const value = useContext(SetupContext)
+  if (!value) throw new Error('SetupProvider 안에서만 사용할 수 있습니다.')
+  return value
+}
+
+/** 큐의 작업 목록을 구독한다. 진행률이 바뀔 때 이 훅을 쓴 컴포넌트만 다시 그린다. */
+export function useTasks(queue: TaskQueue): Task[] {
+  return useSyncExternalStore(queue.subscribe, queue.getSnapshot)
+}
