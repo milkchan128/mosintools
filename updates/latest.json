@@ -1,11 +1,11 @@
 {
-  "version": "0.2.8",
-  "notes": "재설치할 Windows를 MosinTools에서 바로 받을 수 있습니다. ISO 파일을 따로 준비하지 않아도 됩니다.\n\n## 바뀐 점\n\n- **Windows 다운로드**: 재설치 첫 단계에서 Windows 11이나 Windows 10을 고르면 Microsoft 서버에서 최신 한국어 64비트 ISO를 받습니다.\n- **진행 상황**: 받은 용량, 속도, 남은 시간을 보여 줍니다. 언제든 취소할 수 있습니다.\n- **이어받기**: 인터넷이 끊기거나 앱이 꺼져도 다시 누르면 받던 곳부터 이어서 받습니다.\n- **파일 확인**: 다 받으면 Microsoft가 공개한 SHA-256 값과 비교해 원본과 같은지 확인합니다.\n- **가지고 있는 ISO**: 이미 받아 둔 ISO 파일도 그대로 쓸 수 있습니다.\n\nWindows 10은 2025년 10월에 일반 지원이 끝났습니다. 특별한 이유가 없다면 Windows 11을 권합니다.\n\n이미 MosinTools를 쓰고 있다면 앱을 다시 켤 때 자동으로 업데이트됩니다.\n\n## 처음 설치하기 전에\n\n- 64비트 인텔·AMD PC, UEFI 부팅, GPT 디스크에서 쓸 수 있습니다.\n- 재설치하면 선택한 영역의 자료가 모두 지워집니다. 중요한 자료는 다른 곳에 먼저 백업해 주세요.\n- 코드 서명 인증서가 없어 Windows SmartScreen 경고가 나올 수 있습니다. 아래 `MosinTools_0.2.8_x64-setup.exe`만 받아 주세요.",
-  "pub_date": "2026-12-18T18:09:27.711Z",
+  "version": "0.2.9",
+  "notes": "Windows에 표시되는 MosinTools의 게시자 이름을 바꿨습니다.\n\n## 바뀐 점\n\n- **게시자 이름**: Windows 설정의 설치된 앱 목록 등에 나오는 게시자가 `Milstudio`에서 `mlkc-studio`로 바뀝니다.\n\n기능과 사용 방법은 그대로입니다. 이미 MosinTools를 쓰고 있다면 앱을 다시 켤 때 자동으로 업데이트되고, 설치 위치도 바뀌지 않습니다.\n\n## 처음 설치하기 전에\n\n- 64비트 인텔·AMD PC, UEFI 부팅, GPT 디스크에서 쓸 수 있습니다.\n- 재설치하면 선택한 영역의 자료가 모두 지워집니다. 중요한 자료는 다른 곳에 먼저 백업해 주세요.\n- 코드 서명 인증서가 없어 Windows SmartScreen 경고가 나올 수 있습니다. 아래 `MosinTools_0.2.9_x64-setup.exe`만 받아 주세요.",
+  "pub_date": "2026-12-25T07:36:55.537Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUalhHMjAvVTA0ZEd0YXlrbHNCL2laaVhkK2Q0cDRGTWxqZ0FYdXBnOGgrRmlnMDNQd2hqWmU1cE8vd0o1VTQ0ZkVHRlFqVGpkaVNQS1VMWUEwYW1iaWRhQnJ6K09EeHdJPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NjE3MzY3CWZpbGU6TW9zaW5Ub29sc18wLjIuOF94NjQtc2V0dXAuZXhlCXZlcnNpb246MC4yLjgKZGR0S29aRVdBaFAwQ2RUcUZ0cktVVzJ5VEtVaVVxTHJnc2VZbkRKY1BFNUZ5VHJ1QlJRUi80dStnb3paSDl2dStqbXFRdHFhUWJRY3dJS0VjeVpFRHc9PQo=",
-      "url": "https://github.com/milkchan128/mosintools/releases/download/v0.2.8/MosinTools_0.2.8_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUalhHMjAvVTA0ZEVCajdoczRIMmtvWjZQaUplTmJReGF4UkV3eUNJYlUvZ3VmbXp6Z3ZVS0Y5NjMwN0tsN2hqVmUzRDB1SGo0dmZabFE3cjFOMUZrZ25mVXcyWE8vRmdRPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4MTg0MjE1CWZpbGU6TW9zaW5Ub29sc18wLjIuOV94NjQtc2V0dXAuZXhlCXZlcnNpb246MC4yLjkKeGxtcGxkYkRGSmtLTnVGTHdNR2h6czNWRXZJYnFVVXJEa0tnVUM4NjZYaFdxc201VXROTzM1ajFMOFRRSjlDRmxoV3BvNjFmK0xwRWVTSzZRL2E2RGc9PQo=",
+      "url": "https://github.com/milkchan128/mosintools/releases/download/v0.2.9/MosinTools_0.2.9_x64-setup.exe"
     }
   }
 }
