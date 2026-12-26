@@ -64,6 +64,7 @@ prototype/               # 이전 화면 프로토타입 (빌드와 무관)
 - 서명 키는 저장소와 CI에 올리지 않음, 버전은 package.json과 Cargo.toml 함께 수정
 - winget 해시가 자주 어긋나는 앱은 Microsoft Store ID(점 없음)로 catalog에 등록
 - catalog에 앱을 추가하면 같은 ID의 아이콘도 추가, 자동 설치가 안 되는 앱은 제외
+- catalog는 일반 사용자용 앱 위주, 개발 도구는 기본만, winget에 남아 있어도 서비스가 끝난 앱은 제외
 - 탐색기를 끝내면 반드시 다시 열기 (taskkill 뒤에는 저절로 켜지지 않음)
 - Edge를 막아도 앱이 쓰는 WebView2는 유지, Edge 제거 프로그램은 무인 실행 불가
 - Wi-Fi 목록용 위치 권한은 마칠 때 원래대로, 비밀번호와 이름은 로그 금지
