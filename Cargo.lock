@@ -2044,7 +2044,7 @@ dependencies = [
 
 [[package]]
 name = "mosin-pe"
-version = "0.2.9"
+version = "0.2.10"
 dependencies = [
  "mosin-plan",
  "serde_json",
@@ -2053,14 +2053,14 @@ dependencies = [
 
 [[package]]
 name = "mosin-plan"
-version = "0.2.9"
+version = "0.2.10"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "mosintools"
-version = "0.2.9"
+version = "0.2.10"
 dependencies = [
  "base64 0.22.1",
  "mosin-plan",
