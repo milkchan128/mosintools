@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Download } from 'lucide-react'
 import { AppIcon } from '../components/AppIcon'
+import { CategoryChips, type CategoryFilter } from '../components/CategoryChips'
 import { Button, Segmented, vars } from '../components/controls'
 import { Count, QueueStrip, StatusGlyph, TaskRow } from '../components/progress'
 import { UnknownDevices } from '../components/UnknownDevices'
@@ -10,7 +11,7 @@ import { apps } from '../data/catalog'
 import { loadDetails, useDevice } from '../state/device'
 import { useSetup, useTasks } from '../state/SetupContext'
 import { useUi } from '../state/UiContext'
-import type { TaskSpec } from '../types'
+import type { AppCategory, TaskSpec } from '../types'
 
 type RowState = 'current' | 'update' | 'none' | 'unknown'
 
@@ -18,6 +19,7 @@ interface Row {
   id: string
   /** 앱에만 있다. */
   appId?: string
+  category?: AppCategory
   name: string
   about: string
   version: string
@@ -45,6 +47,7 @@ function useRows(): Record<'apps' | 'drivers', Row[]> {
     return {
       id: `app-${app.id}`,
       appId: app.id,
+      category: app.category,
       name: app.name,
       about: app.summary,
       version: found?.installed ?? '',
@@ -102,6 +105,7 @@ export function Manage() {
   const rows = useRows()
   const notice = useNotice(tab)
   const [selected, setSelected] = useState<string[]>([])
+  const [category, setCategory] = useState<CategoryFilter>('all')
   const { done, total, failed, finished } = summarize(tasks)
   const busy = total > 0 && !finished
 
@@ -114,6 +118,8 @@ export function Manage() {
     queues.manage.load(picked)
     void queues.manage.run().then(loadDetails)
   }
+
+  const visible = rows[tab].filter((r) => tab === 'drivers' || category === 'all' || r.category === category)
 
   return (
     <div className="page manage">
@@ -173,13 +179,14 @@ export function Manage() {
         </section>
       )}
 
+      {tab === 'apps' && <CategoryChips value={category} onChange={setCategory} />}
       {notice && (
         <p className="hint manage-notice" role="status">
           {notice}
         </p>
       )}
-      <ul className="manage-list" key={tab}>
-        {rows[tab].map((r, i) => {
+      <ul className="manage-list" key={`${tab}-${category}`}>
+        {visible.map((r, i) => {
           const installed = doneIds.has(r.id)
           const current = r.state === 'current' || installed
           return (

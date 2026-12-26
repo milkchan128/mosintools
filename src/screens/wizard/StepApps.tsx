@@ -1,15 +1,15 @@
 import { useDeferredValue, useState } from 'react'
 import { Search } from 'lucide-react'
 import { AppIcon } from '../../components/AppIcon'
+import { CategoryChips, type CategoryFilter } from '../../components/CategoryChips'
 import { Button, vars } from '../../components/controls'
 import { Count } from '../../components/progress'
 import { apps, categories } from '../../data/catalog'
 import { useSetup } from '../../state/SetupContext'
-import type { AppCategory } from '../../types'
 
 export function StepApps() {
   const { config, updateConfig } = useSetup()
-  const [category, setCategory] = useState<AppCategory | 'all'>('all')
+  const [category, setCategory] = useState<CategoryFilter>('all')
   const [query, setQuery] = useState('')
   const term = useDeferredValue(query.trim().toLowerCase())
 
@@ -59,19 +59,7 @@ export function StepApps() {
         </Button>
       </div>
 
-      <div className="chips" role="group" aria-label="분류">
-        {[{ id: 'all' as const, name: '전체' }, ...categories].map((c) => (
-          <button
-            key={c.id}
-            type="button"
-            className="chip"
-            aria-pressed={category === c.id}
-            onClick={() => setCategory(c.id)}
-          >
-            {c.name}
-          </button>
-        ))}
-      </div>
+      <CategoryChips value={category} onChange={setCategory} />
 
       {visible.length ? (
         <ul className="app-grid" key={category}>
