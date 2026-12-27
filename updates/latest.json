@@ -1,11 +1,11 @@
 {
-  "version": "0.2.10",
-  "notes": "앱 목록을 일반 사용자가 두루 쓰는 앱 위주로 정리하고, 드라이버 및 앱 화면에서도 분류별로 볼 수 있게 했습니다.\n\n## 바뀐 점\n\n- **분류별 보기**: ‘드라이버 및 앱’ 화면의 앱 목록도 브라우저, 메신저, 게임처럼 분류를 골라 볼 수 있습니다. 분류를 바꿔도 이미 고른 앱은 그대로 남습니다.\n- **앱 목록 정리**: 앱을 190개에서 94개로 줄였습니다. 전문 개발 도구와 쓰임새가 겹치는 앱을 빼고, 개발 분류에는 Visual Studio Code, Git, Python 같은 기본 도구만 남겼습니다.\n- **지원이 끝난 앱 제외**: 2026년 12월 22일에 서비스가 끝난 Arc, 설치 파일을 받을 수 없는 AIMP, 예전 버전만 설치되던 RaiDrive를 뺐습니다.\n\n목록에서 빠진 앱을 이미 쓰고 있어도 PC에서 지워지지 않습니다. 다만 그 앱은 MosinTools에서 업데이트할 수 없으니 앱 안의 업데이트 기능이나 공식 사이트를 이용해 주세요.\n\n## 처음 설치하기 전에\n\n- 64비트 인텔·AMD PC, UEFI 부팅, GPT 디스크에서 쓸 수 있습니다.\n- 재설치하면 선택한 영역의 자료가 모두 지워집니다. 중요한 자료는 다른 곳에 먼저 백업해 주세요.\n- 코드 서명 인증서가 없어 Windows SmartScreen 경고가 나올 수 있습니다. 아래 `MosinTools_0.2.10_x64-setup.exe`만 받아 주세요.",
-  "pub_date": "2026-12-26T11:57:43.697Z",
+  "version": "0.3.0",
+  "notes": "처음 쓰는 분을 위한 사용 방법 안내와 설정 저장·불러오기를 넣고, 화면을 더 단순하게 다듬었습니다.\n\n## 바뀐 점\n\n- **사용 방법 안내**: MosinTools를 처음 켜면 재설치 순서와 지워지는 영역을 보는 방법을 네 단계로 안내합니다. 건너뛸 수 있고, ‘설정’에서 다시 볼 수 있습니다. 이미 쓰던 분에게도 업데이트한 뒤 한 번 나옵니다.\n- **설정 저장과 불러오기**: ‘설정’에서 고른 앱, 계정, 세부 설정을 파일로 저장하고 다음 재설치나 다른 PC에서 불러올 수 있습니다. 비밀번호, 제품 키, 디스크 선택은 파일에 넣지 않습니다.\n- **더 단순한 화면**: 홈, 드라이버 및 앱, 설정 화면에서 겹치는 제목과 상자, 구분선을 줄였습니다.\n\n## 처음 설치하기 전에\n\n- 64비트 인텔·AMD PC, UEFI 부팅, GPT 디스크에서 쓸 수 있습니다.\n- 재설치하면 선택한 영역의 자료가 모두 지워집니다. 중요한 자료는 다른 곳에 먼저 백업해 주세요.\n- 코드 서명 인증서가 없어 Windows SmartScreen 경고가 나올 수 있습니다. 아래 `MosinTools_0.3.0_x64-setup.exe`만 받아 주세요.",
+  "pub_date": "2026-12-27T18:25:23.344Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUalhHMjAvVTA0ZEdrdmNIbkFpdWQ0QzRoNGcxTUorRWdJMTFLNmhDNGtmc2V2dVRDa09NUnQ5ODVvak9DUU1TNi82YjhLcG1KWkFHOW1jVWhuZzJTN0crVmtLU3QxMWd3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4Mjg2MjYzCWZpbGU6TW9zaW5Ub29sc18wLjIuMTBfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjAuMi4xMApZOVBkL2wzdjc3akVsWlY3bnR4bFlFcW82T0NQSzJDZ0pwMGZxK2tIV1pwNmxhSEk1RUcxckRLSitKMDR2QWkrYXM4NjVTdE8zL2dnb0NLN29jVVlDdz09Cg==",
-      "url": "https://github.com/milkchan128/mosintools/releases/download/v0.2.10/MosinTools_0.2.10_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUalhHMjAvVTA0ZEQrT2IzYS9VcXFWQjM0VURvam4yYlEyNVNUMlpaQ2NZaTBIbG5vbXdnU0RLR2NZM1RVL0RYY3VpeGNOVzJlemJGdFltUWEwajdHRFE0MWlsV1FEWFFRPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4Mzk1OTIzCWZpbGU6TW9zaW5Ub29sc18wLjMuMF94NjQtc2V0dXAuZXhlCXZlcnNpb246MC4zLjAKeGdhaEwzek1LTmRDdExNU0VteCtobXVkUGZwTXBScFJLR05KN0tLV0hISE5rTVo3QzRVY09pMlZ6YVl4dlp0VkRQcFVQTWJnTG43OThtQStVb3Z1QVE9PQo=",
+      "url": "https://github.com/milkchan128/mosintools/releases/download/v0.3.0/MosinTools_0.3.0_x64-setup.exe"
     }
   }
 }
