@@ -3,6 +3,7 @@
 //! WinPE에 없을 수 있는 라이브러리를 피하려고 도형은 메모리에 직접 그리고 글자만 GDI로 쓴다.
 
 use crate::disk::wide;
+use crate::i18n;
 use crate::ui::{Status, View};
 use std::collections::HashMap;
 use std::ptr::null_mut;
@@ -215,7 +216,7 @@ impl Canvas {
                     // 움직이는 글자에 색 번짐이 생기지 않게 한다.
                     ANTIALIASED_QUALITY as u32,
                     0,
-                    wide("Malgun Gothic").as_ptr(),
+                    wide(i18n::font().face).as_ptr(),
                 )
             });
             let old = SelectObject(self.dc, font);
@@ -619,10 +620,10 @@ impl Stage {
             let (t, dy) = enter(4.0 + i as f64);
             let since = since.max(INTRO + 300.0);
             let (label, color) = match status {
-                Status::Waiting => ("대기", INK_3),
-                Status::Running => ("진행 중", ACCENT_INK),
-                Status::Done => ("완료", INK_2),
-                Status::Failed => ("실패", DANGER_INK),
+                Status::Waiting => (i18n::t("대기"), INK_3),
+                Status::Running => (i18n::t("진행 중"), ACCENT_INK),
+                Status::Done => (i18n::t("완료"), INK_2),
+                Status::Failed => (i18n::t("실패"), DANGER_INK),
             };
             let changed = ease(phase(now, since, 300.0));
             let top = y + dy;
@@ -689,10 +690,10 @@ mod tests {
     fn view(progress: f64, statuses: [Status; 3]) -> View {
         let names = ["디스크 포맷", "Windows 설치", "부팅 설정"];
         View {
-            title: "Windows 11 Pro 설치 중".into(),
-            lead: "끝날 때까지 전원을 끄지 마세요.".into(),
+            title: i18n::tf("{} 설치 중", "Windows 11 Pro"),
+            lead: i18n::t("끝날 때까지 전원을 끄지 마세요.").into(),
             progress,
-            tasks: names.into_iter().zip(statuses).collect(),
+            tasks: names.into_iter().map(i18n::t).zip(statuses).collect(),
             error: None,
             buttons: vec![],
             leaving: false,
@@ -730,12 +731,13 @@ mod tests {
     }
 
     /// 화면을 눈으로 확인할 때: `cargo test -p mosin-pe -- --ignored frames`
-    /// 환경 변수 MOSIN_FRAMES에 적은 폴더에 BMP로 저장한다.
+    /// 환경 변수 MOSIN_FRAMES에 적은 폴더에 BMP로 저장한다. 다른 언어로 보려면 테스트 실행 파일 옆에 언어 파일을 둔다.
     #[test]
     #[ignore]
     fn frames() {
         use Status::*;
         let folder = std::env::var("MOSIN_FRAMES").expect("MOSIN_FRAMES에 저장할 폴더를 적어 주세요.");
+        i18n::load();
         let (width, height) = (1920, 1080);
         let mut stage = Stage::new(width, height);
         let save = |stage: &mut Stage, name: &str| {
@@ -765,10 +767,10 @@ mod tests {
         next(&mut stage, &view(0.42, running), 4000.0, "8-settled");
         let mut failed = view(0.42, [Done, Failed, Waiting]);
         failed.error = Some("Windows 이미지를 적용하지 못했습니다. (DISM 오류 112)".into());
-        failed.buttons = vec![("다시 시도", Action::Retry), ("다시 시작", Action::Reboot)];
+        failed.buttons = vec![(i18n::t("다시 시도"), Action::Retry), (i18n::t("다시 시작"), Action::Reboot)];
         next(&mut stage, &failed, 1400.0, "9-error");
         let mut over = view(1.0, [Done; 3]);
-        over.title = "새 Windows로 다시 시작합니다".into();
+        over.title = i18n::t("새 Windows로 다시 시작합니다").into();
         next(&mut stage, &over, 4600.0, "a-full");
         over.leaving = true;
         next(&mut stage, &over, 700.0, "b-leaving");

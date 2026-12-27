@@ -95,11 +95,12 @@ fn downloads_folder(app: tauri::AppHandle) -> Text<String> {
 async fn download_iso(
     app: tauri::AppHandle,
     version: String,
+    language: String,
     folder: String,
     on_progress: Channel<iso::Progress>,
 ) -> Result<String> {
     blocking(move || {
-        iso::download(&app, &version, &folder, &|p| {
+        iso::download(&app, &version, &language, &folder, &|p| {
             let _ = on_progress.send(p);
         })
     })

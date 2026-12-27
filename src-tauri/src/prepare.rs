@@ -26,6 +26,8 @@ pub struct Request {
     pub iso_path: String,
     pub image_index: u32,
     pub windows_name: String,
+    /// WinPE 화면에 쓸 앱의 언어
+    pub language: String,
     pub disk_id: String,
     pub scope: Scope,
     pub keep_drivers: bool,
@@ -449,7 +451,7 @@ fn environment(req: &Request, report: &dyn Fn(f64)) -> Result<()> {
     let stage = stage_root(&load())?.join(STAGE_DIR);
     let mount = stage.join("mount");
     discard_mount(&mount);
-    let result = customize(&stage, &mount, report);
+    let result = customize(&req.language, &stage, &mount, report);
     if result.is_err() {
         discard_mount(&mount);
         return result;
@@ -476,7 +478,7 @@ fn dism(args: &[&str], report: &dyn Fn(f64)) -> Result<()> {
 }
 
 /// ISO의 WinPE가 켜지면 Windows 설치 화면 대신 MosinTools를 실행하게 바꾼다.
-fn customize(stage: &Path, mount: &Path, report: &dyn Fn(f64)) -> Result<()> {
+fn customize(language: &str, stage: &Path, mount: &Path, report: &dyn Fn(f64)) -> Result<()> {
     let put = |e: std::io::Error| fail("MT-1405", format!("설치 환경에 파일을 넣지 못했습니다. ({e})"), RETRY);
     let wim = stage.join("boot.wim");
     let mut head = [0u8; 124];
@@ -500,8 +502,9 @@ fn customize(stage: &Path, mount: &Path, report: &dyn Fn(f64)) -> Result<()> {
         "[LaunchApps]\r\n%SYSTEMROOT%\\System32\\wpeinit.exe\r\n%SYSTEMROOT%\\System32\\mosin-pe.exe\r\n",
     )
     .map_err(put)?;
-    // 한국어가 아닌 ISO의 WinPE에는 한글 글꼴이 없다.
-    for font in ["malgun.ttf", "malgunbd.ttf"] {
+    fs::write(system32.join(LANGUAGE_FILE), language).map_err(put)?;
+    // 앱과 언어가 다른 ISO의 WinPE에는 그 언어의 글꼴이 없다.
+    for font in font_files(language) {
         let source = windows_dir().join("Fonts").join(font);
         let target = mount.join(r"Windows\Fonts").join(font);
         if !target.exists() && source.is_file() {

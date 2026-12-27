@@ -45,7 +45,10 @@
       "nsis": {
         "installMode": "perMachine",
         "languages": [
-          "Korean"
+          "Korean",
+          "English",
+          "Japanese",
+          "SimpChinese"
         ],
         "installerIcon": "icons/icon.ico",
         "installerHooks": "installer-hooks.nsh"

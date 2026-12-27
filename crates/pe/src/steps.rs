@@ -1,6 +1,7 @@
 //! 포맷, Windows 설치, 부팅 설정을 차례로 실행한다.
 
 use crate::disk::{self, Disk};
+use crate::i18n::{t, tf, why};
 use mosin_plan::*;
 use std::fs;
 use std::io::{Read, Write};
@@ -45,9 +46,9 @@ impl Job {
                 let file = disk::device_path(d.number, p.number, &format!(r"{STAGE_DIR}\{PLAN_FILE}"));
                 let Ok(text) = fs::read_to_string(&file) else { continue };
                 let plan: Plan =
-                    serde_json::from_str(&text).map_err(|e| format!("설치 계획을 읽지 못했습니다. ({e})"))?;
+                    serde_json::from_str(&text).map_err(|e| why("설치 계획을 읽지 못했습니다.", e))?;
                 if plan.version != PLAN_VERSION {
-                    return Err("설치 계획의 버전이 맞지 않습니다.".into());
+                    return Err(t("설치 계획의 버전이 맞지 않습니다.").into());
                 }
                 // 예전에 남은 파일이 아니라 이 파티션을 위해 만든 계획인지 확인한다.
                 if !same_guid(&plan.staging.disk, &d.guid) || !same_guid(&plan.staging.partition, &p.guid) {
@@ -63,7 +64,7 @@ impl Job {
                 });
             }
         }
-        Err("설치 파일이 있는 임시 파티션을 찾지 못했습니다.".into())
+        Err(t("설치 파일이 있는 임시 파티션을 찾지 못했습니다.").into())
     }
 
     /// 이미 지우기 시작했는지 여부
@@ -84,7 +85,7 @@ impl Job {
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
             .spawn()
-            .map_err(|e| format!("{program}을(를) 실행하지 못했습니다. ({e})"))?;
+            .map_err(|e| format!("{} ({e})", tf("{}을(를) 실행하지 못했습니다.", program)))?;
         let mut out = child.stdout.take().unwrap();
         let mut chunk = [0u8; 512];
         let mut tail = String::new();
@@ -107,7 +108,7 @@ impl Job {
         }
         self.log(&tail);
         self.log(&format!("종료 코드 {:?}", status.code()));
-        Err(format!("{program} 오류 {:#x}", status.code().unwrap_or(-1)))
+        Err(format!("{} {:#x}", tf("{} 오류", program), status.code().unwrap_or(-1)))
     }
 
     fn diskpart(&self, lines: &[String]) -> Result<(), String> {
@@ -120,8 +121,8 @@ impl Job {
             disk::list().into_iter().filter(|d| same_guid(&d.guid, &self.plan.target_disk)).collect();
         match found.len() {
             1 => Ok(found.into_iter().next().unwrap()),
-            0 => Err("설치할 디스크를 찾지 못했습니다.".into()),
-            _ => Err("같은 ID를 가진 디스크가 여러 개라서 멈췄습니다.".into()),
+            0 => Err(t("설치할 디스크를 찾지 못했습니다.").into()),
+            _ => Err(t("같은 ID를 가진 디스크가 여러 개라서 멈췄습니다.").into()),
         }
     }
 
@@ -134,7 +135,7 @@ impl Job {
         let target = self.target()?;
         let image = self.stage.join(&self.plan.image_file);
         if !image.is_file() {
-            return Err("Windows 이미지 파일이 없습니다.".into());
+            return Err(t("Windows 이미지 파일이 없습니다.").into());
         }
 
         // 부팅 파티션을 먼저 연결한다.
@@ -142,21 +143,21 @@ impl Job {
             let d = disk::list()
                 .into_iter()
                 .find(|d| same_guid(&d.guid, &esp.disk))
-                .ok_or("부팅 파티션이 있는 디스크를 찾지 못했습니다.")?;
-            let p = d.part(&esp.partition).ok_or("부팅 파티션을 찾지 못했습니다.")?.number;
+                .ok_or(t("부팅 파티션이 있는 디스크를 찾지 못했습니다."))?;
+            let p = d.part(&esp.partition).ok_or(t("부팅 파티션을 찾지 못했습니다."))?.number;
             self.esp = Some(assign(d.number, p)?);
             report(0.1);
         }
 
         match self.plan.scope {
             Scope::Windows => {
-                let guid = self.plan.target_partition.clone().ok_or("지울 파티션이 정해지지 않았습니다.")?;
+                let guid = self.plan.target_partition.clone().ok_or(t("지울 파티션이 정해지지 않았습니다."))?;
                 if same_guid(&guid, &self.plan.staging.partition) {
-                    return Err("지울 파티션이 잘못 지정됐습니다.".into());
+                    return Err(t("지울 파티션이 잘못 지정됐습니다.").into());
                 }
-                let part = target.part(&guid).ok_or("지울 파티션을 찾지 못했습니다.")?.clone();
+                let part = target.part(&guid).ok_or(t("지울 파티션을 찾지 못했습니다."))?.clone();
                 if part.size != self.plan.target_size {
-                    return Err("지울 파티션의 크기가 준비할 때와 다릅니다.".into());
+                    return Err(t("지울 파티션의 크기가 준비할 때와 다릅니다.").into());
                 }
                 self.begin()?;
                 let letter = next_letter()?;
@@ -172,7 +173,7 @@ impl Job {
         }
 
         let root = format!(r"{}:\", self.windows.unwrap());
-        fs::create_dir_all(format!(r"{root}Windows")).map_err(|e| format!("새 파티션에 쓸 수 없습니다. ({e})"))?;
+        fs::create_dir_all(format!(r"{root}Windows")).map_err(|e| why("새 파티션에 쓸 수 없습니다.", e))?;
         report(1.0);
         Ok(())
     }
@@ -183,7 +184,7 @@ impl Job {
         if !staging_here {
             // 임시 파티션이 다른 디스크에 있으면 처음부터 새로 나눈다.
             self.begin()?;
-            let esp = disk::free_letters().into_iter().find(|c| *c != letter).ok_or("드라이브 문자가 부족합니다.")?;
+            let esp = disk::free_letters().into_iter().find(|c| *c != letter).ok_or(t("드라이브 문자가 부족합니다."))?;
             self.diskpart(&[
                 format!("select disk {}", target.number),
                 "clean".into(),
@@ -203,7 +204,7 @@ impl Job {
             return Ok(());
         }
 
-        target.part(&self.plan.staging.partition).ok_or("임시 파티션을 확인하지 못했습니다.")?;
+        target.part(&self.plan.staging.partition).ok_or(t("임시 파티션을 확인하지 못했습니다."))?;
         let esp = self.plan.esp.as_ref().map(|e| e.partition.clone()).unwrap_or_default();
         let doomed: Vec<u32> = target
             .parts
@@ -225,9 +226,9 @@ impl Job {
             self.diskpart(&script)?;
         }
         report(0.5);
-        let now = disk::read(target.number).ok_or("디스크를 다시 읽지 못했습니다.")?;
+        let now = disk::read(target.number).ok_or(t("디스크를 다시 읽지 못했습니다."))?;
         let (offset, size) = disk::choose_gap(&now, &self.plan.staging.partition, MIN_WINDOWS)
-            .ok_or("Windows를 설치할 공간이 40GB보다 작습니다.")?;
+            .ok_or(t("Windows를 설치할 공간이 40GB보다 작습니다."))?;
         self.diskpart(&[
             format!("select disk {}", target.number),
             format!("create partition primary offset={} size={}", offset / 1024, size / disk::MB),
@@ -243,18 +244,18 @@ impl Job {
         if let Some(bcd) = self.bcd() {
             let backup = format!("{bcd}.mosin");
             if !Path::new(&backup).exists() {
-                fs::copy(&bcd, &backup).map_err(|e| format!("부팅 설정을 백업하지 못했습니다. ({e})"))?;
+                fs::copy(&bcd, &backup).map_err(|e| why("부팅 설정을 백업하지 못했습니다.", e))?;
             }
             let entry = self.plan.setup_entry.clone();
             self.run("bcdedit.exe", &["/store", &bcd, "/default", &entry], None)?;
             self.run("bcdedit.exe", &["/store", &bcd, "/displayorder", &entry, "/addfirst"], None)?;
             self.run("bcdedit.exe", &["/store", &bcd, "/timeout", "3"], None)?;
         }
-        fs::write(self.stage.join(STARTED), b"1").map_err(|e| format!("진행 상태를 쓰지 못했습니다. ({e})"))
+        fs::write(self.stage.join(STARTED), b"1").map_err(|e| why("진행 상태를 쓰지 못했습니다.", e))
     }
 
     pub fn install(&mut self, report: Progress) -> Result<(), String> {
-        let letter = self.windows.ok_or("설치할 파티션이 준비되지 않았습니다.")?;
+        let letter = self.windows.ok_or(t("설치할 파티션이 준비되지 않았습니다."))?;
         let root = format!(r"{letter}:\");
         let dism_log = format!("/LogPath:{}", self.stage.join("dism.log").display());
         let image = format!("/ImageFile:{}", self.stage.join(&self.plan.image_file).display());
@@ -265,7 +266,7 @@ impl Job {
             &["/English", "/Apply-Image", &image, &index, &apply_dir, &dism_log],
             Some(&|p| report(p * 0.88)),
         )
-        .map_err(|e| format!("Windows 파일을 복사하지 못했습니다. ({e})"))?;
+        .map_err(|e| why("Windows 파일을 복사하지 못했습니다.", e))?;
 
         let scratch = self.stage.join("scratch");
         let _ = fs::create_dir_all(&scratch);
@@ -275,7 +276,7 @@ impl Job {
         if let Some(kind) = self.plan.layered_driver {
             let value = format!("/Set-LayeredDriver:{kind}");
             if let Err(e) = self.run("dism.exe", &["/English", &offline, &value, &scratch, &dism_log], None) {
-                self.result.warnings.push(format!("키보드 종류를 적용하지 못했습니다. ({e})"));
+                self.result.warnings.push(why("키보드 종류를 적용하지 못했습니다.", e));
             }
         }
         report(0.9);
@@ -296,20 +297,20 @@ impl Job {
                 self.result.drivers_ok = outcome.is_ok();
             }
             if let Err(e) = outcome {
-                self.result.warnings.push(format!("일부 드라이버를 넣지 못했습니다. ({e})"));
+                self.result.warnings.push(why("일부 드라이버를 넣지 못했습니다.", e));
             }
         }
         report(0.97);
 
         copy_tree(&self.stage.join(PAYLOAD_DIR), Path::new(&root))
-            .map_err(|e| format!("설정 파일을 복사하지 못했습니다. ({e})"))?;
+            .map_err(|e| why("설정 파일을 복사하지 못했습니다.", e))?;
         report(1.0);
         Ok(())
     }
 
     pub fn boot(&mut self, report: Progress) -> Result<(), String> {
-        let windows = format!(r"{}:\Windows", self.windows.ok_or("새 Windows를 찾지 못했습니다.")?);
-        let esp = format!("{}:", self.esp.ok_or("부팅 파티션이 준비되지 않았습니다.")?);
+        let windows = format!(r"{}:\Windows", self.windows.ok_or(t("새 Windows를 찾지 못했습니다."))?);
+        let esp = format!("{}:", self.esp.ok_or(t("부팅 파티션이 준비되지 않았습니다."))?);
         let bcd = self.bcd().unwrap();
         let reused = self.plan.esp.is_some();
         if reused && self.plan.scope == Scope::Disk {
@@ -324,7 +325,7 @@ impl Job {
         let tool = format!(r"{windows}\System32\bcdboot.exe");
         self.run(&tool, &[&windows, "/s", &esp, "/f", "UEFI"], None)
             .or_else(|_| self.run("bcdboot.exe", &[&windows, "/s", &esp, "/f", "UEFI"], None))
-            .map_err(|e| format!("부팅 파일을 만들지 못했습니다. ({e})"))?;
+            .map_err(|e| why("부팅 파일을 만들지 못했습니다.", e))?;
         let _ = fs::remove_file(format!("{bcd}.mosin"));
         report(0.8);
 
@@ -344,7 +345,7 @@ impl Job {
 }
 
 fn next_letter() -> Result<char, String> {
-    disk::free_letters().first().copied().ok_or_else(|| "드라이브 문자가 부족합니다.".into())
+    disk::free_letters().first().copied().ok_or_else(|| t("드라이브 문자가 부족합니다.").into())
 }
 
 fn assign(disk_number: u32, part: u32) -> Result<char, String> {
@@ -366,11 +367,11 @@ fn diskpart(lines: &[String]) -> Result<(), String> {
         .creation_flags(CREATE_NO_WINDOW)
         .stdin(Stdio::null())
         .output()
-        .map_err(|e| format!("diskpart를 실행하지 못했습니다. ({e})"))?;
+        .map_err(|e| format!("{} ({e})", tf("{}을(를) 실행하지 못했습니다.", "diskpart")))?;
     if output.status.success() {
         Ok(())
     } else {
-        Err(format!("디스크 작업이 실패했습니다. (diskpart {:#x})", output.status.code().unwrap_or(-1)))
+        Err(why("디스크 작업이 실패했습니다.", format!("diskpart {:#x}", output.status.code().unwrap_or(-1))))
     }
 }
 

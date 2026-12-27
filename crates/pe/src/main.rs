@@ -3,10 +3,12 @@
 #![windows_subsystem = "windows"]
 
 mod disk;
+mod i18n;
 mod scene;
 mod steps;
 mod ui;
 
+use i18n::{t, tf};
 use std::sync::mpsc::{channel, Receiver};
 use std::time::Duration;
 use steps::{Job, Progress};
@@ -45,15 +47,17 @@ fn reboot() -> ! {
 /// 오류를 보여 주고 사용자가 고를 때까지 기다린다.
 fn ask(error: String, started: bool, actions: &Receiver<Action>) {
     ui::update(|v| {
-        v.title = "설치가 멈췄습니다".into();
+        v.title = t("설치가 멈췄습니다").into();
         v.lead = if started {
-            "다시 시도해 주세요. 전원을 껐다 켜도 이 화면에서 이어 할 수 있습니다.".into()
+            t("다시 시도해 주세요. 전원을 껐다 켜도 이 화면에서 이어 할 수 있습니다.").into()
         } else {
-            "아직 지워진 자료는 없습니다. 원래 Windows로 돌아갈 수 있습니다.".into()
+            t("아직 지워진 자료는 없습니다. 원래 Windows로 돌아갈 수 있습니다.").into()
         };
         v.error = Some(error);
-        v.buttons =
-            vec![("다시 시도", Action::Retry), (if started { "다시 시작" } else { "원래 Windows로" }, Action::Reboot)];
+        v.buttons = vec![
+            (t("다시 시도"), Action::Retry),
+            (t(if started { "다시 시작" } else { "원래 Windows로" }), Action::Reboot),
+        ];
     });
     if actions.recv() == Ok(Action::Reboot) {
         reboot();
@@ -81,10 +85,10 @@ fn work(actions: Receiver<Action>) {
     let mut before = 0.0;
     for (i, (name, title, weight, step)) in STEPS.into_iter().enumerate() {
         loop {
-            let heading = if i == 1 { format!("{} 설치 중", job.plan.windows_name) } else { title.to_string() };
+            let heading = if i == 1 { tf("{} 설치 중", &job.plan.windows_name) } else { t(title).to_string() };
             ui::update(|v| {
                 v.title = heading;
-                v.lead = KEEP_POWER.into();
+                v.lead = t(KEEP_POWER).into();
                 v.tasks[i].1 = Status::Running;
             });
             job.log(&format!("== {name}"));
@@ -105,8 +109,8 @@ fn work(actions: Receiver<Action>) {
 
     ui::update(|v| {
         v.progress = 1.0;
-        v.title = "새 Windows로 다시 시작합니다".into();
-        v.lead = "몇 분 동안 여러 번 재부팅될 수 있습니다. 앱과 드라이버 설치는 이어서 진행합니다.".into();
+        v.title = t("새 Windows로 다시 시작합니다").into();
+        v.lead = t("몇 분 동안 여러 번 재부팅될 수 있습니다. 앱과 드라이버 설치는 이어서 진행합니다.").into();
     });
     std::thread::sleep(Duration::from_secs(5));
     ui::update(|v| v.leaving = true);
@@ -118,14 +122,15 @@ fn main() {
     if !in_winpe() {
         return;
     }
+    i18n::load();
     let (sender, receiver) = channel();
     std::thread::spawn(move || work(receiver));
     ui::run(
         View {
-            title: "설치를 준비하는 중".into(),
-            lead: KEEP_POWER.into(),
+            title: t("설치를 준비하는 중").into(),
+            lead: t(KEEP_POWER).into(),
             progress: 0.0,
-            tasks: STEPS.iter().map(|s| (s.0, Status::Waiting)).collect(),
+            tasks: STEPS.iter().map(|s| (t(s.0), Status::Waiting)).collect(),
             error: None,
             buttons: vec![],
             leaving: false,

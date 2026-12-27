@@ -152,7 +152,7 @@ pub fn run(initial: View, actions: Sender<Action>) {
     let _ = ACTIONS.set(Mutex::new(actions));
     unsafe {
         // WinPE에 새로 넣은 글꼴은 등록되어 있지 않으므로 직접 불러온다.
-        for font in ["malgun.ttf", "malgunbd.ttf"] {
+        for font in crate::i18n::font().files {
             AddFontResourceW(wide(&format!(r"X:\Windows\Fonts\{font}")).as_ptr());
         }
         let instance = GetModuleHandleW(null());

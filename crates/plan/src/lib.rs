@@ -5,6 +5,8 @@ use serde::{Deserialize, Serialize};
 /// 임시 파티션 안에서 설치 파일을 두는 폴더
 pub const STAGE_DIR: &str = "mosin";
 pub const PLAN_FILE: &str = "plan.json";
+/// WinPE에서 mosin-pe.exe 옆에 두는, 화면 언어를 적은 파일
+pub const LANGUAGE_FILE: &str = "mosin-language.txt";
 /// 새 Windows로 옮길 파일. 안쪽 구조 그대로 C:에 복사한다.
 pub const PAYLOAD_DIR: &str = "payload";
 pub const DRIVERS_DIR: &str = "drivers";
@@ -76,6 +78,24 @@ pub struct StageResult {
 pub fn same_guid(a: &str, b: &str) -> bool {
     let clean = |s: &str| s.trim().trim_matches(['{', '}']).to_ascii_lowercase();
     !clean(a).is_empty() && clean(a) == clean(b)
+}
+
+/// WinPE 화면에 쓰는 글꼴. 언어마다 한자 모양이 달라 따로 고른다.
+pub fn font_face(language: &str) -> &'static str {
+    match language {
+        "ja" => "Yu Gothic UI",
+        "zh" => "Microsoft YaHei UI",
+        _ => "Malgun Gothic",
+    }
+}
+
+/// `font_face`가 들어 있는 보통 굵기와 굵은 글꼴 파일
+pub fn font_files(language: &str) -> [&'static str; 2] {
+    match language {
+        "ja" => ["YuGothM.ttc", "YuGothB.ttc"],
+        "zh" => ["msyh.ttc", "msyhbd.ttc"],
+        _ => ["malgun.ttf", "malgunbd.ttf"],
+    }
 }
 
 #[cfg(test)]

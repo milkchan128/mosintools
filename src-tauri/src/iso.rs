@@ -14,7 +14,7 @@ use tauri::async_runtime::block_on;
 use tauri::{AppHandle, Url, WebviewUrl, WebviewWindowBuilder};
 
 const GB: u64 = 1 << 30;
-const PAGE: &str = "https://www.microsoft.com/ko-kr/software-download/";
+const PAGE: &str = "https://www.microsoft.com/en-us/software-download/";
 /// ISO를 내주는 Microsoft 서버. 다른 곳에서는 받지 않는다.
 const FILE_HOST: &str = "software.download.prss.microsoft.com";
 /// 페이지가 찾은 값을 앱에 알릴 때 쓰는 주소. 실제로 열리지 않고 on_navigation에서 가로챈다.
@@ -24,7 +24,7 @@ const OTHER_OS: &str =
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36";
 const RETRIES: u32 = 6;
 
-/// 사람이 누르는 순서대로 에디션과 한국어를 고르고 64비트 링크와 SHA-256을 찾는다.
+/// 사람이 누르는 순서대로 에디션과 언어를 고르고 64비트 링크와 SHA-256을 찾는다.
 const PICK: &str = r##"
 (() => {
   if (location.hostname !== 'www.microsoft.com' || window.top !== window) return
@@ -49,7 +49,7 @@ const PICK: &str = r##"
     () => (find('#submit-product-edition').click(), true),
     () => {
       const select = find('#product-languages')
-      const option = [...(select?.options ?? [])].find((o) => /"Korean"/.test(o.value))
+      const option = [...(select?.options ?? [])].find((o) => /"__LANGUAGE__"/.test(o.value))
       if (!option || !find('#submit-sku')) return false
       choose(select, option)
       return true
@@ -58,7 +58,7 @@ const PICK: &str = r##"
     () => {
       const link = [...document.querySelectorAll('a[href*=".iso"]')].find((a) => /x64/i.test(new URL(a.href).pathname))
       if (!link) return false
-      const row = [...document.querySelectorAll('tr')].find((r) => /^(한국어|Korean)\b.*64|^한국어.*64/.test(r.cells[0]?.textContent.trim()))
+      const row = [...document.querySelectorAll('tr')].find((r) => /^__LANGUAGE__ 64/.test(r.cells[0]?.textContent.trim()))
       const hash = [...(row?.cells ?? [])].map((c) => c.textContent.trim()).find((t) => /^[0-9a-f]{64}$/i.test(t))
       tell({ url: link.href, hash: hash ?? '' })
       return false
@@ -74,6 +74,18 @@ const PICK: &str = r##"
   }, 700)
 })()
 "##;
+
+/// 페이지의 언어 목록과 해시 표에서 고를 언어를 넣는다. 'English International'은 고르지 않는다.
+fn picker(language: &str) -> Option<String> {
+    let name = match language {
+        "ko-KR" => "Korean",
+        "en-US" => r"English(?: \(United States\))?",
+        "ja-JP" => "Japanese",
+        "zh-CN" => r"Chinese \(?Simplified\)?",
+        _ => return None,
+    };
+    Some(PICK.replace("__LANGUAGE__", name))
+}
 
 static CANCEL: AtomicBool = AtomicBool::new(false);
 
@@ -133,12 +145,13 @@ fn parse_report(report: &Url) -> Result<Link> {
     Ok(Link { url, name, hash: if valid { hash } else { String::new() } })
 }
 
-fn find_link(app: &AppHandle, version: &str) -> Result<Link> {
+fn find_link(app: &AppHandle, version: &str, language: &str) -> Result<Link> {
     let page = match version {
         "10" => "windows10ISO",
         "11" => "windows11",
         _ => return Err(fail("MT-5001", "받을 수 없는 Windows입니다.", "")),
     };
+    let script = picker(language).ok_or_else(|| fail("MT-5009", "받을 수 없는 언어입니다.", ""))?;
     let url: Url = format!("{PAGE}{page}").parse().expect("올바른 주소");
     let (sender, receiver) = mpsc::channel();
     let mut window = WebviewWindowBuilder::new(app, "iso-lookup", WebviewUrl::External(url))
@@ -147,7 +160,7 @@ fn find_link(app: &AppHandle, version: &str) -> Result<Link> {
         .focused(false)
         .skip_taskbar(true)
         .incognito(true)
-        .initialization_script(PICK)
+        .initialization_script(&script)
         .on_download(|_, _| false)
         .on_navigation(move |to| {
             if to.host_str() == Some(REPORT_HOST) {
@@ -283,7 +296,7 @@ async fn fetch(
 }
 
 /// 받은 ISO의 경로를 돌려준다. 같은 파일이 이미 있으면 다시 받지 않는다.
-pub fn download(app: &AppHandle, version: &str, folder: &str, report: &dyn Fn(Progress)) -> Result<String> {
+pub fn download(app: &AppHandle, version: &str, language: &str, folder: &str, report: &dyn Fn(Progress)) -> Result<String> {
     CANCEL.store(false, Ordering::SeqCst);
     let folder = PathBuf::from(folder);
     if !folder.is_dir() {
@@ -293,7 +306,7 @@ pub fn download(app: &AppHandle, version: &str, folder: &str, report: &dyn Fn(Pr
         return Err(fail("MT-5006", "인터넷에 연결되지 않았습니다.", "연결한 뒤 다시 시도해 주세요."));
     }
     report(Progress { step: "find", done: 0, total: 0 });
-    let link = find_link(app, version)?;
+    let link = find_link(app, version, language)?;
     save(&link, &folder, report).map(|path| path.to_string_lossy().into_owned())
 }
 
@@ -410,6 +423,15 @@ mod tests {
     fn leaves_room_for_staging_on_system_drive() {
         assert_eq!(space_needed(8 * GB, 0, true), 23 * GB);
         assert_eq!(space_needed(8 * GB, 3 * GB, false), 5 * GB + GB / 2);
+    }
+
+    #[test]
+    fn picks_only_supported_languages() {
+        for language in ["ko-KR", "en-US", "ja-JP", "zh-CN"] {
+            assert!(!picker(language).unwrap().contains("__LANGUAGE__"), "{language}");
+        }
+        assert!(picker("ja-JP").unwrap().contains(r#"/"Japanese"/"#));
+        assert!(picker("en-GB").is_none());
     }
 
     #[test]
