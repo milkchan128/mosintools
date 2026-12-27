@@ -11,7 +11,7 @@ const filters = [{ name: 'MosinTools 설정', extensions: ['json'] }]
 
 /** 재설치에서 고른 내용을 파일로 저장하고 불러온다. */
 export function SettingsFile() {
-  const { config, updateConfig, log, phase } = useSetup()
+  const { config, updateConfig, log } = useSetup()
   const { notify } = useUi()
   const [loaded, setLoaded] = useState<{ settings: SavedSettings; missingApps: number }>()
   const [open, setOpen] = useState(false)
@@ -50,11 +50,11 @@ export function SettingsFile() {
     updateConfig({ ...loaded.settings, acknowledged: false })
     setOpen(false)
     log('info', '파일에서 설정을 불러왔습니다.')
-    notify('설정을 불러왔습니다. ‘Windows 재설치’에서 확인할 수 있습니다.')
+    notify('설정을 불러왔습니다. 바뀐 내용을 확인해 주세요.')
   }
 
   return (
-    <section className="block" data-tour="settings-file">
+    <section className="block">
       <h2>재설치 설정 파일</h2>
       <div className="panel setting-row">
         <span className="switch-text">
@@ -62,10 +62,10 @@ export function SettingsFile() {
           <span className="hint">비밀번호, 제품 키, 디스크 선택은 저장하지 않습니다.</span>
         </span>
         <span className="row-actions">
-          <Button size="sm" disabled={phase !== 'configure'} onClick={() => void load()}>
+          <Button size="sm" onClick={() => void load()}>
             불러오기
           </Button>
-          <Button size="sm" disabled={phase !== 'configure'} onClick={() => void save()}>
+          <Button size="sm" onClick={() => void save()}>
             저장
           </Button>
         </span>

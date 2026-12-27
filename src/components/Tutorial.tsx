@@ -35,6 +35,12 @@ const steps: Step[] = [
   },
   {
     screen: 'reinstall',
+    target: 'step-2',
+    title: '고른 설정은 파일로 남길 수 있습니다',
+    text: '2단계 맨 위에서 저장하면 다음 재설치나 다른 PC에서 그대로 불러올 수 있습니다. 비밀번호와 제품 키는 저장하지 않습니다.',
+  },
+  {
+    screen: 'reinstall',
     target: 'next',
     title: '다 골랐으면 ‘다음’을 누릅니다',
     text: '잘 모르는 항목은 그대로 두어도 됩니다. 준비를 마치고 ‘지금 재부팅’을 누르기 전까지는 자료를 지우지 않습니다.',
@@ -52,12 +58,6 @@ const steps: Step[] = [
     target: 'install',
     title: '고른 앱은 여기서 한 번에 설치합니다',
     text: '앱을 하나 이상 체크하면 누를 수 있습니다. 설치하는 동안 다른 화면을 봐도 계속 진행됩니다.',
-  },
-  {
-    screen: 'settings',
-    target: 'settings-file',
-    title: '고른 설정을 파일로 남겨 두세요',
-    text: '다음 재설치나 다른 PC에서 그대로 불러올 수 있습니다. 비밀번호와 제품 키는 저장하지 않습니다.',
   },
   {
     screen: 'settings',

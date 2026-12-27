@@ -3,7 +3,6 @@ import type { Update } from '@tauri-apps/plugin-updater'
 import { Copy, Download, RotateCw, Trash2 } from 'lucide-react'
 import { About, useVersion } from '../components/About'
 import { Button, Segmented, SwitchRow, vars } from '../components/controls'
-import { SettingsFile } from '../components/SettingsFile'
 import { formatDateTime, formatTime } from '../core/format'
 import { errorText } from '../services/api'
 import { findUpdate, installUpdate, isAutoUpdate, setAutoUpdate } from '../services/updater'
@@ -230,7 +229,6 @@ export function Settings() {
         <h1>설정</h1>
       </header>
       <General />
-      <SettingsFile />
       <Updates />
       <section className="block">
         <h2>정보</h2>

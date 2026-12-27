@@ -97,7 +97,7 @@ export function Wizard() {
             const n = i + 1
             const state = n === step ? 'current' : n < step ? 'done' : n <= reached ? 'open' : 'locked'
             return (
-              <li key={name} data-state={state} style={vars({ '--i': i })}>
+              <li key={name} data-state={state} data-tour={`step-${n}`} style={vars({ '--i': i })}>
                 <button
                   type="button"
                   disabled={n > reached}
