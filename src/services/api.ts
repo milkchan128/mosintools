@@ -136,6 +136,8 @@ export const api = {
   },
   cancelIsoDownload: () => invoke<void>('cancel_iso_download'),
   saveUnattend: (path: string, content: string) => invoke<void>('save_unattend', { path, content }),
+  saveSettings: (path: string, content: string) => invoke<void>('save_settings', { path, content }),
+  readSettings: (path: string) => invoke<string>('read_settings', { path }),
   startPrepare: (request: PrepareRequest) => invoke<void>('start_prepare', { request }),
   hasLeftover: () => invoke<boolean>('has_leftover'),
   cancelPrepare: () => invoke<void>('cancel_prepare'),

@@ -119,6 +119,34 @@ async fn save_unattend(path: String, content: String) -> Text<()> {
     blocking(move || fs::write(&path, content).map_err(|e| e.to_string())).await
 }
 
+const SETTINGS_LIMIT: u64 = 1024 * 1024;
+
+#[tauri::command]
+async fn save_settings(path: String, content: String) -> Text<()> {
+    if !has_extension(&path, "json") {
+        return Err("JSON 파일로만 저장할 수 있습니다.".into());
+    }
+    blocking(move || fs::write(&path, content).map_err(|e| e.to_string())).await
+}
+
+fn read_settings_file(path: &str) -> Text<String> {
+    if !has_extension(path, "json") {
+        return Err("JSON 파일만 불러올 수 있습니다.".into());
+    }
+    let file = File::open(path).map_err(|e| e.to_string())?;
+    let mut data = Vec::new();
+    file.take(SETTINGS_LIMIT + 1).read_to_end(&mut data).map_err(|e| e.to_string())?;
+    if data.len() as u64 > SETTINGS_LIMIT {
+        return Err("파일이 너무 큽니다.".into());
+    }
+    String::from_utf8(data).map_err(|_| "UTF-8로 저장된 파일이 아닙니다.".into())
+}
+
+#[tauri::command]
+async fn read_settings(path: String) -> Text<String> {
+    blocking(move || read_settings_file(&path)).await
+}
+
 /* ── 작업 ── */
 
 /// 디스크와 부팅 설정을 바꾸는 일은 한 번에 하나만 한다.
@@ -302,6 +330,8 @@ fn main() {
             download_iso,
             cancel_iso_download,
             save_unattend,
+            save_settings,
+            read_settings,
             start_prepare,
             run_task,
             has_leftover,
@@ -326,4 +356,25 @@ fn main() {
         ])
         .run(tauri::generate_context!())
         .expect("MosinTools를 시작하지 못했습니다.");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reads_only_small_utf8_json() {
+        let folder = std::env::temp_dir().join(format!("mosintools-settings-{}", std::process::id()));
+        fs::create_dir_all(&folder).unwrap();
+        let read = |name: &str, data: &[u8]| {
+            let path = folder.join(name);
+            fs::write(&path, data).unwrap();
+            read_settings_file(&path.to_string_lossy())
+        };
+        assert_eq!(read("설정.json", "{\"이름\":1}".as_bytes()).unwrap(), "{\"이름\":1}");
+        assert!(read("a.txt", b"{}").is_err());
+        assert!(read("b.json", &[0xff, 0xfe]).is_err());
+        assert!(read("c.json", &vec![b' '; SETTINGS_LIMIT as usize + 1]).is_err());
+        fs::remove_dir_all(&folder).unwrap();
+    }
 }
