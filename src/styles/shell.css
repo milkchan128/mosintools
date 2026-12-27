@@ -45,53 +45,106 @@
   font-weight: 500;
 }
 
-/* 글자 너비만큼만 차지하는 선택 상자. 앞뒤 그림은 눌러도 상자가 열리게 비켜 둔다. */
 .language {
-  position: relative;
-  display: flex;
-  align-items: center;
   margin-right: 8px;
-  color: var(--ink-2);
 }
 
-.language select {
-  height: 28px;
-  padding: 0 26px 0 30px;
+.language-button,
+.language-menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   border: 0;
   border-radius: 6px;
-  background-color: transparent;
-  color: inherit;
+  background: transparent;
+  color: var(--ink-2);
   font-size: 12px;
-  field-sizing: content;
-  appearance: none;
   transition:
     background-color var(--fast) var(--ease),
     color var(--fast) var(--ease);
 }
 
-.language select:hover {
-  background-color: var(--raised-strong);
+.language-button {
+  height: 28px;
+  padding: 0 8px;
+}
+
+.language-button:hover,
+.language-button:has(+ :popover-open) {
+  background: var(--raised-strong);
   color: var(--ink);
 }
 
-.language option {
-  background-color: var(--card);
-  color: var(--ink);
-}
-
-.language .lucide {
-  position: absolute;
-  left: 9px;
-  width: 14px;
-  height: 14px;
-  pointer-events: none;
-}
-
-.language .lucide:last-child {
-  right: 8px;
-  left: auto;
+.language-button .lucide {
   width: 12px;
   height: 12px;
+  transition: rotate var(--mid) var(--ease);
+}
+
+.language-button:has(+ :popover-open) .lucide {
+  rotate: 180deg;
+}
+
+.language-flag {
+  width: 20px;
+  height: 15px;
+  border-radius: 3px;
+  /* 흰 바탕 국기도 가장자리가 보이게 한다. */
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+/* 맨 위 층에 뜨므로 창 단추 너비만큼 오른쪽에서 띄워 단추 아래에 맞춘다. */
+.language-menu {
+  position: fixed;
+  inset: 38px calc(3 * 46px + 8px) auto auto;
+  min-width: 156px;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow: var(--shadow-float);
+}
+
+.language-menu:focus-visible,
+.language-menu button:focus-visible {
+  outline: none;
+}
+
+.language-menu:popover-open {
+  animation: language-in var(--fast) var(--ease);
+}
+
+@keyframes language-in {
+  from {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+}
+
+.language-menu button {
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+
+/* 고른 언어는 배경을 칠하지 않고 체크 표시로만 알린다. 옅은 배경은 가리키는 항목에만 쓴다. */
+.language-menu button:hover,
+.language-menu button:focus-visible,
+.language-menu [aria-checked='true'] {
+  color: var(--ink);
+}
+
+.language-menu button:hover,
+.language-menu button:focus-visible {
+  background: var(--raised);
+}
+
+.language-menu .lucide {
+  width: 14px;
+  height: 14px;
+  margin-left: auto;
 }
 
 .captions {
@@ -461,6 +514,10 @@
 
   .caption {
     width: 36px;
+  }
+
+  .language-menu {
+    right: calc(3 * 36px + 8px);
   }
 }
 

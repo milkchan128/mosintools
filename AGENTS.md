@@ -13,6 +13,7 @@ src/                     # 화면 (React)
 ├─ i18n/                 # 언어 선택, 번역표 (messages = 화면, native = Rust 메시지)
 ├─ data/                 # catalog(winget 앱), prefs(설정과 적용 명령)
 ├─ assets/apps/          # 앱 아이콘 (파일 이름 = winget ID)
+├─ assets/flags/         # 언어 국기 (파일 이름 = Lang, flag-icons MIT)
 ├─ screens/SetupCover.tsx  # 마무리 전체 화면 애니메이션, NetworkPanel(Wi-Fi) 표시
 ├─ components/Tutorial.tsx  # 실제 위치를 비추는 사용 방법 (data-tour, core/tour.ts)
 ├─ components/About.tsx  # 버전·커밋·GitHub 링크 (메뉴 아래, 설정)

@@ -1,5 +1,7 @@
 import { getCurrentWindow } from '@tauri-apps/api/window'
-import { ChevronDown, Globe } from 'lucide-react'
+import { Check, ChevronDown } from 'lucide-react'
+import { useRef } from 'react'
+import type { KeyboardEvent } from 'react'
 import { languages, setLang, t, useLang } from '../i18n'
 import type { Lang } from '../i18n'
 import { Mark } from './Mark'
@@ -10,21 +12,64 @@ const captions = [
   { label: '닫기', path: 'M0 0l10 10M10 0L0 10', run: () => getCurrentWindow().close() },
 ]
 
+const flags = import.meta.glob<string>('../assets/flags/*.svg', { eager: true, import: 'default' })
+
+const Flag = ({ lang }: { lang: Lang }) => <img className="language-flag" src={flags[`../assets/flags/${lang}.svg`]} alt="" />
+
 /** 어떤 언어로 보고 있어도 찾을 수 있게 언어 이름은 번역하지 않는다. */
 function LanguageMenu() {
   const lang = useLang()
+  const menu = useRef<HTMLDivElement>(null)
+
+  const move = (event: KeyboardEvent) => {
+    const all = [...menu.current!.querySelectorAll('button')]
+    const focused = all.indexOf(document.activeElement as HTMLButtonElement)
+    const at = focused < 0 ? languages.findIndex((l) => l.value === lang) : focused
+    const to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: -1 }[event.key]
+    if (to === undefined) return
+    event.preventDefault()
+    all.at(to % all.length)?.focus()
+  }
+
   return (
-    <span className="language">
-      <Globe aria-hidden="true" />
-      <select name="language" aria-label={t('언어')} value={lang} onChange={(e) => setLang(e.target.value as Lang)}>
+    <div className="language" data-tauri-drag-region="false">
+      <button type="button" className="language-button" aria-label={`${t('언어')}: ${languages.find((l) => l.value === lang)!.label}`} aria-haspopup="menu" popoverTarget="language-menu">
+        <Flag lang={lang} />
+        <span translate="no">{languages.find((l) => l.value === lang)!.label}</span>
+        <ChevronDown aria-hidden="true" />
+      </button>
+      <div
+        ref={menu}
+        id="language-menu"
+        className="language-menu"
+        popover="auto"
+        role="menu"
+        tabIndex={-1}
+        aria-label={t('언어')}
+        translate="no"
+        onKeyDown={move}
+        onToggle={(e) => e.newState === 'open' && menu.current?.focus()}
+      >
         {languages.map(({ value, label, tag }) => (
-          <option key={value} value={value} lang={tag}>
+          <button
+            key={value}
+            type="button"
+            role="menuitemradio"
+            aria-checked={value === lang}
+            tabIndex={-1}
+            lang={tag}
+            onClick={() => {
+              menu.current?.hidePopover()
+              setLang(value)
+            }}
+          >
+            <Flag lang={value} />
             {label}
-          </option>
+            {value === lang && <Check aria-hidden="true" />}
+          </button>
         ))}
-      </select>
-      <ChevronDown aria-hidden="true" />
-    </span>
+      </div>
+    </div>
   )
 }
 
