@@ -276,6 +276,11 @@ fn open_activation_settings() -> Text<()> {
     tools::run("cmd.exe", &["/c", "start", "ms-settings:activation"]).map(|_| ())
 }
 
+#[tauri::command]
+fn open_link(page: String) -> Text<()> {
+    desktop::open_link(&page)
+}
+
 /* ── 로그: 한 줄에 JSON 하나 ── */
 
 const LOG_FILE: &str = "app.log";
@@ -350,6 +355,7 @@ fn main() {
             license_status,
             activate_windows,
             open_activation_settings,
+            open_link,
             append_log,
             read_logs,
             clear_logs

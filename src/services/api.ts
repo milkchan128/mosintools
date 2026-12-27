@@ -118,6 +118,9 @@ export interface SavedLog {
   message: string
 }
 
+/** 브라우저에서 열 수 있는 GitHub 페이지. 주소는 Rust(desktop.rs)에서만 정한다. */
+export type LinkPage = 'home' | 'releases' | 'issues' | `commit/${string}`
+
 export const api = {
   pc: () => invoke<RawPc>('get_pc'),
   disks: () => invoke<RawDisk[]>('get_disks'),
@@ -156,6 +159,7 @@ export const api = {
   /** 키가 null이면 메인보드에 저장된 키를 쓴다. */
   activateWindows: (key: string | null) => invoke<void>('activate_windows', { key }),
   openActivationSettings: () => invoke<void>('open_activation_settings'),
+  openLink: (page: LinkPage) => invoke<void>('open_link', { page }),
   appendLog: (entry: SavedLog) => invoke<void>('append_log', { entry }),
   readLogs: () => invoke<SavedLog[]>('read_logs'),
   clearLogs: () => invoke<void>('clear_logs'),
