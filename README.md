@@ -31,6 +31,7 @@ USB를 만들거나 부팅 메뉴를 건드리지 않고 Windows를 다시 설�
 - **앱 94개 자동 설치**: 브라우저, AI, 메신저, 생산성, 개발, 게임 앱을 골라 두면 새 Windows에서 설치합니다.
 - **드라이버 이어받기**: 지금 쓰는 드라이버를 그대로 옮기고, 빠진 것은 Windows Update에서 받습니다.
 - **Windows 취향대로 설정**: 파일 확장명 표시, 광고 끄기, Edge 설치 막기 같은 설정을 미리 켜 둘 수 있습니다.
+- **설정 저장과 불러오기**: 고른 앱, 계정, 세부 설정을 파일로 저장해 다음 재설치나 다른 PC에서 불러옵니다. 비밀번호와 제품 키는 저장하지 않습니다.
 - **정품 인증**: 인증 상태를 확인하고, 메인보드에 저장된 키나 가지고 있는 정품 키로 인증합니다. 키는 MosinTools에 저장하지 않습니다.
 
 재설치하지 않고 앱과 드라이버만 설치하거나 업데이트할 수도 있습니다.
@@ -49,9 +50,9 @@ USB를 만들거나 부팅 메뉴를 건드리지 않고 Windows를 다시 설�
     <td width="50%">
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset=".github/assets/apps-dark.webp">
-        <img src=".github/assets/apps-light.webp" alt="함께 설치할 앱을 고르는 화면">
+        <img src=".github/assets/apps-light.webp" alt="설치하거나 업데이트할 앱을 분류별로 고르는 화면">
       </picture>
-      <br><sub>함께 설치할 앱 선택</sub>
+      <br><sub>앱 설치와 업데이트</sub>
     </td>
   </tr>
   <tr>

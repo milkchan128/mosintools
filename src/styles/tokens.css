@@ -45,7 +45,6 @@
 }
 
 :root[data-theme='dark'],
-.hero,
 .cover,
 .boot-cover {
   color-scheme: dark;

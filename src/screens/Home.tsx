@@ -1,6 +1,5 @@
 import { ArrowRight, ChevronRight, Package } from 'lucide-react'
 import { DiskStrip } from '../components/DiskStrip'
-import { Mark } from '../components/Mark'
 import { NavLink } from '../components/Sidebar'
 import { planReplaceWindows } from '../core/diskPlan'
 import { useDevice } from '../state/device'
@@ -31,20 +30,12 @@ export function Home() {
   ]
   return (
     <div className="page home">
-      <header className="home-head">
-        <h1 translate="no">
-          <Mark size={48} />
-          MosinTools
-        </h1>
-        <p>USB 없이 Windows를 다시 설치하고, 쓰던 앱과 드라이버까지 이어서 설치합니다.</p>
-      </header>
-
-      <section className="hero" aria-labelledby="reinstall-title">
+      <section aria-labelledby="reinstall-title">
         <div className="hero-text">
           <div>
-            <h2 id="reinstall-title">Windows 재설치</h2>
+            <h1 id="reinstall-title">Windows 재설치</h1>
             <p>
-              Windows와 앱을 고르면 재부팅 후 설치가 이어집니다. 어디를 지울지는 시작하기 전에 직접 확인합니다.
+              USB 없이 Windows를 다시 설치하고, 고른 앱과 드라이버까지 이어서 설치합니다.
             </p>
           </div>
           <NavLink screen="reinstall" className="btn btn-primary btn-md">

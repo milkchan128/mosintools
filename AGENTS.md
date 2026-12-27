@@ -4,7 +4,7 @@
 ```
 src/                     # 화면 (React)
 ├─ Boot.tsx              # PC 읽기, 자동 업데이트, 이어하기 판단
-├─ core/                 # React와 무관한 로직 (작업 큐, 디스크 계획, 응답 파일, 모자이크)
+├─ core/                 # React와 무관한 로직 (작업 큐, 디스크 계획, 응답 파일, 설정 파일, 모자이크)
 ├─ services/
 │  ├─ api.ts             # Rust 명령 호출 지점
 │  ├─ isoReader.ts       # ISO(UDF) → install.wim/esd 정보
@@ -13,6 +13,7 @@ src/                     # 화면 (React)
 ├─ data/                 # catalog(winget 앱), prefs(설정과 적용 명령)
 ├─ assets/apps/          # 앱 아이콘 (파일 이름 = winget ID)
 ├─ screens/SetupCover.tsx  # 마무리 전체 화면 애니메이션, NetworkPanel(Wi-Fi) 표시
+├─ components/Tutorial.tsx  # 처음 켤 때 보여 주는 사용 방법
 ├─ screens/, components/, styles/
 src-tauri/
 ├─ src/main.rs           # 명령 등록, 작업 잠금, 로그
@@ -57,6 +58,7 @@ prototype/               # 이전 화면 프로토타입 (빌드와 무관)
 - 지금 부팅에 쓰는 EFI 파티션은 전체 삭제여도 유지
 - 포맷 직전 기본 부팅을 WinPE로 바꿔 전원이 꺼져도 이어짐
 - mosin-pe는 WinPE가 아니면 바로 종료, crt-static 필수
+- 설정 파일(settingsFile.ts)에 비밀번호·제품 키·ISO·디스크 선택 금지, 불러올 때 아는 값만 허용
 - 앱보다 mosin-pe를 먼저 release로 빌드 (앱 안에 포함)
 - 응답 파일에 디스크 삭제 명령 금지, 비밀번호는 로그·resume.json에 남기지 않음
 - 외부 명령의 안내 문구는 언어마다 달라 종료 코드와 GUID만 해석

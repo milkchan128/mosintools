@@ -154,17 +154,6 @@
   transition: transform 360ms var(--ease);
 }
 
-.nav-thumb::before {
-  position: absolute;
-  top: 10px;
-  left: 0;
-  width: 3px;
-  height: 16px;
-  border-radius: 2px;
-  background: var(--accent-ink);
-  content: '';
-}
-
 .job {
   display: grid;
   gap: 8px;

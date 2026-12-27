@@ -139,10 +139,14 @@ export function Manage() {
           onChange={(v) => navigate('manage', v)}
         />
         <p className="toolbar-count" aria-live="polite">
-          <strong>
-            <Count value={picked.length} suffix="개" />
-          </strong>{' '}
-          선택
+          {picked.length > 0 && (
+            <>
+              <strong>
+                <Count value={picked.length} suffix="개" />
+              </strong>{' '}
+              선택
+            </>
+          )}
         </p>
         <Button variant="primary" disabled={busy || phase !== 'configure' || picked.length === 0} onClick={start}>
           <Download aria-hidden="true" className="icon-drop" />
@@ -224,7 +228,8 @@ export function Manage() {
                   )}
                 </span>
                 <span className="manage-state" data-state={current ? 'current' : r.state}>
-                  {installed ? '설치함' : r.label}
+                  {/* 고를 수 있는 확인란이 이미 설치 안 된 앱임을 보여 준다. */}
+                  <span className={r.state === 'none' && !installed ? 'sr-only' : undefined}>{installed ? '설치함' : r.label}</span>
                 </span>
               </label>
             </li>

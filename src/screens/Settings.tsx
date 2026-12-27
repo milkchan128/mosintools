@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Update } from '@tauri-apps/plugin-updater'
 import { Copy, Download, RotateCw, Trash2 } from 'lucide-react'
 import { Button, Segmented, SwitchRow, vars } from '../components/controls'
-import { Mark } from '../components/Mark'
+import { SettingsFile } from '../components/SettingsFile'
 import { formatDateTime, formatTime } from '../core/format'
 import { errorText } from '../services/api'
 import { appVersion, findUpdate, installUpdate, isAutoUpdate, setAutoUpdate } from '../services/updater'
@@ -23,38 +23,31 @@ function useVersion() {
   return version
 }
 
-function ThemePicker() {
-  const { theme, setTheme } = useUi()
+function General() {
+  const { theme, setTheme, openTutorial } = useUi()
   return (
-    <fieldset className="block">
-      <legend>테마</legend>
-      <div className="themes">
-        {themes.map(({ value, label }) => (
-          <label key={value} className="theme-card">
-            <input
-              type="radio"
-              name="theme"
-              className="sr-only"
-              checked={theme === value}
-              onChange={(e) => {
-                const box = e.target.closest('label')!.getBoundingClientRect()
-                setTheme(value, { x: box.x + box.width / 2, y: box.y + box.height / 2 })
-              }}
-            />
-            <span className="theme-art" data-art={value} aria-hidden="true">
-              {(value === 'system' ? ['light', 'dark'] : [value]).map((tone) => (
-                <span key={tone} className="theme-pane" data-tone={tone}>
-                  <i />
-                  <i />
-                  <i />
-                </span>
-              ))}
-            </span>
-            <span className="theme-name">{label}</span>
-          </label>
-        ))}
+    <section className="block" aria-label="일반">
+      <div className="row-list">
+        <div className="setting-row">
+          <span className="switch-text switch-label">테마</span>
+          <Segmented
+            label="테마"
+            value={theme}
+            options={themes}
+            onChange={(value, target) => {
+              const box = target.closest('label')!.getBoundingClientRect()
+              setTheme(value, { x: box.x + box.width / 2, y: box.y + box.height / 2 })
+            }}
+          />
+        </div>
+        <div className="setting-row">
+          <span className="switch-text switch-label">사용 방법</span>
+          <Button size="sm" onClick={openTutorial}>
+            다시 보기
+          </Button>
+        </div>
       </div>
-    </fieldset>
+    </section>
   )
 }
 
@@ -221,9 +214,7 @@ function Logs({ focusOnOpen }: { focusOnOpen: boolean }) {
           ))}
         </ol>
       ) : (
-        <div className="empty">
-          <p>{level === 'all' ? '기록된 로그가 없습니다.' : `‘${levelLabel[level]}’ 로그가 없습니다.`}</p>
-        </div>
+        <p className="hint">{level === 'all' ? '기록된 로그가 없습니다.' : `‘${levelLabel[level]}’ 로그가 없습니다.`}</p>
       )}
     </section>
   )
@@ -231,31 +222,15 @@ function Logs({ focusOnOpen }: { focusOnOpen: boolean }) {
 
 export function Settings() {
   const { route } = useUi()
-  const version = useVersion()
   return (
     <div className="page settings">
       <header className="page-head">
         <h1>설정</h1>
       </header>
-      <ThemePicker />
+      <General />
+      <SettingsFile />
       <Updates />
       <Logs focusOnOpen={route.param === 'logs'} />
-      <section className="block about">
-        <h2>프로그램 정보</h2>
-        <div className="about-row">
-          <span className="about-mark">
-            <Mark size={32} />
-          </span>
-          <div>
-            <p className="about-name" translate="no">
-              MosinTools <span className="num">{version}</span>
-            </p>
-            <p className="hint">
-              USB 없이 Windows를 다시 설치하고 앱과 드라이버까지 이어서 설치합니다.
-            </p>
-          </div>
-        </div>
-      </section>
     </div>
   )
 }

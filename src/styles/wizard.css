@@ -39,7 +39,7 @@
 .steps-bar {
   position: relative;
   display: block;
-  height: 6px;
+  height: 4px;
   overflow: hidden;
   border-radius: 2px;
   background: var(--raised-strong);
@@ -392,7 +392,6 @@
 }
 
 .chip[aria-pressed='true'] {
-  border-color: var(--accent-ink);
   background: var(--accent-soft);
   color: var(--accent-ink);
   font-weight: 500;
