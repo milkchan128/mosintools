@@ -171,6 +171,12 @@
   transform: translateX(18px) scaleX(1.4);
 }
 
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .row-list > * + * {
   border-top: 1px solid var(--line);
 }
@@ -302,8 +308,7 @@ label:active > :is(.radio, .check):enabled {
 
 .option-row:has(:focus-visible),
 .app-row:has(:focus-visible),
-.manage-row:has(:focus-visible),
-.theme-card:has(:focus-visible) .theme-art {
+.manage-row:has(:focus-visible) {
   outline: 2px solid var(--accent-ink);
   outline-offset: 2px;
 }
@@ -630,8 +635,56 @@ label:active > :is(.radio, .check):enabled {
 
 .dialog-actions {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
   gap: 8px;
+}
+
+.dialog-aside {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: auto;
+}
+
+/* ── 사용 방법 ── */
+
+.tour {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+  min-height: 168px;
+  animation: fade var(--slow) var(--ease);
+}
+
+.tour-order {
+  display: grid;
+  gap: 8px;
+  padding-left: 20px;
+  color: var(--ink);
+  list-style: decimal;
+}
+
+.tour-order ::marker {
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+.tour-apps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.tour-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+}
+
+.tour-file .lucide {
+  color: var(--accent-ink);
 }
 
 /* ── 알림과 빈 상태 ── */

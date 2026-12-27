@@ -4,6 +4,7 @@ import { Dialog } from './components/controls'
 import { Sidebar } from './components/Sidebar'
 import { TitleBar } from './components/TitleBar'
 import { Toaster } from './components/Toaster'
+import { Tutorial } from './components/Tutorial'
 import { summarize } from './core/taskQueue'
 import { Activation } from './screens/Activation'
 import { Home } from './screens/Home'
@@ -49,7 +50,7 @@ function LeftoverDialog() {
 }
 
 export function App({ leftover }: { leftover: boolean }) {
-  const { route, notify } = useUi()
+  const { route, notify, tutorial } = useUi()
   const { phase, queues, covered } = useSetup()
   const main = useRef<HTMLElement>(null)
   const mounted = useRef(false)
@@ -98,6 +99,7 @@ export function App({ leftover }: { leftover: boolean }) {
       </div>
       {covered && <SetupCover />}
       {leftover && <LeftoverDialog />}
+      {tutorial && <Tutorial />}
       <Toaster />
     </div>
   )

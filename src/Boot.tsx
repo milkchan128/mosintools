@@ -10,7 +10,7 @@ import { coverScreen, uncoverScreen } from './services/window'
 import { loadPc } from './state/device'
 import { SetupProvider } from './state/SetupContext'
 import type { ResumeConfig } from './core/buildTasks'
-import { UiProvider } from './state/UiContext'
+import { markTutorialSeen, UiProvider } from './state/UiContext'
 import type { DriverMode } from './types'
 
 interface BootData {
@@ -46,6 +46,8 @@ export function Boot() {
       const [saved, leftover, logs] = await Promise.all([api.loadResume(), api.hasLeftover(), api.readLogs()])
       const resume = readResume(saved)
       if (resume) {
+        // 새 Windows에서 이어 하는 사람은 이미 써 본 사람이다.
+        markTutorialSeen()
         setCovered(true)
         setMessage('새 Windows를 확인하고 있습니다')
         // 덮지 못해도 설정은 이어 갈 수 있다.
@@ -103,7 +105,7 @@ export function Boot() {
     )
   }
   return (
-    <UiProvider start={data.resume ? 'reinstall' : 'home'}>
+    <UiProvider start={data.resume ? 'reinstall' : 'home'} welcome={!data.resume && !data.leftover}>
       <SetupProvider resume={data.resume} savedLogs={data.logs}>
         <App leftover={data.leftover && !data.resume} />
       </SetupProvider>

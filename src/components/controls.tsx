@@ -180,6 +180,10 @@ interface DialogProps {
   cancelLabel?: string
   size?: 'md' | 'lg' | 'xl'
   tone?: 'primary' | 'danger'
+  /** 단추 줄 왼쪽에 둘 내용 */
+  aside?: ReactNode
+  /** 이어서 보는 창. 바깥을 눌러도 닫지 않고, 처음 초점을 확인 단추에 둔다. */
+  keepOpen?: boolean
   onConfirm: () => void
   onClose: () => void
 }
@@ -192,6 +196,8 @@ export function Dialog({
   cancelLabel,
   size = 'md',
   tone = 'primary',
+  aside,
+  keepOpen,
   onConfirm,
   onClose,
 }: DialogProps) {
@@ -201,21 +207,25 @@ export function Dialog({
   useEffect(() => {
     const dialog = ref.current
     if (!dialog) return
-    if (open && !dialog.open) dialog.showModal()
+    if (open && !dialog.open) {
+      dialog.showModal()
+      if (keepOpen) dialog.querySelector<HTMLElement>('.dialog-actions > .btn:last-child')?.focus()
+    }
     if (!open && dialog.open) dialog.close()
-  }, [open])
+  }, [open, keepOpen])
 
   return (
     <dialog
       ref={ref}
       className={`dialog dialog-${size}`}
       aria-labelledby={titleId}
-      closedby={cancelLabel ? 'closerequest' : 'any'}
+      closedby={cancelLabel || keepOpen ? 'closerequest' : 'any'}
       onClose={onClose}
     >
       <h2 id={titleId}>{title}</h2>
       <div className="dialog-body">{children}</div>
       <div className="dialog-actions">
+        {aside && <div className="dialog-aside">{aside}</div>}
         {cancelLabel && <Button onClick={onClose}>{cancelLabel}</Button>}
         <Button variant={tone} onClick={onConfirm}>
           {confirmLabel}

@@ -23,11 +23,33 @@ interface UiValue {
   setTheme: (theme: ThemeChoice, origin?: { x: number; y: number }) => void
   toasts: Toast[]
   notify: (message: string) => void
+  /** 사용 방법을 보여 주는 중인지 */
+  tutorial: boolean
+  openTutorial: () => void
+  closeTutorial: () => void
 }
 
 const UiContext = createContext<UiValue | null>(null)
 const SCREENS: Screen[] = ['home', 'reinstall', 'manage', 'activation', 'settings']
 const THEME_KEY = 'mosintools.theme'
+const TUTORIAL_KEY = 'mosintools.tutorial'
+
+/** 사용 방법을 이미 봤다고 적어 다음부터는 저절로 열지 않는다. */
+export function markTutorialSeen() {
+  try {
+    localStorage.setItem(TUTORIAL_KEY, 'done')
+  } catch {
+    // 저장소를 쓸 수 없으면 다음에 다시 보여 준다.
+  }
+}
+
+function tutorialSeen() {
+  try {
+    return localStorage.getItem(TUTORIAL_KEY) !== null
+  } catch {
+    return true
+  }
+}
 
 export function hrefFor(screen: Screen, param?: string) {
   return `#/${param ? `${screen}/${param}` : screen}`
@@ -58,10 +80,11 @@ function applyTheme(theme: ThemeChoice) {
     ?.setAttribute('content', dark ? '#0c0c0d' : '#f5f5f6')
 }
 
-export function UiProvider({ start, children }: { start: Screen; children: ReactNode }) {
+export function UiProvider({ start, welcome, children }: { start: Screen; welcome: boolean; children: ReactNode }) {
   const [route, setRoute] = useState<Route>(() => parseHash(start))
   const [theme, setThemeState] = useState<ThemeChoice>(readTheme)
   const [toasts, setToasts] = useState<Toast[]>([])
+  const [tutorial, setTutorial] = useState(() => welcome && !tutorialSeen())
   const toastId = useRef(0)
 
   useEffect(() => {
@@ -119,9 +142,15 @@ export function UiProvider({ start, children }: { start: Screen; children: React
     setTimeout(() => setToasts((list) => list.filter((t) => t.id !== id)), 4200)
   }, [])
 
+  const openTutorial = useCallback(() => setTutorial(true), [])
+  const closeTutorial = useCallback(() => {
+    markTutorialSeen()
+    setTutorial(false)
+  }, [])
+
   const value = useMemo(
-    () => ({ route, navigate, theme, setTheme, toasts, notify }),
-    [route, navigate, theme, setTheme, toasts, notify],
+    () => ({ route, navigate, theme, setTheme, toasts, notify, tutorial, openTutorial, closeTutorial }),
+    [route, navigate, theme, setTheme, toasts, notify, tutorial, openTutorial, closeTutorial],
   )
   return <UiContext value={value}>{children}</UiContext>
 }
