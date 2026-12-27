@@ -1,3 +1,4 @@
+import { t, tx } from '../../i18n'
 import { Button, vars } from '../../components/controls'
 import { DiskStrip } from '../../components/DiskStrip'
 import { selectedApps, windowsName } from '../../core/buildTasks'
@@ -18,14 +19,14 @@ export function StepReview({ goTo }: StepProps) {
   const scope = effectiveScope(disk, config.eraseScope)
   const plan = planErase(disk, scope)
   const { erased, usedGb } = eraseSummary(plan)
-  const targets = erased.map(partitionName).join(', ') || '빈 디스크'
+  const targets = erased.map(partitionName).join(', ') || t('빈 디스크')
   const prefs = activePrefs(config)
   const manual = manualSteps(config)
   const account = !config.unattended
-    ? '계정은 설치 후 직접 만들기'
+    ? t('계정은 설치 후 직접 만들기')
     : config.account === 'local'
-      ? `로컬 계정 ${config.accountName.trim()}`
-      : 'Microsoft 계정으로 로그인'
+      ? t('로컬 계정 {name}', { name: config.accountName.trim() })
+      : t('Microsoft 계정으로 로그인')
   const apps = selectedApps(config)
 
   const rows = [
@@ -37,37 +38,37 @@ export function StepReview({ goTo }: StepProps) {
     },
     {
       step: 2,
-      term: '설치 방식',
-      value: manual.length ? '일부는 직접 진행' : '완전 무인 설치',
+      term: t('설치 방식'),
+      value: manual.length ? t('일부는 직접 진행') : t('완전 무인 설치'),
       detail: manual.length
-        ? `직접 해야 하는 일: ${manual.join(', ')}`
-        : '재부팅한 뒤 바탕 화면이 나올 때까지 직접 누를 화면이 없습니다.',
+        ? t('직접 해야 하는 일: {steps}', { steps: manual.join(', ') })
+        : t('재부팅한 뒤 바탕 화면이 나올 때까지 직접 누를 화면이 없습니다.'),
     },
     {
       step: 2,
-      term: '기본 설정',
-      value: `${account}, PC 이름 ${config.pcName.trim() || '자동'}`,
+      term: t('기본 설정'),
+      value: t('{account}, PC 이름 {name}', { account, name: config.pcName.trim() || t('자동') }),
       detail: [
-        ...prefs.map((item) => item.label),
-        ...(config.removeApps.length ? [`기본 앱 ${config.removeApps.length}개 제외`] : []),
+        ...prefs.map((item) => t(item.label)),
+        ...(config.removeApps.length ? [t('기본 앱 {n}개 제외', { n: config.removeApps.length })] : []),
       ].join(', '),
     },
     {
       step: 3,
-      term: '앱',
-      value: apps.length ? `${apps.length}개` : '설치하지 않음',
+      term: t('앱'),
+      value: apps.length ? t('{n}개', { n: apps.length }) : t('설치하지 않음'),
       detail: [
         ...(config.prefs.blockEdge && !apps.some((a) => a.category === 'browser')
-          ? ['Edge를 빼고 다른 브라우저를 고르지 않아 새 Windows에 웹 브라우저가 없습니다.']
+          ? [t('Edge를 빼고 다른 브라우저를 고르지 않아 새 Windows에 웹 브라우저가 없습니다.')]
           : []),
-        apps.map((a) => a.name).join(', '),
+        apps.map((a) => t(a.name)).join(', '),
       ].join(' '),
     },
     {
       step: 4,
-      term: '드라이버',
-      value: driverModes.find((m) => m.id === config.driverMode)!.title,
-      detail: unknown.length ? `확인이 필요한 장치 ${unknown.length}개는 따로 확인해야 합니다.` : '',
+      term: t('드라이버'),
+      value: t(driverModes.find((m) => m.id === config.driverMode)!.title),
+      detail: unknown.length ? t('확인이 필요한 장치 {n}개는 따로 확인해야 합니다.', { n: unknown.length }) : '',
     },
   ]
 
@@ -81,8 +82,8 @@ export function StepReview({ goTo }: StepProps) {
               {row.value}
               {row.detail && <span className="hint">{row.detail}</span>}
             </dd>
-            <Button size="sm" variant="quiet" aria-label={`${row.term} 수정`} onClick={() => goTo(row.step)}>
-              수정
+            <Button size="sm" variant="quiet" aria-label={t('{term} 수정', { term: row.term })} onClick={() => goTo(row.step)}>
+              {t('수정')}
             </Button>
           </div>
         ))}
@@ -91,13 +92,13 @@ export function StepReview({ goTo }: StepProps) {
       <section className="block erase-box" aria-labelledby="erase-title">
         <div className="erase-head">
           <h2 id="erase-title">
-            디스크 {disk.index}: {disk.name}
+            {t('디스크 {index}: {name}', { index: disk.index, name: disk.name })}
           </h2>
-          <Button size="sm" variant="quiet" aria-label="디스크 수정" onClick={() => goTo(5)}>
-            수정
+          <Button size="sm" variant="quiet" aria-label={t('디스크 수정')} onClick={() => goTo(5)}>
+            {t('수정')}
           </Button>
         </div>
-        <DiskStrip partitions={plan} label="삭제할 파티션" size="lg" />
+        <DiskStrip partitions={plan} label={t('삭제할 파티션')} size="lg" />
         <label className="ack">
           <input
             type="checkbox"
@@ -107,14 +108,13 @@ export function StepReview({ goTo }: StepProps) {
             onChange={(e) => updateConfig({ acknowledged: e.target.checked })}
           />
           <span>
-            <strong>{targets}</strong>의 자료 <span className="num">{formatGb(usedGb)}</span>가 삭제되고
-            되돌릴 수 없다는 것을 확인했습니다.
+            {tx('{targets}의 자료 {size}가 삭제되고 되돌릴 수 없다는 것을 확인했습니다.', { targets: <strong>{targets}</strong>, size: <span className="num">{formatGb(usedGb)}</span> })}
           </span>
         </label>
         <p className="hint" id="start-hint" aria-live="polite">
           {config.acknowledged
-            ? '재설치 시작을 누르면 설치 파일부터 준비합니다. 재부팅 전까지는 취소할 수 있습니다.'
-            : '확인란을 선택하면 재설치를 시작할 수 있습니다.'}
+            ? t('재설치 시작을 누르면 설치 파일부터 준비합니다. 재부팅 전까지는 취소할 수 있습니다.')
+            : t('확인란을 선택하면 재설치를 시작할 수 있습니다.')}
         </p>
       </section>
     </>

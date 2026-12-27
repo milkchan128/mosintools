@@ -1,5 +1,7 @@
 import { Channel, invoke } from '@tauri-apps/api/core'
 import { InstallError } from '../core/taskQueue'
+import { tm } from '../i18n'
+import type { Lang } from '../i18n'
 import type { TaskRunner } from '../core/taskQueue'
 import type { Scope, WindowsVersion } from '../types'
 
@@ -58,6 +60,8 @@ export interface PackageState {
 }
 
 export interface PrepareRequest {
+  /** WinPE 화면에 쓸 앱의 언어 */
+  language: Lang
   isoPath: string
   imageIndex: number
   windowsName: string
@@ -132,10 +136,10 @@ export const api = {
     new Uint8Array(await invoke<ArrayBuffer>('read_iso', { path, start, length })),
   downloadsFolder: () => invoke<string>('downloads_folder'),
   /** Microsoft에서 ISO를 받아 저장한 경로를 돌려준다. */
-  downloadIso: (version: WindowsVersion, folder: string, report: (progress: IsoProgress) => void) => {
+  downloadIso: (version: WindowsVersion, language: string, folder: string, report: (progress: IsoProgress) => void) => {
     const onProgress = new Channel<IsoProgress>()
     onProgress.onmessage = report
-    return invoke<string>('download_iso', { version, folder, onProgress })
+    return invoke<string>('download_iso', { version, language, folder, onProgress })
   },
   cancelIsoDownload: () => invoke<void>('cancel_iso_download'),
   saveUnattend: (path: string, content: string) => invoke<void>('save_unattend', { path, content }),
@@ -170,8 +174,8 @@ const isTaskError = (e: unknown): e is { reason: string; action: string; code: s
 
 /** 명령이 실패한 이유를 화면에 보여 줄 문장으로 바꾼다. */
 export function errorText(error: unknown): string {
-  if (isTaskError(error)) return `${error.reason} ${error.action}`.trim()
-  return error instanceof Error ? error.message : String(error)
+  if (isTaskError(error)) return `${tm(error.reason)} ${tm(error.action)}`.trim()
+  return error instanceof Error ? error.message : tm(String(error))
 }
 
 export const errorCode = (error: unknown) => (isTaskError(error) ? error.code : '')

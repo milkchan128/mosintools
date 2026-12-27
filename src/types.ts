@@ -36,8 +36,8 @@ export interface PcInfo {
   processor: string
   memory: string
   graphics: string
-  firmware: string
   uefi: boolean
+  secureBoot: boolean
 }
 
 export type WindowsVersion = '10' | '11'

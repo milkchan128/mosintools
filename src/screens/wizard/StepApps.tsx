@@ -1,4 +1,5 @@
 import { useDeferredValue, useState } from 'react'
+import { t, tx } from '../../i18n'
 import { AppIcon } from '../../components/AppIcon'
 import { CategoryChips, type CategoryFilter } from '../../components/CategoryChips'
 import { Button, SearchField, vars } from '../../components/controls'
@@ -15,7 +16,7 @@ export function StepApps() {
   const visible = apps.filter(
     (a) =>
       (category === 'all' || a.category === category) &&
-      (!term || `${a.name} ${a.summary}`.toLowerCase().includes(term)),
+      (!term || `${t(a.name)} ${t(a.summary)}`.toLowerCase().includes(term)),
   )
   const chosen = apps.filter((a) => config.appIds.includes(a.id))
 
@@ -29,12 +30,9 @@ export function StepApps() {
   return (
     <>
       <div className="toolbar">
-        <SearchField label="앱 이름 검색" value={query} onChange={setQuery} />
+        <SearchField label={t('앱 이름 검색')} value={query} onChange={setQuery} />
         <p className="toolbar-count" aria-live="polite">
-          <strong>
-            <Count value={chosen.length} suffix="개" />
-          </strong>{' '}
-          선택
+          {tx('{n}개 선택', { n: <strong><Count value={chosen.length} /></strong> })}
         </p>
         <Button
           variant="quiet"
@@ -42,7 +40,7 @@ export function StepApps() {
           disabled={chosen.length === 0}
           onClick={() => updateConfig({ appIds: [] })}
         >
-          선택 해제
+          {t('선택 해제')}
         </Button>
       </div>
 
@@ -55,8 +53,8 @@ export function StepApps() {
               <label className="app-row">
                 <AppIcon id={app.id} />
                 <span className="app-text">
-                  <span className="app-name" translate="no">{app.name}</span>
-                  <span className="hint">{app.summary}</span>
+                  <span className="app-name" translate="no">{t(app.name)}</span>
+                  <span className="hint">{t(app.summary)}</span>
                 </span>
                 <input
                   type="checkbox"
@@ -72,7 +70,7 @@ export function StepApps() {
         </ul>
       ) : (
         <div className="empty">
-          <p>‘{query.trim() || categories.find((c) => c.id === category)?.name}’에 맞는 앱이 없습니다.</p>
+          <p>{t('‘{query}’에 맞는 앱이 없습니다.', { query: query.trim() || t(categories.find((c) => c.id === category)?.name ?? '') })}</p>
           <Button
             size="sm"
             onClick={() => {
@@ -80,7 +78,7 @@ export function StepApps() {
               setCategory('all')
             }}
           >
-            전체 앱 보기
+            {t('전체 앱 보기')}
           </Button>
         </div>
       )}

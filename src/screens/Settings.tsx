@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Update } from '@tauri-apps/plugin-updater'
 import { Copy, Download, RotateCw, Trash2 } from 'lucide-react'
+import { t } from '../i18n'
 import { About, useVersion } from '../components/About'
 import { Button, Segmented, SwitchRow, vars } from '../components/controls'
 import { formatDateTime, formatTime } from '../core/format'
@@ -21,17 +22,17 @@ function General() {
   const { theme, setTheme, openTutorial } = useUi()
   return (
     <section className="block">
-      <h2>일반</h2>
+      <h2>{t('일반')}</h2>
       <div className="panel row-list">
         <div className="setting-row">
           <span className="switch-text">
-            <span className="switch-label">화면 색</span>
-            <span className="hint">‘시스템 설정’은 Windows의 밝은 모드와 어두운 모드를 따릅니다.</span>
+            <span className="switch-label">{t('화면 색')}</span>
+            <span className="hint">{t('‘시스템 설정’은 Windows의 밝은 모드와 어두운 모드를 따릅니다.')}</span>
           </span>
           <Segmented
-            label="화면 색"
+            label={t('화면 색')}
             value={theme}
-            options={themes}
+            options={themes.map((item) => ({ ...item, label: t(item.label) }))}
             onChange={(value, target) => {
               const box = target.closest('label')!.getBoundingClientRect()
               setTheme(value, { x: box.x + box.width / 2, y: box.y + box.height / 2 })
@@ -40,11 +41,11 @@ function General() {
         </div>
         <div className="setting-row">
           <span className="switch-text">
-            <span className="switch-label">사용 방법</span>
-            <span className="hint">메뉴와 단추의 위치를 하나씩 짚어 가며 알려 줍니다.</span>
+            <span className="switch-label">{t('사용 방법')}</span>
+            <span className="hint">{t('메뉴와 단추의 위치를 하나씩 짚어 가며 알려 줍니다.')}</span>
           </span>
           <Button size="sm" onClick={openTutorial}>
-            다시 보기
+            {t('다시 보기')}
           </Button>
         </div>
       </div>
@@ -69,7 +70,7 @@ function Updates() {
   const fail = (error: unknown) => {
     const reason = errorText(error)
     setState({ step: 'failed', reason })
-    log('error', `업데이트하지 못했습니다. ${reason}`)
+    log('error', t('업데이트하지 못했습니다. {reason}', { reason }))
   }
 
   const check = async () => {
@@ -85,7 +86,7 @@ function Updates() {
 
   const install = async (update: Update) => {
     setState({ step: 'installing', progress: 0 })
-    log('info', `새 버전 ${update.version}을 설치합니다.`)
+    log('info', t('새 버전 {version}을 설치합니다.', { version: update.version }))
     try {
       await installUpdate(update, (progress) => setState({ step: 'installing', progress }))
     } catch (error) {
@@ -94,21 +95,21 @@ function Updates() {
   }
 
   const titles: Record<UpdateState['step'], string> = {
-    idle: `버전 ${version}`,
-    checking: '확인하는 중…',
-    latest: '최신 버전입니다',
-    found: state.step === 'found' ? `새 버전 ${state.update.version}이 있습니다` : '',
-    installing: state.step === 'installing' ? `새 버전을 받는 중… ${Math.round(state.progress * 100)}%` : '',
-    failed: '업데이트하지 못했습니다',
+    idle: t('버전 {version}', { version }),
+    checking: t('확인하는 중…'),
+    latest: t('최신 버전입니다'),
+    found: state.step === 'found' ? t('새 버전 {version}이 있습니다', { version: state.update.version }) : '',
+    installing: state.step === 'installing' ? t('새 버전을 받는 중… {percent}%', { percent: Math.round(state.progress * 100) }) : '',
+    failed: t('업데이트하지 못했습니다'),
   }
 
   return (
     <section className="block">
-      <h2>앱 업데이트</h2>
+      <h2>{t('앱 업데이트')}</h2>
       <div className="panel row-list">
         <SwitchRow
-          label="자동으로 업데이트"
-          description="MosinTools를 켤 때 새 버전을 확인하고 설치합니다. 재설치를 진행하는 중에는 업데이트하지 않습니다."
+          label={t('자동으로 업데이트')}
+          description={t('MosinTools를 켤 때 새 버전을 확인하고 설치합니다. 재설치를 진행하는 중에는 업데이트하지 않습니다.')}
           checked={auto}
           onChange={(on) => {
             setAutoUpdate(on)
@@ -124,10 +125,10 @@ function Updates() {
               {state.step === 'failed'
                 ? state.reason
                 : state.step === 'found'
-                  ? '설치하면 앱이 닫혔다가 다시 열립니다.'
+                  ? t('설치하면 앱이 닫혔다가 다시 열립니다.')
                   : checkedAt
-                    ? `${formatDateTime(checkedAt)}에 확인함`
-                    : '단추를 누르면 새 버전을 바로 확인합니다.'}
+                    ? t('{time}에 확인함', { time: formatDateTime(checkedAt) })
+                    : t('단추를 누르면 새 버전을 바로 확인합니다.')}
             </span>
           </span>
           {state.step === 'found' ? (
@@ -138,12 +139,12 @@ function Updates() {
               onClick={() => void install(state.update)}
             >
               <Download aria-hidden="true" className="icon-drop" />
-              지금 업데이트
+              {t('지금 업데이트')}
             </Button>
           ) : (
             <Button size="sm" onClick={() => void check()} disabled={busy}>
               <RotateCw aria-hidden="true" className={busy ? 'icon-spin' : 'icon-spin-hover'} />
-              업데이트 확인
+              {t('업데이트 확인')}
             </Button>
           )}
         </div>
@@ -164,32 +165,32 @@ function Logs({ focusOnOpen }: { focusOnOpen: boolean }) {
   }, [focusOnOpen])
 
   const copy = async () => {
-    const text = shown.map((l) => `${formatTime(l.at)} [${levelLabel[l.level]}] ${l.message}`).join('\n')
+    const text = shown.map((l) => `${formatTime(l.at)} [${t(levelLabel[l.level])}] ${l.message}`).join('\n')
     try {
       await navigator.clipboard.writeText(text)
-      notify(`로그 ${shown.length}줄을 복사했습니다.`)
+      notify(t('로그 {n}줄을 복사했습니다.', { n: shown.length }))
     } catch {
-      notify('복사하지 못했습니다. 로그를 직접 선택해 복사해 주세요.')
+      notify(t('복사하지 못했습니다. 로그를 직접 선택해 복사해 주세요.'))
     }
   }
 
   return (
     <section className="block" ref={section} id="logs">
       <div className="list-head">
-        <h2>로그</h2>
+        <h2>{t('로그')}</h2>
         <Segmented
-          label="로그 종류"
+          label={t('로그 종류')}
           value={level}
           options={[
-            { value: 'all', label: '전체' },
-            { value: 'warn', label: '주의' },
-            { value: 'error', label: '오류' },
+            { value: 'all', label: t('전체') },
+            { value: 'warn', label: t('주의') },
+            { value: 'error', label: t('오류') },
           ]}
           onChange={setLevel}
         />
         <Button size="sm" variant="quiet" onClick={copy} disabled={!shown.length}>
           <Copy aria-hidden="true" />
-          복사
+          {t('복사')}
         </Button>
         <Button
           size="sm"
@@ -197,25 +198,25 @@ function Logs({ focusOnOpen }: { focusOnOpen: boolean }) {
           disabled={!logs.length}
           onClick={() => {
             clearLogs()
-            notify('로그를 비웠습니다.')
+            notify(t('로그를 비웠습니다.'))
           }}
         >
           <Trash2 aria-hidden="true" />
-          비우기
+          {t('비우기')}
         </Button>
       </div>
       {shown.length ? (
-        <ol className="log" key={level} tabIndex={0} aria-label="로그 내용">
+        <ol className="log" key={level} tabIndex={0} aria-label={t('로그 내용')}>
           {shown.map((l, i) => (
             <li key={l.id} data-level={l.level} style={vars({ '--i': Math.min(i, 8) })}>
               <time dateTime={l.at.toISOString()}>{formatTime(l.at)}</time>
-              <span className="log-level">{levelLabel[l.level]}</span>
+              <span className="log-level">{t(levelLabel[l.level])}</span>
               <span>{l.message}</span>
             </li>
           ))}
         </ol>
       ) : (
-        <p className="hint">{level === 'all' ? '기록된 로그가 없습니다.' : `‘${levelLabel[level]}’ 로그가 없습니다.`}</p>
+        <p className="hint">{level === 'all' ? t('기록된 로그가 없습니다.') : t('‘{level}’ 로그가 없습니다.', { level: t(levelLabel[level]) })}</p>
       )}
     </section>
   )
@@ -226,12 +227,12 @@ export function Settings() {
   return (
     <div className="page settings">
       <header className="page-head">
-        <h1>설정</h1>
+        <h1>{t('설정')}</h1>
       </header>
       <General />
       <Updates />
       <section className="block">
-        <h2>정보</h2>
+        <h2>{t('앱 정보')}</h2>
         <div className="panel about" data-tour="about">
           <About />
         </div>

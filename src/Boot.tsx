@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { getLang, isLang, setLang, t, useLang } from './i18n'
 import { App } from './App'
 import { Button } from './components/controls'
 import { Mark } from './components/Mark'
@@ -23,18 +24,22 @@ const driverModes: DriverMode[] = ['auto', 'backup', 'windows-update', 'none']
 
 function readResume(value: Awaited<ReturnType<typeof api.loadResume>>): ResumeConfig | null {
   if (!value) return null
-  const { appIds, driverMode, refreshDesktop } = (value.config ?? {}) as Partial<ResumeConfig>
+  const { appIds, driverMode, refreshDesktop, language } = (value.config ?? {}) as Partial<ResumeConfig>
   return {
     appIds: Array.isArray(appIds) ? appIds.filter((id) => typeof id === 'string') : [],
     driverMode: driverModes.find((m) => m === driverMode) ?? 'none',
     refreshDesktop: refreshDesktop === true,
+    language: isLang(language) ? language : getLang(),
   }
 }
 
 /** PC 정보를 읽고, 켤 때 할 일을 정한 뒤 화면을 연다. */
 export function Boot() {
   const [data, setData] = useState<BootData>()
-  const [message, setMessage] = useState('PC 정보를 읽고 있습니다')
+  // 언어를 바꾸면 앱 전체를 새 언어로 다시 그린다.
+  useLang()
+  /** 언어를 바꿔도 따라가게 문장이 아니라 만드는 법을 담는다. */
+  const [message, setMessage] = useState(() => () => t('PC 정보를 읽고 있습니다'))
   const [error, setError] = useState<string>()
   /** 새 Windows에서 이어 하는 중이면 처음부터 화면 전체를 덮는다. */
   const [covered, setCovered] = useState(false)
@@ -49,21 +54,31 @@ export function Boot() {
         // 새 Windows에서 이어 하는 사람은 이미 써 본 사람이다.
         markTutorialSeen()
         setCovered(true)
-        setMessage('새 Windows를 확인하고 있습니다')
+        // 저장해 둔 언어는 재설치하면서 지워졌으므로 넘겨받은 언어를 쓴다.
+        setLang(resume.language)
+        setMessage(() => () => t('새 Windows를 확인하고 있습니다'))
         // 덮지 못해도 설정은 이어 갈 수 있다.
         await coverScreen().catch(() => {})
       }
       // 재설치를 잇는 중에는 앱을 바꾸지 않는다.
       const update = async () => {
         if (resume || leftover) return
-        let name = ''
+        let version = ''
         try {
           await updateOnStart(
-            (version) => setMessage((name = `새 버전 ${version}을 받고 있습니다`)),
-            (progress) => setMessage(progress < 1 ? `${name} (${Math.round(progress * 100)}%)` : '새 버전을 설치하고 있습니다'),
+            (next) => {
+              version = next
+              setMessage(() => () => t('새 버전 {version}을 받고 있습니다', { version }))
+            },
+            (progress) =>
+              setMessage(() => () =>
+                progress < 1
+                  ? `${t('새 버전 {version}을 받고 있습니다', { version })} (${Math.round(progress * 100)}%)`
+                  : t('새 버전을 설치하고 있습니다'),
+              ),
           )
         } catch (cause) {
-          const entry = { at: new Date().toISOString(), level: 'warn', message: `새 버전을 확인하지 못했습니다. ${errorText(cause)}` } as const
+          const entry = { at: new Date().toISOString(), level: 'warn', message: t('새 버전을 확인하지 못했습니다. {reason}', { reason: errorText(cause) }) } as const
           logs.push(entry)
           void api.appendLog(entry)
         }
@@ -91,14 +106,14 @@ export function Boot() {
           <Mark size={64} />
           {error ? (
             <div className="boot-error" role="alert">
-              <h1>PC 정보를 읽지 못했습니다</h1>
+              <h1>{t('PC 정보를 읽지 못했습니다')}</h1>
               <p className="hint">{error}</p>
               <Button variant="primary" onClick={() => void start()}>
-                다시 시도
+                {t('다시 시도')}
               </Button>
             </div>
           ) : (
-            <p role="status">{message}</p>
+            <p role="status">{message()}</p>
           )}
         </main>
       </div>

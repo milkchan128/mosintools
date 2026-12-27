@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { t } from '../../i18n'
 import { Button, vars } from '../../components/controls'
 import { selectedApps, windowsName } from '../../core/buildTasks'
 import { validateDisk, validateIso, validateSettings } from '../../core/validate'
@@ -91,7 +92,7 @@ export function Wizard() {
 
   return (
     <div className="wizard">
-      <nav className="steps" aria-label="재설치 단계" data-tour="steps">
+      <nav className="steps" aria-label={t('재설치 단계')} data-tour="steps">
         <ol>
           {steps.map(({ name }, i) => {
             const n = i + 1
@@ -106,7 +107,7 @@ export function Wizard() {
                 >
                   <span className="steps-bar" aria-hidden="true" />
                   <span className="steps-name">
-                    <span className="num">{n}</span> {name}
+                    <span className="num">{n}</span> {t(name)}
                   </span>
                 </button>
               </li>
@@ -119,9 +120,9 @@ export function Wizard() {
         <div className="page wizard-page" key={step} data-direction={direction}>
           <header className="page-head">
             <h1 ref={heading} tabIndex={-1}>
-              {title}
+              {t(title)}
             </h1>
-            <p>{lead}</p>
+            <p>{t(lead)}</p>
           </header>
           <Body showErrors={showErrors} goTo={goTo} />
         </div>
@@ -129,15 +130,15 @@ export function Wizard() {
 
       <footer className="wizard-foot">
         <p className="wizard-summary num">
-          {windowsName(config)}, 앱 {selectedApps(config).length}개
+          {t('{windows}, 앱 {n}개', { windows: windowsName(config), n: selectedApps(config).length })}
         </p>
         <Button
           onClick={() => goTo(step - 1)}
           disabled={step === 1}
-          aria-label={step > 1 ? `이전 단계: ${steps[step - 2].name}` : '이전'}
+          aria-label={step > 1 ? t('이전 단계: {name}', { name: t(steps[step - 2].name) }) : t('이전')}
         >
           <ArrowLeft aria-hidden="true" className="icon-nudge-back" />
-          이전
+          {t('이전')}
         </Button>
         {last ? (
           <Button
@@ -146,16 +147,16 @@ export function Wizard() {
             aria-describedby="start-hint"
             onClick={() => void start()}
           >
-            재설치 시작
+            {t('재설치 시작')}
           </Button>
         ) : (
           <Button
             variant="primary"
             data-tour="next"
             onClick={() => goTo(step + 1)}
-            aria-label={`다음 단계: ${steps[step].name}`}
+            aria-label={t('다음 단계: {name}', { name: t(steps[step].name) })}
           >
-            다음
+            {t('다음')}
             <ArrowRight aria-hidden="true" className="icon-nudge" />
           </Button>
         )}

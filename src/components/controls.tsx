@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef } from 'react'
 import type { ComponentProps, CSSProperties, ReactNode } from 'react'
+import { t } from '../i18n'
 import { ChevronDown, CircleAlert, Search } from 'lucide-react'
 
 type Vars = CSSProperties & Record<`--${string}`, string | number>
@@ -113,7 +114,7 @@ export function OptionRow({
       <span className="option-text">
         <span className="option-title">
           {title}
-          {recommended && <span className="tag">추천</span>}
+          {recommended && <span className="tag">{t('추천')}</span>}
         </span>
         {description && <span className="hint">{description}</span>}
       </span>

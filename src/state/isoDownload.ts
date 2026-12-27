@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { t } from '../i18n'
 import { chooseIso } from '../core/windowsImage'
 import { api, errorCode, errorText } from '../services/api'
 import { IsoError, readIso } from '../services/isoReader'
@@ -45,24 +46,24 @@ export async function openIso(path: string, { updateConfig, log }: Target) {
     const size = await api.isoSize(path)
     const info = await readIso({ size, read: (start, length) => api.readIso(path, start, length) }, path)
     updateConfig(chooseIso(info))
-    log('info', `${info.fileName}에서 설치할 수 있는 Windows ${info.images.length}개를 찾았습니다.`)
+    log('info', t('{fileName}에서 설치할 수 있는 Windows {n}개를 찾았습니다.', { fileName: info.fileName, n: info.images.length }))
     set({ step: 'idle' })
   } catch (cause) {
-    const error = cause instanceof IsoError ? cause.message : '파일을 읽지 못했습니다. 파일을 다시 선택해 주세요.'
+    const error = cause instanceof IsoError ? cause.message : t('파일을 읽지 못했습니다. 파일을 다시 선택해 주세요.')
     log('error', `${path}: ${error}`)
     set({ step: 'idle', error })
   }
 }
 
-export async function downloadIso(version: WindowsVersion, folder: string, target: Target) {
+export async function downloadIso(version: WindowsVersion, language: string, folder: string, target: Target) {
   if (state.step !== 'idle') return
   set({ step: 'find' })
   // 받는 동안 이전에 고른 ISO로 재설치를 시작하지 않게 한다.
   target.updateConfig({ iso: null })
-  target.log('info', `Microsoft에서 Windows ${version} ISO를 받습니다.`)
+  target.log('info', t('Microsoft에서 Windows {version} ISO를 받습니다.', { version }))
   let samples: { at: number; done: number }[] = []
   try {
-    const path = await api.downloadIso(version, folder, ({ step, done, total }) => {
+    const path = await api.downloadIso(version, language, folder, ({ step, done, total }) => {
       if (state.step === 'cancelling' || step === 'find') return
       const now = performance.now()
       if (state.step !== step) samples = []
@@ -71,17 +72,17 @@ export async function downloadIso(version: WindowsVersion, folder: string, targe
       const speed = now - first.at > 900 ? ((done - first.done) / (now - first.at)) * 1000 : 0
       set({ step, done, total, speed })
     })
-    target.log('info', `Windows ISO를 받았습니다. ${path}`)
+    target.log('info', t('Windows ISO를 받았습니다. {path}', { path }))
     await openIso(path, target)
   } catch (cause) {
     const code = errorCode(cause)
     if (code === 'MT-5000') {
-      target.log('info', 'Windows ISO 다운로드를 취소했습니다.')
+      target.log('info', t('Windows ISO 다운로드를 취소했습니다.'))
       set({ step: 'idle' })
       return
     }
-    const error = `${errorText(cause)}${code ? ` 오류 코드: ${code}` : ''}`
-    target.log('error', `Windows ISO를 받지 못했습니다. ${error}`)
+    const error = `${errorText(cause)}${code ? t(' 오류 코드: {code}', { code }) : ''}`
+    target.log('error', t('Windows ISO를 받지 못했습니다. {error}', { error }))
     set({ step: 'idle', error })
   }
 }

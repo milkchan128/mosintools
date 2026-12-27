@@ -1,5 +1,6 @@
 import { useDeferredValue, useState } from 'react'
 import { Download } from 'lucide-react'
+import { t, tx } from '../i18n'
 import { AppIcon } from '../components/AppIcon'
 import { CategoryChips, type CategoryFilter } from '../components/CategoryChips'
 import { Button, SearchField, Segmented, vars } from '../components/controls'
@@ -36,10 +37,10 @@ const order: Record<RowState, number> = { update: 0, none: 1, unknown: 1, curren
 function useRows(): Record<'apps' | 'drivers', Row[]> {
   const { packages, drivers, driverUpdates } = useDevice()
   const labels = {
-    unknown: packages.error ? '확인 안 됨' : '확인하는 중',
-    none: '설치 안 됨',
-    update: '업데이트 있음',
-    current: '최신',
+    unknown: packages.error ? t('확인 안 됨') : t('확인하는 중'),
+    none: t('설치 안 됨'),
+    update: t('업데이트 있음'),
+    current: t('최신'),
   }
   const appRows = apps.map((app): Row => {
     const found = packages.data?.[app.id]
@@ -48,8 +49,8 @@ function useRows(): Record<'apps' | 'drivers', Row[]> {
       id: `app-${app.id}`,
       appId: app.id,
       category: app.category,
-      name: app.name,
-      about: app.summary,
+      name: t(app.name),
+      about: t(app.summary),
       version: found?.installed ?? '',
       next: found?.available ?? undefined,
       state,
@@ -68,7 +69,7 @@ function useRows(): Record<'apps' | 'drivers', Row[]> {
           about: d.model,
           version: d.date,
           state: 'update',
-          label: '설치 가능',
+          label: t('설치 가능'),
           spec: driverTask(d),
         }),
       ),
@@ -79,7 +80,7 @@ function useRows(): Record<'apps' | 'drivers', Row[]> {
           about: d.provider,
           version: d.version,
           state: 'current',
-          label: '설치됨',
+          label: t('설치됨'),
         }),
       ),
     ],
@@ -90,11 +91,11 @@ function useRows(): Record<'apps' | 'drivers', Row[]> {
 function useNotice(tab: 'apps' | 'drivers') {
   const { packages, driverUpdates } = useDevice()
   if (tab === 'apps') {
-    return packages.error && `설치된 앱을 확인하지 못했습니다. 설치는 시도할 수 있습니다. (${packages.error})`
+    return packages.error && t('설치된 앱을 확인하지 못했습니다. 설치는 시도할 수 있습니다. ({error})', { error: packages.error })
   }
-  if (driverUpdates.error) return `Windows Update에서 드라이버를 찾지 못했습니다. (${driverUpdates.error})`
-  if (!driverUpdates.data) return 'Windows Update에서 새 드라이버를 찾고 있습니다. 1분 넘게 걸릴 수 있습니다.'
-  return driverUpdates.data.length ? undefined : 'Windows Update에 새로 설치할 드라이버가 없습니다.'
+  if (driverUpdates.error) return t('Windows Update에서 드라이버를 찾지 못했습니다. ({error})', { error: driverUpdates.error })
+  if (!driverUpdates.data) return t('Windows Update에서 새 드라이버를 찾고 있습니다. 1분 넘게 걸릴 수 있습니다.')
+  return driverUpdates.data.length ? undefined : t('Windows Update에 새로 설치할 드라이버가 없습니다.')
 }
 
 export function Manage() {
@@ -131,28 +132,25 @@ export function Manage() {
   return (
     <div className="page manage">
       <header className="page-head">
-        <h1>드라이버 및 앱</h1>
-        <p>재설치하지 않고 이 PC에 필요한 항목만 설치하거나 업데이트합니다.</p>
+        <h1>{t('드라이버 및 앱')}</h1>
+        <p>{t('재설치하지 않고 이 PC에 필요한 항목만 설치하거나 업데이트합니다.')}</p>
       </header>
 
       <div className="toolbar">
         <Segmented
-          label="종류"
+          label={t('종류')}
           value={tab}
           options={[
-            { value: 'drivers', label: '드라이버' },
-            { value: 'apps', label: '앱' },
+            { value: 'drivers', label: t('드라이버') },
+            { value: 'apps', label: t('앱') },
           ]}
           onChange={(v) => navigate('manage', v)}
         />
-        <SearchField label="이름으로 검색" value={query} onChange={setQuery} />
+        <SearchField label={t('이름으로 검색')} value={query} onChange={setQuery} />
         <p className="toolbar-count" aria-live="polite">
           {picked.length > 0 && (
             <>
-              <strong>
-                <Count value={picked.length} suffix="개" />
-              </strong>{' '}
-              선택
+              {tx('{n}개 선택', { n: <strong><Count value={picked.length} /></strong> })}
             </>
           )}
         </p>
@@ -163,23 +161,23 @@ export function Manage() {
           onClick={start}
         >
           <Download aria-hidden="true" className="icon-drop" />
-          {busy ? '설치하는 중…' : '선택 항목 설치'}
+          {busy ? t('설치하는 중…') : t('선택 항목 설치')}
         </Button>
       </div>
 
       {total > 0 && (
-        <section className="manage-job reveal" aria-label="설치 진행 상태">
+        <section className="manage-job reveal" aria-label={t('설치 진행 상태')}>
           <div className="list-head">
             <h2 role="status">
-              {busy ? `${total}개 중 ${done}개 설치함` : failed ? `${failed}개 설치 실패` : `${done}개 설치 완료`}
+              {busy ? t('{total}개 중 {done}개 설치함', { total, done }) : failed ? t('{failed}개 설치 실패', { failed }) : t('{done}개 설치 완료', { done })}
             </h2>
             {finished && (
               <Button size="sm" variant="quiet" onClick={() => queues.manage.load([])}>
-                목록 닫기
+                {t('목록 닫기')}
               </Button>
             )}
           </div>
-          <QueueStrip tasks={tasks} label="선택 항목 설치 진행률" />
+          <QueueStrip tasks={tasks} label={t('선택 항목 설치 진행률')} />
           <ul className="task-list">
             {tasks.map((t, i) => (
               <TaskRow
@@ -191,7 +189,7 @@ export function Manage() {
             ))}
           </ul>
           {finished && tasks.some((t) => t.needsReboot) && (
-            <p className="hint">설치를 마무리하려면 PC를 다시 시작해 주세요.</p>
+            <p className="hint">{t('설치를 마무리하려면 PC를 다시 시작해 주세요.')}</p>
           )}
         </section>
       )}
@@ -210,7 +208,7 @@ export function Manage() {
             disabled={busy}
             onClick={() => setSelected((s) => [...s, ...updates.map((r) => r.id)])}
           >
-            업데이트 {updates.length}개 모두 선택
+            {t('업데이트 {n}개 모두 선택', { n: updates.length })}
           </Button>
         )}
       </div>
@@ -218,9 +216,9 @@ export function Manage() {
         <div className="panel manage-table" key={`${tab}-${category}`}>
           <div className="manage-row manage-columns" aria-hidden="true">
             <span />
-            <span>이름</span>
-            <span className="manage-version">버전</span>
-            <span>상태</span>
+            <span>{t('이름')}</span>
+            <span className="manage-version">{t('버전')}</span>
+            <span>{t('상태')}</span>
           </div>
           <ul className="manage-list">
             {visible.map((r, i) => {
@@ -265,7 +263,7 @@ export function Manage() {
                       )}
                     </span>
                     <span className="manage-state" data-state={current ? 'current' : r.state}>
-                      {installed ? '설치함' : r.label}
+                      {installed ? t('설치함') : r.label}
                     </span>
                   </label>
                 </li>
@@ -276,7 +274,7 @@ export function Manage() {
       ) : (
         term && (
           <div className="empty">
-            <p>‘{query.trim()}’에 맞는 항목이 없습니다.</p>
+            <p>{t('‘{query}’에 맞는 항목이 없습니다.', { query: query.trim() })}</p>
             <Button
               size="sm"
               onClick={() => {
@@ -284,7 +282,7 @@ export function Manage() {
                 setCategory('all')
               }}
             >
-              전체 보기
+              {t('전체 보기')}
             </Button>
           </div>
         )

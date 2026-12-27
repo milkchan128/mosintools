@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { t } from '../i18n'
 import { placeCard } from '../core/tour'
 import type { Box } from '../core/tour'
 import { useUi } from '../state/UiContext'
@@ -155,25 +156,25 @@ export function Tutorial() {
         })}
       >
         <div className="tour-text" key={index} aria-live="polite">
-          <h2 id={titleId}>{step.title}</h2>
-          <p>{step.text}</p>
+          <h2 id={titleId}>{t(step.title)}</h2>
+          <p>{t(step.text)}</p>
         </div>
         <div className="tour-actions">
-          <span className="hint num" aria-label={`${steps.length}단계 중 ${index + 1}단계`}>
+          <span className="hint num" aria-label={t('{total}단계 중 {n}단계', { total: steps.length, n: index + 1 })}>
             {index + 1} / {steps.length}
           </span>
           {!last && (
             <Button size="sm" variant="quiet" onClick={close}>
-              건너뛰기
+              {t('건너뛰기')}
             </Button>
           )}
           {index > 0 && (
             <Button size="sm" onClick={() => setIndex(index - 1)}>
-              이전
+              {t('이전')}
             </Button>
           )}
           <Button ref={nextButton} size="sm" variant="primary" onClick={() => (last ? close() : setIndex(index + 1))}>
-            {last ? '시작하기' : '다음'}
+            {last ? t('시작하기') : t('다음')}
           </Button>
         </div>
       </div>

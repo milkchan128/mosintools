@@ -1,11 +1,10 @@
+import { getLang, langTag } from '../i18n'
 import { getDevice } from '../state/device'
 import type { IsoInfo, SetupConfig, WindowsImage } from '../types'
 
-const languageNames = new Intl.DisplayNames(['ko'], { type: 'language' })
-
 export function languageName(tag: string): string {
   try {
-    return languageNames.of(tag) ?? tag
+    return new Intl.DisplayNames([getLang()], { type: 'language' }).of(tag) ?? tag
   } catch {
     return tag
   }
@@ -30,6 +29,6 @@ export function chooseLanguage(iso: IsoInfo, language: string, editionId = getDe
 
 export function chooseIso(iso: IsoInfo) {
   const languages = isoLanguages(iso)
-  const language = languages.find((tag) => tag.toLowerCase() === 'ko-kr') ?? languages[0]
+  const language = languages.find((tag) => tag.toLowerCase() === langTag().toLowerCase()) ?? languages[0]
   return { iso, ...chooseLanguage(iso, language) }
 }

@@ -1,6 +1,7 @@
 import { partitionName } from '../core/diskPlan'
 import type { PlannedPartition } from '../core/diskPlan'
 import { formatGb } from '../core/format'
+import { t } from '../i18n'
 import { vars } from './controls'
 
 const fateLabel = { erase: '삭제', keep: '유지', new: '새로 설치' }
@@ -28,7 +29,7 @@ export function DiskStrip({ partitions, label, size = 'md' }: DiskStripProps) {
           <span className="disk-text">
             <span className="disk-name">{partitionName(p)}</span>
             <span className="disk-size num">
-              {formatGb(p.sizeGb)} <span className="disk-fate">{fateLabel[p.fate]}</span>
+              {formatGb(p.sizeGb)} <span className="disk-fate">{t(fateLabel[p.fate])}</span>
             </span>
           </span>
         </li>

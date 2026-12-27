@@ -1,5 +1,6 @@
 import type { MouseEvent, ReactNode } from 'react'
 import { BadgeCheck, House, MonitorDown, Package, Settings as SettingsIcon } from 'lucide-react'
+import { t } from '../i18n'
 import { summarize } from '../core/taskQueue'
 import { useSetup, useTasks } from '../state/SetupContext'
 import { hrefFor, useUi } from '../state/UiContext'
@@ -50,14 +51,14 @@ function RunningJob() {
   if (phase === 'configure' || tasks.length === 0 || route.screen === 'reinstall') return null
   const { progress, failed, finished } = summarize(tasks)
   const text = failed
-    ? `${failed}개 항목 확인 필요`
+    ? t('{failed}개 항목 확인 필요', { failed })
     : finished
-      ? '완료'
-      : `${Math.round(progress * 100)}% 진행됨`
+      ? t('완료')
+      : t('{percent}% 진행됨', { percent: Math.round(progress * 100) })
   return (
     <NavLink screen="reinstall" className="job">
-      <span className="job-title">{phase === 'setup' ? '앱과 드라이버 설치' : '재설치 준비'}</span>
-      <QueueStrip tasks={tasks} label="재설치 진행 상태" />
+      <span className="job-title">{phase === 'setup' ? t('앱과 드라이버 설치') : t('재설치 준비')}</span>
+      <QueueStrip tasks={tasks} label={t('재설치 진행 상태')} />
       <span className="hint num">{text}</span>
     </NavLink>
   )
@@ -67,7 +68,7 @@ export function Sidebar() {
   const { route } = useUi()
   const index = items.findIndex((i) => i.screen === route.screen)
   return (
-    <nav className="sidebar" aria-label="주 메뉴" style={vars({ '--index': index })}>
+    <nav className="sidebar" aria-label={t('주 메뉴')} style={vars({ '--index': index })}>
       <div className="nav-list" data-tour="menu">
         <span className="nav-thumb" aria-hidden="true" />
         {items.map(({ screen, label, icon }) => (
@@ -75,11 +76,11 @@ export function Sidebar() {
             key={screen}
             screen={screen}
             className="nav-item"
-            title={label}
+            title={t(label)}
             aria-current={screen === route.screen ? 'page' : undefined}
           >
             {icon}
-            <span>{label}</span>
+            <span>{t(label)}</span>
           </NavLink>
         ))}
       </div>

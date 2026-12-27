@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import type { IsoInfo, WindowsArch, WindowsImage } from '../types'
 
 /** 화면에 그대로 보여 줄 수 있는 문구를 담은 오류 */
@@ -18,9 +19,9 @@ const MAX_DIRECTORY = 4 * 1024 * 1024
 const MAX_XML = 16 * 1024 * 1024
 const IMAGE_FILES = ['install.wim', 'install.esd']
 
-const notWindowsIso = () => new IsoError('Windows 설치 ISO가 아닙니다. 다른 파일을 선택해 주세요.')
+const notWindowsIso = () => new IsoError(t('Windows 설치 ISO가 아닙니다. 다른 파일을 선택해 주세요.'))
 const damaged = () =>
-  new IsoError('ISO 파일이 손상됐거나 끝까지 받아지지 않았습니다. 파일을 다시 받아 주세요.')
+  new IsoError(t('ISO 파일이 손상됐거나 끝까지 받아지지 않았습니다. 파일을 다시 받아 주세요.'))
 
 /** 원하는 위치만 읽을 수 있는 파일 */
 export interface IsoSource {
@@ -171,7 +172,7 @@ export async function readIso(file: IsoSource, path: string): Promise<IsoInfo> {
   const block = IMAGE_FILES.map((name) => names.get(name)).find((b) => b !== undefined)
   if (block === undefined) {
     if (names.has('install.swm')) {
-      throw new IsoError('설치 파일이 여러 개로 나뉜 ISO(install.swm)는 지원하지 않습니다. 다른 ISO를 선택해 주세요.')
+      throw new IsoError(t('설치 파일이 여러 개로 나뉜 ISO(install.swm)는 지원하지 않습니다. 다른 ISO를 선택해 주세요.'))
     }
     throw notWindowsIso()
   }

@@ -31,6 +31,7 @@ import {
   Wifi,
   X,
 } from 'lucide-react'
+import { t } from '../../i18n'
 import { formatTrayClock } from '../../core/format'
 import { activePrefs, isWindows11 } from '../../core/unattend'
 import type { PrefKey, SetupConfig } from '../../types'
@@ -56,6 +57,9 @@ const places = [
   { place: 'documents', name: '문서' },
   { place: 'pictures', name: '사진' },
 ] as const
+
+/** 작업 표시줄의 입력 언어 표시 */
+const inputMarks: Record<string, string> = { ko: '가', ja: 'あ', zh: '中' }
 
 const files = [
   { name: '견적서', ext: '.docx', Icon: WordIcon, folder: '문서' },
@@ -98,7 +102,8 @@ interface DesktopPreviewProps {
 
 /** 고른 설정이 새 Windows에서 어떻게 보이는지 실제 바탕 화면 모양으로 보여 준다. */
 export function DesktopPreview({ config, focusKey }: DesktopPreviewProps) {
-  const [clock] = useState(() => formatTrayClock(new Date()))
+  const [now] = useState(() => new Date())
+  const clock = formatTrayClock(now)
   const on = new Set(activePrefs(config).map((item) => item.key))
   const win10 = !isWindows11(config)
   const dark = on.has('darkMode')
@@ -108,16 +113,18 @@ export function DesktopPreview({ config, focusKey }: DesktopPreviewProps) {
   const classic = on.has('classicMenu')
   const ext = (value: string) => on.has('showExtensions') && <span className="win-ext">{value}</span>
 
+  const windows = win10 ? 'Windows 10' : 'Windows 11'
+  const state = (name: string, shown: boolean) => `${t(name)}: ${shown ? t('표시') : t('숨김')}`
   const label = [
-    `${win10 ? 'Windows 10' : 'Windows 11'} 미리보기: ${dark ? '다크' : '라이트'} 모드`,
-    `작업 표시줄 ${left ? '왼쪽' : '가운데'} 정렬`,
-    `확장명 ${on.has('showExtensions') ? '표시' : '숨김'}`,
-    `숨김 파일 ${on.has('showHidden') ? '표시' : '숨김'}`,
-    `탐색기 첫 화면 ${on.has('openThisPc') ? '내 PC' : '홈'}`,
-    `검색 상자 ${on.has('hideSearch') ? '숨김' : '표시'}`,
-    `작업 보기 단추 ${on.has('hideTaskView') ? '숨김' : '표시'}`,
-    !win10 && `위젯 ${widgets ? '표시' : '숨김'}`,
-    menuOpen && `${classic ? '예전' : '새'} 우클릭 메뉴`,
+    dark ? t('{windows} 미리보기: 다크 모드', { windows }) : t('{windows} 미리보기: 라이트 모드', { windows }),
+    left ? t('작업 표시줄 왼쪽 정렬') : t('작업 표시줄 가운데 정렬'),
+    state('확장명', on.has('showExtensions')),
+    state('숨김 파일', on.has('showHidden')),
+    t('탐색기 첫 화면: {name}', { name: on.has('openThisPc') ? t('내 PC') : t('홈') }),
+    state('검색 상자', !on.has('hideSearch')),
+    state('작업 보기 단추', !on.has('hideTaskView')),
+    !win10 && state('위젯', widgets),
+    menuOpen && (classic ? t('예전 우클릭 메뉴') : t('새 우클릭 메뉴')),
   ]
     .filter(Boolean)
     .join(', ')
@@ -136,13 +143,13 @@ export function DesktopPreview({ config, focusKey }: DesktopPreviewProps) {
         <ul className="win-shortcuts">
           <li>
             <BinIcon />
-            <span>휴지통</span>
+            <span>{t('휴지통')}</span>
           </li>
           {files.map(({ name, ext: value, Icon }) => (
             <li key={name}>
               <Icon />
               <span>
-                {name}
+                {t(name)}
                 {ext(value)}
               </span>
             </li>
@@ -150,7 +157,7 @@ export function DesktopPreview({ config, focusKey }: DesktopPreviewProps) {
           {on.has('showHidden') && (
             <li className="win-hidden">
               <FolderIcon />
-              <span>숨긴 폴더</span>
+              <span>{t('숨긴 폴더')}</span>
             </li>
           )}
         </ul>
@@ -165,7 +172,7 @@ export function DesktopPreview({ config, focusKey }: DesktopPreviewProps) {
               item ? (
                 <li key={item[1]}>
                   <span className="win-menu-icon">{item[0]}</span>
-                  {item[1]}
+                  {t(item[1])}
                   {item[2] && <ChevronRight />}
                 </li>
               ) : (
@@ -181,7 +188,7 @@ export function DesktopPreview({ config, focusKey }: DesktopPreviewProps) {
               <Sun />
               <span>
                 12°C
-                <small>맑음</small>
+                <small>{t('맑음')}</small>
               </span>
             </span>
           )}
@@ -192,7 +199,7 @@ export function DesktopPreview({ config, focusKey }: DesktopPreviewProps) {
             {!on.has('hideSearch') && (
               <span className="win-search">
                 <Search />
-                {win10 ? '검색하려면 여기에 입력하십시오.' : '검색'}
+                {win10 ? t('검색하려면 여기에 입력하십시오.') : t('검색')}
               </span>
             )}
             {!on.has('hideTaskView') && (
@@ -218,14 +225,14 @@ export function DesktopPreview({ config, focusKey }: DesktopPreviewProps) {
                       <span className="win-menu-icon">
                         <Ban />
                       </span>
-                      작업 끝내기
+                      {t('작업 끝내기')}
                     </li>
                   )}
                   <li>
                     <span className="win-menu-icon">
                       <X />
                     </span>
-                    창 닫기
+                    {t('창 닫기')}
                   </li>
                 </ul>
               )}
@@ -236,7 +243,7 @@ export function DesktopPreview({ config, focusKey }: DesktopPreviewProps) {
           </span>
           <span className="win-tray">
             <ChevronUp />
-            <span>{config.language.startsWith('ko') ? '가' : 'A'}</span>
+            <span>{inputMarks[config.language.slice(0, 2)] ?? 'A'}</span>
             <Wifi />
             <Volume2 />
             <span className="win-clock">
@@ -258,8 +265,8 @@ interface ExplorerProps {
 }
 
 function Explorer({ thisPc, win10, ext }: ExplorerProps) {
-  const home = win10 ? '즐겨찾기' : '홈'
-  const here = thisPc ? '내 PC' : home
+  const home = win10 ? t('즐겨찾기') : t('홈')
+  const here = thisPc ? t('내 PC') : home
   const HereIcon = thisPc ? <PcIcon /> : win10 ? <FolderIcon /> : <House />
 
   return (
@@ -267,7 +274,7 @@ function Explorer({ thisPc, win10, ext }: ExplorerProps) {
       <div className="win-titlebar">
         <span className="win-tab">
           {HereIcon}
-          {win10 ? (thisPc ? '내 PC' : '파일 탐색기') : here}
+          {win10 ? (thisPc ? t('내 PC') : t('파일 탐색기')) : here}
           {!win10 && <X />}
         </span>
         {!win10 && <Plus />}
@@ -279,8 +286,8 @@ function Explorer({ thisPc, win10, ext }: ExplorerProps) {
       </div>
       {win10 && (
         <div className="win-ribbon">
-          <b>파일</b>
-          {(thisPc ? ['컴퓨터', '보기'] : ['홈', '공유', '보기']).map((name) => (
+          <b>{t('파일')}</b>
+          {(thisPc ? [t('컴퓨터'), t('보기')] : [t('홈'), t('공유'), t('보기')]).map((name) => (
             <span key={name}>{name}</span>
           ))}
         </div>
@@ -296,14 +303,14 @@ function Explorer({ thisPc, win10, ext }: ExplorerProps) {
           {here}
         </span>
         <span className="win-find">
-          {here} 검색
+          {t('{here} 검색', { here })}
           <Search />
         </span>
       </div>
       {!win10 && (
         <div className="win-commands">
           <CirclePlus />
-          <span>새로 만들기</span>
+          <span>{t('새로 만들기')}</span>
           <ChevronDown />
           <i />
           <Scissors />
@@ -312,9 +319,9 @@ function Explorer({ thisPc, win10, ext }: ExplorerProps) {
           <Trash2 />
           <i />
           <ArrowDownUp />
-          <span>정렬</span>
+          <span>{t('정렬')}</span>
           <LayoutGrid />
-          <span>보기</span>
+          <span>{t('보기')}</span>
           <Ellipsis />
         </div>
       )}
@@ -327,11 +334,11 @@ function Explorer({ thisPc, win10, ext }: ExplorerProps) {
           {places.map(({ place, name }) => (
             <li key={place}>
               <PlaceIcon place={place} />
-              {name}
+              {t(name)}
             </li>
           ))}
           <li className="win-side-pc" data-here={thisPc || undefined}>
-            <PcIcon />내 PC
+            <PcIcon />{t('내 PC')}
           </li>
         </ul>
         {/* 첫 화면이 바뀌면 새로 열린 것처럼 다시 나타난다. */}
@@ -340,23 +347,23 @@ function Explorer({ thisPc, win10, ext }: ExplorerProps) {
             <>
               <h3>
                 <ChevronDown />
-                장치 및 드라이브
+                {t('장치 및 드라이브')}
               </h3>
               <ul className="win-drives">
                 <li>
                   <DriveIcon system />
                   <span>
-                    로컬 디스크 (C:)
+                    {t('로컬 디스크 (C:)')}
                     <span className="win-usage" data-size="low" />
-                    <small>476GB 중 391GB 사용 가능</small>
+                    <small>{t('476GB 중 391GB 사용 가능')}</small>
                   </span>
                 </li>
                 <li>
                   <DriveIcon />
                   <span>
-                    자료 (D:)
+                    {t('자료 (D:)')}
                     <span className="win-usage" />
-                    <small>931GB 중 402GB 사용 가능</small>
+                    <small>{t('931GB 중 402GB 사용 가능')}</small>
                   </span>
                 </li>
               </ul>
@@ -365,32 +372,32 @@ function Explorer({ thisPc, win10, ext }: ExplorerProps) {
             <>
               <h3>
                 <ChevronDown />
-                {win10 ? '자주 사용하는 폴더' : '빠른 액세스'}
+                {win10 ? t('자주 사용하는 폴더') : t('빠른 액세스')}
               </h3>
               <ul className="win-places">
                 {places.map(({ place, name }) => (
                   <li key={place}>
                     <PlaceIcon place={place} />
                     <span>
-                      {name}
-                      <small>로컬에 저장됨</small>
+                      {t(name)}
+                      <small>{t('로컬에 저장됨')}</small>
                     </span>
                   </li>
                 ))}
               </ul>
               <h3>
                 <ChevronDown />
-                {win10 ? '최근에 사용한 파일' : '최근 항목'}
+                {win10 ? t('최근에 사용한 파일') : t('최근 항목')}
               </h3>
               <ul className="win-recent">
                 {files.map(({ name, ext: value, Icon, folder }) => (
                   <li key={name}>
                     <Icon />
                     <span>
-                      {name}
+                      {t(name)}
                       {ext(value)}
                     </span>
-                    <small>{folder}</small>
+                    <small>{t(folder)}</small>
                   </li>
                 ))}
               </ul>

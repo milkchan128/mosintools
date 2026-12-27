@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { RotateCw } from 'lucide-react'
+import { t, tm } from '../i18n'
 import type { Task, TaskStatus } from '../types'
 import { Button, vars } from './controls'
 
@@ -11,7 +12,7 @@ export const statusLabel: Record<TaskStatus, string> = {
 }
 
 /** 이전 값에서 새 값으로 숫자를 이어서 바꾼다. 다시 그리지 않고 텍스트만 갱신한다. */
-export function Count({ value, suffix = '' }: { value: number; suffix?: string }) {
+export function Count({ value }: { value: number }) {
   const ref = useRef<HTMLSpanElement>(null)
   const shown = useRef(value)
 
@@ -21,7 +22,7 @@ export function Count({ value, suffix = '' }: { value: number; suffix?: string }
     const from = shown.current
     const write = (n: number) => {
       shown.current = n
-      node.textContent = `${Math.round(n)}${suffix}`
+      node.textContent = String(Math.round(n))
     }
     if (from === value || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       write(value)
@@ -29,12 +30,12 @@ export function Count({ value, suffix = '' }: { value: number; suffix?: string }
     }
     const start = performance.now()
     let frame = requestAnimationFrame(function tick(now) {
-      const t = Math.min(1, (now - start) / 320)
-      write(from + (value - from) * (1 - (1 - t) ** 3))
-      if (t < 1) frame = requestAnimationFrame(tick)
+      const passed = Math.min(1, (now - start) / 320)
+      write(from + (value - from) * (1 - (1 - passed) ** 3))
+      if (passed < 1) frame = requestAnimationFrame(tick)
     })
     return () => cancelAnimationFrame(frame)
-  }, [value, suffix])
+  }, [value])
 
   return <span ref={ref} className="num" />
 }
@@ -63,7 +64,7 @@ export function StatusGlyph({ status, progress = 0 }: { status: TaskStatus; prog
 
 /** 작업 하나가 한 칸인 진행 막대. 디스크 파티션 막대와 같은 모양을 쓴다. */
 export function QueueStrip({ tasks, label }: { tasks: Task[]; label: string }) {
-  const done = tasks.filter((t) => t.status === 'done').length
+  const done = tasks.filter((task) => task.status === 'done').length
   return (
     <div
       className="strip"
@@ -72,7 +73,7 @@ export function QueueStrip({ tasks, label }: { tasks: Task[]; label: string }) {
       aria-valuemin={0}
       aria-valuemax={tasks.length}
       aria-valuenow={done}
-      aria-valuetext={`${tasks.length}개 중 ${done}개 완료`}
+      aria-valuetext={t('{n}개 중 {done}개 완료', { n: tasks.length, done })}
     >
       {tasks.map((task, i) => (
         <span
@@ -98,22 +99,22 @@ export function TaskRow({ task, index = 0, onRetry }: TaskRowProps) {
     <li className="task" data-status={task.status} style={vars({ '--i': Math.min(index, 8) })}>
       <StatusGlyph status={task.status} progress={task.progress} />
       <div className="task-main">
-        <span className="task-title">{task.title}</span>
-        <span className="hint num">{task.detail}</span>
+        <span className="task-title">{t(task.title)}</span>
+        <span className="hint num">{t(task.detail)}</span>
       </div>
       <span className="task-state num" key={task.status}>
-        {running && task.progress > 0 ? `${Math.round(task.progress * 100)}%` : statusLabel[task.status]}
+        {running && task.progress > 0 ? `${Math.round(task.progress * 100)}%` : t(statusLabel[task.status])}
       </span>
       {task.error && (
         <div className="task-error" role="alert">
           <p>
-            <strong>{task.error.reason}</strong> {task.error.action}
+            <strong>{tm(task.error.reason)}</strong> {tm(task.error.action)}
           </p>
           <code translate="no">{task.error.code}</code>
           {onRetry && (
-            <Button size="sm" onClick={() => onRetry(task.id)} aria-label={`${task.title} 다시 시도`}>
+            <Button size="sm" onClick={() => onRetry(task.id)} aria-label={t('{title} 다시 시도', { title: t(task.title) })}>
               <RotateCw aria-hidden="true" className="icon-spin-hover" />
-              다시 시도
+              {t('다시 시도')}
             </Button>
           )}
         </div>

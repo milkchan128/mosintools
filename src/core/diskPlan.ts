@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { getDevice } from '../state/device'
 import type { Disk, Partition, Scope, SetupConfig } from '../types'
 
@@ -30,7 +31,7 @@ export function planErase(disk: Disk, scope: Scope): PlannedPartition[] {
 /** C:만 새로 설치한 뒤의 모습 */
 export const planReplaceWindows = (disk: Disk): PlannedPartition[] =>
   disk.partitions.map((p) =>
-    p.role === 'windows' ? { ...p, label: '새 Windows', fate: 'new' } : { ...p, fate: 'keep' },
+    p.role === 'windows' ? { ...p, label: t('새 Windows'), fate: 'new' } : { ...p, fate: 'keep' },
   )
 
 export function eraseSummary(plan: PlannedPartition[]) {
@@ -43,4 +44,10 @@ export function eraseSummary(plan: PlannedPartition[]) {
   }
 }
 
-export const partitionName = (p: Partition) => (p.letter ? `${p.letter} ${p.label}` : p.label)
+const roleNames = { windows: 'Windows', efi: 'EFI 시스템', recovery: '복구', data: '이름 없음' }
+
+/** 사용자가 붙인 이름은 번역하지 않는다. */
+export function partitionName(p: Partition) {
+  const name = p.label || t(roleNames[p.role])
+  return p.letter ? `${p.letter} ${name}` : name
+}

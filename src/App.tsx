@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { getCurrentWindow } from '@tauri-apps/api/window'
+import { t } from './i18n'
 import { Dialog } from './components/controls'
 import { Sidebar } from './components/Sidebar'
 import { TitleBar } from './components/TitleBar'
@@ -34,17 +35,17 @@ function LeftoverDialog() {
   return (
     <Dialog
       open={open}
-      title="이전에 준비한 재설치 파일이 남아 있습니다"
-      confirmLabel="정리하기"
-      cancelLabel="나중에"
+      title={t('이전에 준비한 재설치 파일이 남아 있습니다')}
+      confirmLabel={t('정리하기')}
+      cancelLabel={t('나중에')}
       onClose={() => setOpen(false)}
       onConfirm={() => {
         setOpen(false)
-        void cleanUp().then((error) => notify(error ?? '남은 파일을 지우고 C:를 원래 크기로 되돌렸습니다.'))
+        void cleanUp().then((error) => notify(error ?? t('남은 파일을 지우고 C:를 원래 크기로 되돌렸습니다.')))
       }}
     >
-      <p>임시 공간과 부팅 항목을 지우고 C:를 원래 크기로 되돌립니다. 자료는 바뀌지 않습니다.</p>
-      <p className="hint">나중에 재설치를 다시 시작하면 자동으로 정리합니다.</p>
+      <p>{t('임시 공간과 부팅 항목을 지우고 C:를 원래 크기로 되돌립니다. 자료는 바뀌지 않습니다.')}</p>
+      <p className="hint">{t('나중에 재설치를 다시 시작하면 자동으로 정리합니다.')}</p>
     </Dialog>
   )
 }
@@ -71,7 +72,7 @@ export function App({ leftover }: { leftover: boolean }) {
     const stop = getCurrentWindow().onCloseRequested((event) => {
       if (!summarize(queues.prepare.getSnapshot()).current) return
       event.preventDefault()
-      notify('재설치를 준비하는 중에는 닫을 수 없습니다. 먼저 재설치를 취소해 주세요.')
+      notify(t('재설치를 준비하는 중에는 닫을 수 없습니다. 먼저 재설치를 취소해 주세요.'))
     })
     return () => void stop.then((off) => off())
   }, [notify, queues])
@@ -86,7 +87,7 @@ export function App({ leftover }: { leftover: boolean }) {
           main.current?.focus()
         }}
       >
-        본문으로 건너뛰기
+        {t('본문으로 건너뛰기')}
       </a>
       <TitleBar />
       <div className="app-body" inert={covered}>

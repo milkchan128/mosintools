@@ -25,6 +25,20 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* 한자는 언어마다 모양이 달라 그 언어의 글꼴로 쓰고, 띄어쓰기가 없으므로 아무 데서나 줄을 바꾼다. */
+:root:lang(ja) {
+  --sans: 'Segoe UI Variable Text', 'Yu Gothic UI', 'Meiryo UI', sans-serif;
+}
+
+:root:lang(zh) {
+  --sans: 'Segoe UI Variable Text', 'Microsoft YaHei UI', sans-serif;
+}
+
+body:lang(ja),
+body:lang(zh) {
+  word-break: normal;
+}
+
 h1,
 h2,
 p,

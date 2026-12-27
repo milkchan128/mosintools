@@ -1,5 +1,7 @@
 import { apps } from '../data/catalog'
 import type { AppItem, DriverMode, SetupConfig, TaskSpec } from '../types'
+import { t } from '../i18n'
+import type { Lang } from '../i18n'
 import { selectedImage } from './windowsImage'
 
 const driverPrepareDetail: Record<DriverMode, string> = {
@@ -16,7 +18,7 @@ export const selectedApps = (config: Pick<SetupConfig, 'appIds'>): AppItem[] =>
 
 export function windowsName(config: SetupConfig): string {
   const image = selectedImage(config)
-  return image ? `${image.name} (빌드 ${image.build})` : 'Windows 선택 전'
+  return image ? t('{name} (빌드 {build})', { name: image.name, build: image.build }) : t('Windows 선택 전')
 }
 
 const task = (kind: TaskSpec['kind'], target: string, rest: Omit<TaskSpec, 'id' | 'group' | 'kind' | 'target'>) => ({
@@ -48,14 +50,15 @@ export const appTask = (app: AppItem): TaskSpec =>
 export const driverTask = (update: { id: string; title: string; model: string }): TaskSpec =>
   task('driver', update.id, { title: update.title, detail: update.model, weight: 10 })
 
-/** 재설치하기 전에 정해 새 Windows로 넘기는 설정 */
+/** 재설치하기 전에 정해 새 Windows로 넘기는 설정. language는 앱의 언어다. */
 export type ResumeConfig = Pick<SetupConfig, 'appIds' | 'driverMode'> & {
   /** 첫 로그인 때 바꾼 화면 설정이 있어 탐색기를 다시 열어야 하는지 */
   refreshDesktop: boolean
+  language: Lang
 }
 
 /** 네트워크가 먼저 잡혀야 앱을 받을 수 있으므로 가져온 드라이버, 인터넷 확인, 내려받기 순서로 둔다. */
-export function setupTasks(config: ResumeConfig): TaskSpec[] {
+export function setupTasks(config: Omit<ResumeConfig, 'language'>): TaskSpec[] {
   const { driverMode, refreshDesktop } = config
   const apps = selectedApps(config)
   const updates = driverMode === 'auto' || driverMode === 'windows-update'

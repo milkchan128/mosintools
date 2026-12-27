@@ -1,3 +1,4 @@
+import type { Lang } from '../i18n'
 import type { DriverMode, PrefKey, SetupConfig } from '../types'
 
 /**
@@ -377,8 +378,14 @@ export const timeZones = [
   { value: 'Korea Standard Time', label: '서울' },
   { value: 'Tokyo Standard Time', label: '도쿄' },
   { value: 'China Standard Time', label: '베이징' },
+  { value: 'Taipei Standard Time', label: '타이베이' },
+  { value: 'Singapore Standard Time', label: '싱가포르' },
+  { value: 'AUS Eastern Standard Time', label: '시드니' },
   { value: 'GMT Standard Time', label: '런던' },
+  { value: 'W. Europe Standard Time', label: '베를린' },
   { value: 'Eastern Standard Time', label: '뉴욕' },
+  { value: 'Central Standard Time', label: '시카고' },
+  { value: 'Mountain Standard Time', label: '덴버' },
   { value: 'Pacific Standard Time', label: '로스앤젤레스' },
   { value: 'UTC', label: '협정 세계시(UTC)' },
 ]
@@ -387,6 +394,7 @@ export const locales = [
   { value: 'ko-KR', label: '한국어(대한민국)' },
   { value: 'en-US', label: '영어(미국)' },
   { value: 'ja-JP', label: '일본어(일본)' },
+  { value: 'zh-CN', label: '중국어(중국)' },
 ]
 
 /** 응답 파일의 LayeredDriver 값 */
@@ -427,4 +435,58 @@ export const defaultConfig: SetupConfig = {
   diskId: '',
   eraseScope: 'windows',
   acknowledged: false,
+}
+
+type LanguageDefaults = Pick<SetupConfig, 'language' | 'timeZone' | 'region' | 'keyboard' | 'appIds'>
+
+/** 영어는 쓰는 나라가 많아 지금 PC의 시간대를 따른다. */
+const zones: Record<string, string> = {
+  'Asia/Seoul': 'Korea Standard Time',
+  'Asia/Tokyo': 'Tokyo Standard Time',
+  'Asia/Shanghai': 'China Standard Time',
+  'Asia/Taipei': 'Taipei Standard Time',
+  'Asia/Singapore': 'Singapore Standard Time',
+  'Australia/Sydney': 'AUS Eastern Standard Time',
+  'Europe/London': 'GMT Standard Time',
+  'Europe/Berlin': 'W. Europe Standard Time',
+  'America/New_York': 'Eastern Standard Time',
+  'America/Chicago': 'Central Standard Time',
+  'America/Denver': 'Mountain Standard Time',
+  'America/Los_Angeles': 'Pacific Standard Time',
+}
+
+const commonApps = ['Google.Chrome', 'VideoLAN.VLC', '7zip.7zip']
+
+/** 앱의 언어에 따라 달라지는 기본값 */
+export function languageDefaults(lang: Lang): LanguageDefaults {
+  const same = (tag: string, timeZone: string, appIds: string[]) => ({ language: tag, region: tag, keyboard: tag, timeZone, appIds })
+  switch (lang) {
+    case 'ko':
+      return same('ko-KR', 'Korea Standard Time', defaultConfig.appIds)
+    case 'ja':
+      return same('ja-JP', 'Tokyo Standard Time', commonApps)
+    case 'zh':
+      return same('zh-CN', 'China Standard Time', commonApps)
+    case 'en':
+      return same('en-US', zones[Intl.DateTimeFormat().resolvedOptions().timeZone] ?? 'UTC', commonApps)
+  }
+}
+
+export const defaultConfigFor = (lang: Lang): SetupConfig => ({ ...defaultConfig, ...languageDefaults(lang) })
+
+/** 앱의 언어를 바꾸면 아직 손대지 않은 값만 새 언어의 기본값으로 바꾼다. */
+export function followLanguage(config: SetupConfig, before: Lang, after: Lang): SetupConfig {
+  const from = languageDefaults(before)
+  const to = languageDefaults(after)
+  const next = <K extends keyof LanguageDefaults>(key: K) =>
+    String(config[key]) === String(from[key]) ? to[key] : config[key]
+  return {
+    ...config,
+    // ISO를 골랐으면 그 안에 든 언어를 지킨다.
+    language: config.iso ? config.language : next('language'),
+    timeZone: next('timeZone'),
+    region: next('region'),
+    keyboard: next('keyboard'),
+    appIds: next('appIds'),
+  }
 }

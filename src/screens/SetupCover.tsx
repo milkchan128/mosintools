@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Minimize2 } from 'lucide-react'
+import { t } from '../i18n'
 import { appIcon } from '../components/AppIcon'
 import { Button } from '../components/controls'
 import { Mark } from '../components/Mark'
@@ -66,7 +67,7 @@ export function SetupCover() {
   const over = total > 0 && finished
 
   useEffect(() => {
-    void coverScreen().catch((error: unknown) => log('warn', `전체 화면으로 바꾸지 못했습니다. ${errorText(error)}`))
+    void coverScreen().catch((error: unknown) => log('warn', t('전체 화면으로 바꾸지 못했습니다. {reason}', { reason: errorText(error) })))
     return () => void uncoverScreen().catch(() => {})
   }, [log])
 
@@ -88,16 +89,16 @@ export function SetupCover() {
   const { shown, before, after } = dockOf(apps)
   const title = over
     ? failed
-      ? '확인할 항목이 남았습니다'
-      : '새 Windows가 준비됐습니다'
+      ? t('확인할 항목이 남았습니다')
+      : t('새 Windows가 준비됐습니다')
     : waiting
-      ? '인터넷을 기다리고 있습니다'
-      : titles[current?.group ?? 'finish']
+      ? t('인터넷을 기다리고 있습니다')
+      : t(titles[current?.group ?? 'finish'])
   const detail = over
     ? failed
-      ? `${failed}개 항목을 설치하지 못했습니다. 이유를 보여 드리겠습니다.`
-      : '이제 바탕 화면으로 넘어갑니다.'
-    : (current?.title ?? '')
+      ? t('{failed}개 항목을 설치하지 못했습니다. 이유를 보여 드리겠습니다.', { failed })
+      : t('이제 바탕 화면으로 넘어갑니다.')
+    : t(current?.title ?? '')
 
   return (
     <div className="cover" data-leaving={leaving || undefined}>
@@ -110,7 +111,7 @@ export function SetupCover() {
         {!over && (
           <Button size="sm" variant="quiet" onClick={() => setCovered(false)}>
             <Minimize2 aria-hidden="true" />
-            창으로 보기
+            {t('창으로 보기')}
           </Button>
         )}
       </header>
@@ -135,19 +136,19 @@ export function SetupCover() {
 
       <footer className="cover-foot">
         {apps.length > 0 && (
-          <ul className="cover-dock" aria-label="설치할 앱">
+          <ul className="cover-dock" aria-label={t('설치할 앱')}>
             {before > 0 && <li className="cover-more num">+{before}</li>}
             {shown.map((task) => (
               <li key={task.id} data-status={task.status}>
-                <img src={appIcon(task.target)} alt={task.title} width={44} height={44} draggable={false} />
+                <img src={appIcon(task.target)} alt={t(task.title)} width={44} height={44} draggable={false} />
               </li>
             ))}
             {after > 0 && <li className="cover-more num">+{after}</li>}
           </ul>
         )}
-        <QueueStrip tasks={tasks} label="새 Windows 설정 진행률" />
+        <QueueStrip tasks={tasks} label={t('새 Windows 설정 진행률')} />
         <p className="hint">
-          끝날 때까지 PC를 끄지 마세요. 한 항목이 오래 멈춰 있으면 창으로 보기를 눌러 설치 창이 떠 있는지 확인해 주세요.
+          {t('끝날 때까지 PC를 끄지 마세요. 한 항목이 오래 멈춰 있으면 창으로 보기를 눌러 설치 창이 떠 있는지 확인해 주세요.')}
         </p>
       </footer>
     </div>

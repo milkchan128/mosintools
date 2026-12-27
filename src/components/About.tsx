@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { t } from '../i18n'
 import { api, errorText } from '../services/api'
 import type { LinkPage } from '../services/api'
 import { appVersion } from '../services/updater'
@@ -21,19 +22,19 @@ export function About() {
   const { notify } = useUi()
   const version = useVersion()
   const open = (page: LinkPage) =>
-    void api.openLink(page).catch((error: unknown) => notify(`브라우저를 열지 못했습니다. ${errorText(error)}`))
+    void api.openLink(page).catch((error: unknown) => notify(t('브라우저를 열지 못했습니다. {reason}', { reason: errorText(error) })))
   return (
     <>
       <dl className="about-facts num">
         <div>
-          <dt>버전</dt>
+          <dt>{t('버전')}</dt>
           <dd translate="no">{version}</dd>
         </div>
         {__COMMIT__ && (
           <div>
-            <dt>커밋</dt>
+            <dt>{t('커밋')}</dt>
             <dd>
-              <button type="button" className="about-link" title="GitHub에서 이 커밋 보기" onClick={() => open(`commit/${__COMMIT__}`)}>
+              <button type="button" className="about-link" title={t('GitHub에서 이 커밋 보기')} onClick={() => open(`commit/${__COMMIT__}`)}>
                 <code translate="no">{__COMMIT__}</code>
               </button>
             </dd>
@@ -42,8 +43,8 @@ export function About() {
       </dl>
       <div className="about-links">
         {links.map(({ page, label }) => (
-          <button key={page} type="button" className="about-link" title="브라우저에서 열기" onClick={() => open(page)}>
-            {label}
+          <button key={page} type="button" className="about-link" title={t('브라우저에서 열기')} onClick={() => open(page)}>
+            {t(label)}
           </button>
         ))}
       </div>

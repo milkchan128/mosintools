@@ -1,5 +1,5 @@
 import type { RawDisk, RawPartition, RawPc } from '../services/api'
-import { setDevice, toDisk, toPc } from '../state/device'
+import { setDevice, toDisk } from '../state/device'
 import type { IsoInfo } from '../types'
 
 const GB = 1024 ** 3
@@ -69,7 +69,7 @@ const rawDisks: RawDisk[] = [
   },
 ]
 
-export const samplePc = toPc(rawPc)
+export const samplePc = rawPc
 export const sampleDisks = rawDisks.map(toDisk)
 
 /** 테스트에서 쓸 PC. 실제 PC는 읽지 않는다. */

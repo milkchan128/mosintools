@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { DEFAULT_USER_HIVE, prefItems } from '../data/prefs'
 import type { CommandStage, PrefItem } from '../data/prefs'
 import type { SetupConfig, WindowsArch } from '../types'
@@ -54,12 +55,16 @@ export const refreshesDesktop = (config: SetupConfig) =>
 export function manualSteps(config: SetupConfig): string[] {
   const steps: string[] = []
   if (!config.unattended) {
-    return [...steps, '지역과 키보드 확인', '네트워크 연결', '계정 만들기', '개인정보 설정']
+    return [...steps, t('지역과 키보드 확인'), t('네트워크 연결'), t('계정 만들기'), t('개인정보 설정')]
   }
-  if (config.account === 'microsoft') steps.push('네트워크 연결', 'Microsoft 계정 로그인')
-  else if (config.password && !config.autoLogon) steps.push('첫 로그인 비밀번호 입력')
+  if (config.account === 'microsoft') steps.push(t('네트워크 연결'), t('Microsoft 계정 로그인'))
+  else if (config.password && !config.autoLogon) steps.push(t('첫 로그인 비밀번호 입력'))
   return steps
 }
+
+/** 키보드 배열을 정하는 LayeredDriver 값. 일본어는 106/109키를 쓰고, 다른 언어에서는 정하지 않는다. */
+export const layeredDriver = (config: Pick<SetupConfig, 'keyboard' | 'koreanKeyboard'>): number | null =>
+  config.keyboard === 'ko-KR' ? Number(config.koreanKeyboard) : config.keyboard === 'ja-JP' ? 6 : null
 
 type Node = [tag: string, content: string | Node[]]
 
@@ -105,13 +110,14 @@ const removeApp = (id: string) =>
  */
 export function buildUnattend(config: SetupConfig, target: 'usb' | 'app' = 'usb'): string {
   const image = selectedImage(config)
-  if (!image) throw new Error('ISO를 선택해야 응답 파일을 만들 수 있습니다.')
+  if (!image) throw new Error(t('ISO를 선택해야 응답 파일을 만들 수 있습니다.'))
 
   const commands = activePrefs(config).flatMap((item) => item.commands)
   const at = (stage: CommandStage) => commands.filter((c) => c.stage === stage).map((c) => c.run)
   const local = config.unattended && config.account === 'local'
   const name = config.accountName.trim()
   const key = productKey(config)
+  const keyboard = layeredDriver(config)
   const password: Node[] = [
     ['Value', config.password],
     ['PlainText', 'true'],
@@ -161,7 +167,7 @@ export function buildUnattend(config: SetupConfig, target: 'usb' | 'app' = 'usb'
       ...component('Microsoft-Windows-International-Core-WinPE', [
         ['SetupUILanguage', [['UILanguage', config.language]]],
         ...locale(),
-        ...(config.keyboard === 'ko-KR' ? [['LayeredDriver', config.koreanKeyboard] as Node] : []),
+        ...(keyboard ? [['LayeredDriver', String(keyboard)] as Node] : []),
       ]),
       ...component('Microsoft-Windows-Setup', [
         ...runSynchronous(at('pe')),

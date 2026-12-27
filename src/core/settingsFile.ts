@@ -1,5 +1,6 @@
+import { getLang, t } from '../i18n'
 import { apps } from '../data/catalog'
-import { builtInApps, defaultConfig, driverModes, koreanKeyboards, locales, prefItems, timeZones } from '../data/prefs'
+import { builtInApps, defaultConfigFor, driverModes, koreanKeyboards, locales, prefItems, timeZones } from '../data/prefs'
 import type { SetupConfig } from '../types'
 import { validateAccountName, validatePcName } from './validate'
 
@@ -46,12 +47,13 @@ export function readSettings(text: string): { settings: SavedSettings; missingAp
     file = undefined
   }
   if (!isObject(file) || file.app !== APP || !isObject(file.settings) || typeof file.version !== 'number') {
-    throw new Error('MosinTools에서 저장한 설정 파일이 아닙니다.')
+    throw new Error(t('MosinTools에서 저장한 설정 파일이 아닙니다.'))
   }
   if (file.version > VERSION) {
-    throw new Error('더 새로운 MosinTools에서 저장한 파일입니다. 앱을 업데이트한 뒤 다시 불러와 주세요.')
+    throw new Error(t('더 새로운 MosinTools에서 저장한 파일입니다. 앱을 업데이트한 뒤 다시 불러와 주세요.'))
   }
   const from = file.settings
+  const defaultConfig = defaultConfigFor(getLang())
   const flag = (key: 'unattended' | 'autoLogon') =>
     typeof from[key] === 'boolean' ? (from[key] as boolean) : defaultConfig[key]
   const words = (key: 'accountName' | 'pcName') => (typeof from[key] === 'string' ? (from[key] as string).trim() : '')

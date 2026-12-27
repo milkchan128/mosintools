@@ -45,6 +45,55 @@
   font-weight: 500;
 }
 
+/* 글자 너비만큼만 차지하는 선택 상자. 앞뒤 그림은 눌러도 상자가 열리게 비켜 둔다. */
+.language {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-right: 8px;
+  color: var(--ink-2);
+}
+
+.language select {
+  height: 28px;
+  padding: 0 26px 0 30px;
+  border: 0;
+  border-radius: 6px;
+  background-color: transparent;
+  color: inherit;
+  font-size: 12px;
+  field-sizing: content;
+  appearance: none;
+  transition:
+    background-color var(--fast) var(--ease),
+    color var(--fast) var(--ease);
+}
+
+.language select:hover {
+  background-color: var(--raised-strong);
+  color: var(--ink);
+}
+
+.language option {
+  background-color: var(--card);
+  color: var(--ink);
+}
+
+.language .lucide {
+  position: absolute;
+  left: 9px;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+}
+
+.language .lucide:last-child {
+  right: 8px;
+  left: auto;
+  width: 12px;
+  height: 12px;
+}
+
 .captions {
   display: flex;
   height: 100%;
@@ -196,13 +245,14 @@
   border-top: 1px solid var(--line);
 }
 
-.about-facts > div {
-  display: flex;
-  gap: 12px;
+.about-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  column-gap: 12px;
 }
 
-.about-facts dt {
-  width: 28px;
+.about-facts > div {
+  display: contents;
 }
 
 .about-facts dd {
@@ -250,8 +300,11 @@
 }
 
 .settings .about-facts {
-  display: flex;
-  gap: 24px;
+  grid-template-columns: repeat(4, max-content);
+}
+
+.settings .about-facts > div + div dt {
+  margin-left: 12px;
 }
 
 .settings .about-links {

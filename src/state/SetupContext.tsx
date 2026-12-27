@@ -9,12 +9,13 @@ import {
   useSyncExternalStore,
 } from 'react'
 import type { ReactNode } from 'react'
+import { getLang, t, tm, useLang } from '../i18n'
 import { keepsDrivers, prepareTasks, setupTasks, windowsName } from '../core/buildTasks'
 import type { ResumeConfig } from '../core/buildTasks'
 import { effectiveScope, selectedDisk } from '../core/diskPlan'
 import { TaskQueue } from '../core/taskQueue'
-import { buildUnattend, refreshesDesktop } from '../core/unattend'
-import { defaultConfig } from '../data/prefs'
+import { buildUnattend, layeredDriver, refreshesDesktop } from '../core/unattend'
+import { defaultConfigFor, followLanguage } from '../data/prefs'
 import { api, errorText, runTask } from '../services/api'
 import type { SavedLog } from '../services/api'
 import type { LogEntry, LogLevel, Phase, SetupConfig, Task } from '../types'
@@ -57,9 +58,16 @@ interface ProviderProps {
 }
 
 export function SetupProvider({ resume, savedLogs, children }: ProviderProps) {
-  const [config, setConfig] = useState<SetupConfig>(() =>
-    resume ? { ...defaultConfig, appIds: resume.appIds, driverMode: resume.driverMode } : defaultConfig,
-  )
+  const lang = useLang()
+  const [config, setConfig] = useState<SetupConfig>(() => ({
+    ...defaultConfigFor(lang),
+    ...(resume && { appIds: resume.appIds, driverMode: resume.driverMode }),
+  }))
+  const [configLang, setConfigLang] = useState(lang)
+  if (configLang !== lang) {
+    setConfigLang(lang)
+    setConfig(followLanguage(config, configLang, lang))
+  }
   const [reached, setReached] = useState(1)
   const [phase, setPhase] = useState<Phase>(resume ? 'setup' : 'configure')
   const [cleaning, setCleaning] = useState(false)
@@ -78,8 +86,8 @@ export function SetupProvider({ resume, savedLogs, children }: ProviderProps) {
   const [queues] = useState<Queues>(() => {
     const onSettled = (task: Task) =>
       task.error
-        ? log('error', `${task.title} 실패: ${task.error.reason} (${task.error.code})`)
-        : log('info', `${task.title} 완료`)
+        ? log('error', t('{title} 실패: {reason} ({code})', { title: t(task.title), reason: tm(task.error.reason), code: task.error.code }))
+        : log('info', t('{title} 완료', { title: t(task.title) }))
     return {
       prepare: new TaskQueue({ runner: runTask, onSettled, stopOnError: true }),
       setup: new TaskQueue({ runner: runTask, onSettled, stopOnError: false }),
@@ -95,7 +103,7 @@ export function SetupProvider({ resume, savedLogs, children }: ProviderProps) {
       loadDetails()
       return
     }
-    log('info', '새 Windows에서 앱과 드라이버 설치를 이어갑니다.')
+    log('info', t('새 Windows에서 앱과 드라이버 설치를 이어갑니다.'))
     queues.setup.load(setupTasks(resume))
     void queues.setup.run().then(loadDetails)
   }, [log, queues, resume])
@@ -118,16 +126,17 @@ export function SetupProvider({ resume, savedLogs, children }: ProviderProps) {
       isoPath: config.iso.path,
       imageIndex: config.imageIndex,
       windowsName: windowsName(config),
+      language: getLang(),
       diskId: disk.id,
       scope: effectiveScope(disk, config.eraseScope),
       keepDrivers: keepsDrivers(driverMode),
-      layeredDriver: config.keyboard === 'ko-KR' ? Number(config.koreanKeyboard) : null,
+      layeredDriver: layeredDriver(config),
       unattendXml: buildUnattend(config, 'app'),
-      resume: { appIds, driverMode, refreshDesktop: refreshesDesktop(config) } satisfies ResumeConfig,
+      resume: { appIds, driverMode, refreshDesktop: refreshesDesktop(config), language: getLang() } satisfies ResumeConfig,
     })
     queues.prepare.load(prepareTasks(config))
     setPhase('prepare')
-    log('info', `${windowsName(config)} 재설치 준비를 시작했습니다.`)
+    log('info', t('{windows} 재설치 준비를 시작했습니다.', { windows: windowsName(config) }))
     void queues.prepare.run()
   }, [config, log, queues])
 
@@ -137,12 +146,12 @@ export function SetupProvider({ resume, savedLogs, children }: ProviderProps) {
     let reason: string | undefined
     try {
       await api.cancelPrepare()
-      log('info', '준비한 설치 파일을 지우고 디스크를 원래대로 되돌렸습니다.')
+      log('info', t('준비한 설치 파일을 지우고 디스크를 원래대로 되돌렸습니다.'))
     } catch (error) {
       reason = errorText(error)
       log('error', reason)
     }
-    await loadDisks().catch((error: unknown) => log('error', `디스크를 읽지 못했습니다. ${errorText(error)}`))
+    await loadDisks().catch((error: unknown) => log('error', t('디스크를 읽지 못했습니다. {reason}', { reason: errorText(error) })))
     // 디스크를 다시 읽었으므로 삭제 확인도 다시 받는다.
     setConfig((current) => ({ ...current, acknowledged: false }))
     setPhase('configure')
@@ -153,10 +162,10 @@ export function SetupProvider({ resume, savedLogs, children }: ProviderProps) {
   const finishSetup = useCallback(async () => {
     await api.finishResume()
     queues.setup.load([])
-    setConfig(defaultConfig)
+    setConfig(defaultConfigFor(getLang()))
     setReached(1)
     setPhase('configure')
-    log('info', '새 Windows 설정을 마쳤습니다.')
+    log('info', t('새 Windows 설정을 마쳤습니다.'))
     await loadDisks().catch(() => {})
   }, [log, queues])
 

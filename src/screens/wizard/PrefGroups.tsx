@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ChevronRight } from 'lucide-react'
+import { t } from '../../i18n'
 import { Dialog, SwitchRow } from '../../components/controls'
 import { isAvailable } from '../../core/unattend'
 import { builtInApps, prefGroups } from '../../data/prefs'
@@ -25,9 +26,9 @@ export function PrefGroups() {
   const rows = [
     ...groups.map(({ title, items }) => ({
       title,
-      status: `${items.length}개 중 ${items.filter((item) => config.prefs[item.key]).length}개 켬`,
+      status: t('{total}개 중 {n}개 켬', { total: items.length, n: items.filter((item) => config.prefs[item.key]).length }),
     })),
-    { title: APPS, status: `${config.removeApps.length}개 선택` },
+    { title: APPS, status: t('{n}개 선택', { n: config.removeApps.length }) },
   ]
 
   const show = (next: string) => {
@@ -54,7 +55,7 @@ export function PrefGroups() {
             aria-haspopup="dialog"
             onClick={() => show(row.title)}
           >
-            <span className="pref-title">{row.title}</span>
+            <span className="pref-title">{t(row.title)}</span>
             <span className="hint num">{row.status}</span>
             <ChevronRight aria-hidden="true" />
           </button>
@@ -63,9 +64,9 @@ export function PrefGroups() {
 
       <Dialog
         open={open}
-        title={title}
+        title={t(title)}
         size={group?.visible ? 'xl' : 'lg'}
-        confirmLabel="완료"
+        confirmLabel={t('완료')}
         onConfirm={() => setOpen(false)}
         onClose={() => setOpen(false)}
       >
@@ -79,8 +80,8 @@ export function PrefGroups() {
                   onFocus={() => setFocusKey(item.key)}
                 >
                   <SwitchRow
-                    label={item.label}
-                    description={item.description}
+                    label={t(item.label)}
+                    description={t(item.description)}
                     checked={config.prefs[item.key]}
                     onChange={(value) => updateConfig({ prefs: { ...config.prefs, [item.key]: value } })}
                   />
@@ -91,7 +92,7 @@ export function PrefGroups() {
           </div>
         ) : (
           <>
-            <p className="hint">고른 앱은 새 Windows에서 빠집니다. 필요하면 Microsoft Store에서 다시 받을 수 있습니다.</p>
+            <p className="hint">{t('고른 앱은 새 Windows에서 빠집니다. 필요하면 Microsoft Store에서 다시 받을 수 있습니다.')}</p>
             <div className="chips">
               {builtInApps.map((app) => (
                 <button
@@ -101,7 +102,7 @@ export function PrefGroups() {
                   aria-pressed={config.removeApps.includes(app.id)}
                   onClick={() => toggleApp(app.id)}
                 >
-                  {app.name}
+                  {t(app.name)}
                 </button>
               ))}
             </div>

@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { apps } from '../data/catalog'
 import { api, errorText } from '../services/api'
-import type { PackageState, RawDisk, RawDriverUpdate, RawPc } from '../services/api'
+import type { PackageState, RawDisk, RawDriverUpdate } from '../services/api'
 import type { Disk, DriverItem, Partition, PcInfo, UnknownDevice } from '../types'
 
 /** 읽는 중이면 undefined, 읽지 못했으면 error에 이유가 있다. */
@@ -31,8 +31,8 @@ let state: DeviceState = {
     processor: '',
     memory: '',
     graphics: '',
-    firmware: '',
     uefi: true,
+    secureBoot: false,
   },
   disks: [],
   drivers: {},
@@ -59,12 +59,6 @@ const subscribe = (listener: () => void) => {
 
 export const useDevice = () => useSyncExternalStore(subscribe, getDevice)
 
-export const toPc = ({ uefi, secureBoot, ...pc }: RawPc): PcInfo => ({
-  ...pc,
-  uefi,
-  firmware: uefi ? `UEFI, 보안 부팅 ${secureBoot ? '켜짐' : '꺼짐'}` : '레거시(BIOS)',
-})
-
 export function toDisk(raw: RawDisk): Disk {
   const isCurrentSystem = raw.partitions.some((p) => p.isBoot)
   return {
@@ -80,11 +74,10 @@ export function toDisk(raw: RawDisk): Disk {
       .filter((p) => p.kind !== 'reserved')
       .map((p, i): Partition => {
         const role = p.isBoot ? 'windows' : p.kind === 'efi' ? 'efi' : p.kind === 'recovery' ? 'recovery' : 'data'
-        const names = { windows: 'Windows', efi: 'EFI 시스템', recovery: '복구', data: '이름 없음' }
         return {
           id: p.guid || `${raw.number}-${i}`,
           role,
-          label: (role === 'windows' || role === 'data' ? p.label : '') || names[role],
+          label: role === 'windows' || role === 'data' ? p.label : '',
           letter: p.letter ? `${p.letter}:` : undefined,
           fileSystem: p.fileSystem === 'Unknown' ? '' : p.fileSystem,
           sizeGb: p.size / GB,
@@ -102,7 +95,7 @@ export async function loadDisks() {
 /** 화면을 열기 전에 꼭 필요한 정보 */
 export async function loadPc() {
   const [pc] = await Promise.all([api.pc(), loadDisks()])
-  setDevice({ pc: toPc(pc) })
+  setDevice({ pc })
 }
 
 async function attempt<T>(work: Promise<T>): Promise<Loaded<T>> {

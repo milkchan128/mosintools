@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { SyntheticEvent } from 'react'
 import { Eye, EyeOff, Lock, RotateCw, Wifi, WifiHigh, WifiLow, WifiOff } from 'lucide-react'
+import { t, tx } from '../i18n'
 import { api, errorText } from '../services/api'
 import type { WifiList, WifiNetwork } from '../services/api'
 import { useSetup } from '../state/SetupContext'
@@ -12,7 +13,7 @@ const REFRESH = 15_000
 
 const open = (network: WifiNetwork) => network.security === 'open' || network.security === 'owe'
 const needsPassword = (network: WifiNetwork) => !open(network) && network.security !== 'enterprise'
-const signalText = (signal: number) => (signal > 66 ? '신호 강함' : signal > 33 ? '신호 보통' : '신호 약함')
+const signalText = (signal: number) => (signal > 66 ? t('신호 강함') : signal > 33 ? t('신호 보통') : t('신호 약함'))
 
 function Signal({ value }: { value: number }) {
   const Icon = value > 66 ? Wifi : value > 33 ? WifiHigh : WifiLow
@@ -74,13 +75,13 @@ export function NetworkPanel() {
     setJoined(undefined)
     try {
       await api.wifiConnect({ id: network?.id ?? null, name: title, security: network?.security ?? null, password })
-      log('info', 'Wi-Fi에 연결했습니다.')
+      log('info', t('Wi-Fi에 연결했습니다.'))
       if (!alive.current) return
       setJoined(title)
       setChosen(undefined)
       void scan()
     } catch (cause) {
-      log('warn', `Wi-Fi에 연결하지 못했습니다. ${errorText(cause)}`)
+      log('warn', t('Wi-Fi에 연결하지 못했습니다. {reason}', { reason: errorText(cause) }))
       if (alive.current) setError(errorText(cause))
     } finally {
       if (alive.current) setBusy(false)
@@ -105,17 +106,17 @@ export function NetworkPanel() {
   const form = (network?: WifiNetwork) =>
     network?.security === 'enterprise' ? (
       <p className="hint wifi-form reveal">
-        회사나 학교 계정이 필요한 Wi-Fi입니다. Windows 네트워크 설정에서 연결해 주세요.
+        {t('회사나 학교 계정이 필요한 Wi-Fi입니다. Windows 네트워크 설정에서 연결해 주세요.')}
       </p>
     ) : (
       <form className="wifi-form reveal" onSubmit={(e) => submit(e, network)}>
         {!network && (
-          <TextField label="Wi-Fi 이름" name="ssid" value={name} autoFocus onChange={(e) => setName(e.target.value)} />
+          <TextField label={t('Wi-Fi 이름')} name="ssid" value={name} autoFocus onChange={(e) => setName(e.target.value)} />
         )}
         {(!network || needsPassword(network)) && (
           <div className="wifi-password">
             <TextField
-              label={network ? '비밀번호' : '비밀번호 (없으면 비워 두기)'}
+              label={network ? t('비밀번호') : t('비밀번호 (없으면 비워 두기)')}
               name="wifi-password"
               type={visible ? 'text' : 'password'}
               value={password}
@@ -124,7 +125,7 @@ export function NetworkPanel() {
             />
             <Button
               variant="quiet"
-              aria-label="비밀번호 보기"
+              aria-label={t('비밀번호 보기')}
               aria-pressed={visible}
               onClick={() => setVisible(!visible)}
             >
@@ -143,7 +144,7 @@ export function NetworkPanel() {
           disabled={busy || (network ? needsPassword(network) && !password : !name.trim())}
         >
           {busy && <RotateCw aria-hidden="true" className="icon-spin" />}
-          {busy ? '연결하는 중…' : '연결'}
+          {busy ? t('연결하는 중…') : t('연결')}
         </Button>
       </form>
     )
@@ -151,15 +152,15 @@ export function NetworkPanel() {
   return (
     <section className="network reveal" aria-labelledby="network-title">
       <div>
-        <h2 id="network-title">인터넷에 연결해 주세요</h2>
-        <p className="hint">드라이버와 앱을 받을 때 필요합니다. 연결되면 바로 이어집니다.</p>
+        <h2 id="network-title">{t('인터넷에 연결해 주세요')}</h2>
+        <p className="hint">{t('드라이버와 앱을 받을 때 필요합니다. 연결되면 바로 이어집니다.')}</p>
       </div>
 
       {joined && (
         <p className="network-state" role="status">
           <Wifi aria-hidden="true" />
           <span>
-            <strong translate="no">{joined}</strong>에 연결했습니다. 인터넷이 되는지 확인하고 있습니다.
+            {tx('{joined}에 연결했습니다. 인터넷이 되는지 확인하고 있습니다.', { joined: <strong translate="no">{joined}</strong> })}
           </span>
         </p>
       )}
@@ -169,28 +170,27 @@ export function NetworkPanel() {
           <span className="wifi-pulse" aria-hidden="true">
             <Wifi />
           </span>
-          주변 Wi-Fi를 찾고 있습니다
+          {t('주변 Wi-Fi를 찾고 있습니다')}
         </p>
       ) : !list.adapter ? (
         <p className="network-state">
           <WifiOff aria-hidden="true" />
-          <span>Wi-Fi 장치를 찾지 못했습니다. 랜선이나 휴대폰 USB 테더링을 연결해 주세요.</span>
+          <span>{t('Wi-Fi 장치를 찾지 못했습니다. 랜선이나 휴대폰 USB 테더링을 연결해 주세요.')}</span>
         </p>
       ) : list.radioOff ? (
         <p className="network-state">
           <WifiOff aria-hidden="true" />
-          <span>무선이 꺼져 있습니다. 노트북의 무선 스위치나 비행기 모드 키를 확인해 주세요.</span>
+          <span>{t('무선이 꺼져 있습니다. 노트북의 무선 스위치나 비행기 모드 키를 확인해 주세요.')}</span>
         </p>
       ) : (
         <>
           {list.denied && !list.networks.length && (
             <div className="network-denied">
               <p>
-                Windows는 위치 권한이 있어야 Wi-Fi 목록을 보여 줍니다. 연결할 때까지만 허용하고 끝나면 원래대로
-                되돌립니다.
+                {t('Windows는 위치 권한이 있어야 Wi-Fi 목록을 보여 줍니다. 연결할 때까지만 허용하고 끝나면 원래대로 되돌립니다.')}
               </p>
               <Button size="sm" onClick={() => void allow()}>
-                허용하고 목록 보기
+                {t('허용하고 목록 보기')}
               </Button>
             </div>
           )}
@@ -209,8 +209,8 @@ export function NetworkPanel() {
                     {network.name}
                   </span>
                   <span className="sr-only">{signalText(network.signal)}</span>
-                  {network.connected && <span className="hint">연결됨</span>}
-                  {!open(network) && <Lock aria-label="비밀번호 필요" className="wifi-lock" />}
+                  {network.connected && <span className="hint">{t('연결됨')}</span>}
+                  {!open(network) && <Lock aria-label={t('비밀번호 필요')} className="wifi-lock" />}
                 </button>
                 {chosen === network.id && form(network)}
               </li>
@@ -224,7 +224,7 @@ export function NetworkPanel() {
                 onClick={() => choose(MANUAL)}
               >
                 <Wifi aria-hidden="true" />
-                <span className="wifi-name">이름을 직접 입력하기</span>
+                <span className="wifi-name">{t('이름을 직접 입력하기')}</span>
               </button>
               {chosen === MANUAL && form()}
             </li>
@@ -235,13 +235,13 @@ export function NetworkPanel() {
       <div className="network-actions">
         <Button size="sm" disabled={scanning || busy} onClick={() => void scan()}>
           <RotateCw aria-hidden="true" className={scanning ? 'icon-spin' : 'icon-spin-hover'} />
-          {scanning ? '찾는 중…' : '다시 찾기'}
+          {scanning ? t('찾는 중…') : t('다시 찾기')}
         </Button>
         <Button size="sm" variant="quiet" onClick={() => void openSettings()}>
-          Windows 네트워크 설정
+          {t('Windows 네트워크 설정')}
         </Button>
         <Button size="sm" variant="quiet" disabled={busy} onClick={() => void api.skipNetwork()}>
-          인터넷 없이 계속
+          {t('인터넷 없이 계속')}
         </Button>
       </div>
     </section>
