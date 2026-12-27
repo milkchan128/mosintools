@@ -1,11 +1,11 @@
 {
-  "version": "0.4.1",
-  "notes": "재설치 설정 파일을 저장하고 불러오는 단추를 설정을 고르는 화면으로 옮겼습니다.\n\n## 바뀐 점\n\n- **재설치 설정 파일**: ‘Windows 재설치’의 2단계 ‘기본 설정’ 맨 위에서 바로 저장하고 불러올 수 있습니다. ‘설정’ 화면에 있던 단추는 없앴습니다. 전에 저장한 파일도 그대로 쓸 수 있습니다.\n- **사용 방법**: 바뀐 위치에 맞게 안내를 고쳤습니다.\n\n## 처음 설치하기 전에\n\n- 64비트 인텔·AMD PC, UEFI 부팅, GPT 디스크에서 쓸 수 있습니다.\n- 재설치하면 선택한 영역의 자료가 모두 지워집니다. 중요한 자료는 다른 곳에 먼저 백업해 주세요.\n- 코드 서명 인증서가 없어 Windows SmartScreen 경고가 나올 수 있습니다. 아래 `MosinTools_0.4.1_x64-setup.exe`만 받아 주세요.",
-  "pub_date": "2026-12-27T19:12:17.113Z",
+  "version": "0.5.0",
+  "notes": "이제 MosinTools를 영어, 일본어, 중국어(간체)로도 쓸 수 있습니다.\n\n## 바뀐 점\n\n- **언어 바꾸기**: 창 위쪽 제목 표시줄에서 한국어, English, 日本語, 简体中文을 고르면 바로 바뀝니다. 처음 실행할 때는 지금 Windows의 언어를 따릅니다.\n- **설치하는 동안에도 같은 언어**: 재부팅한 뒤의 설치 화면과 새 Windows의 마무리 화면도 고른 언어로 나옵니다.\n- **Windows 언어 선택**: 네 가지 언어의 Windows ISO를 Microsoft에서 바로 받을 수 있습니다. 시간대, 지역, 키보드도 고른 언어에 맞춰 채워 둡니다. 직접 바꾼 값은 그대로 둡니다.\n\n## 처음 설치하기 전에\n\n- 64비트 인텔·AMD PC, UEFI 부팅, GPT 디스크에서 쓸 수 있습니다.\n- 재설치하면 선택한 영역의 자료가 모두 지워집니다. 중요한 자료는 다른 곳에 먼저 백업해 주세요.\n- 코드 서명 인증서가 없어 Windows SmartScreen 경고가 나올 수 있습니다. 아래 `MosinTools_0.5.0_x64-setup.exe`만 받아 주세요.",
+  "pub_date": "2026-12-27T20:04:09.758Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUalhHMjAvVTA0ZEZnQTB2T0IzQm9iblZtZ2hiQWIvUzJWZzBUKy9weFVoemtGVnBTMW9qRTBPOUZ2aGp1Q2hPTXRsZFlGYnMrd2txbzg3bGgvcXRuS2psS2dYNWYvM2dBPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4Mzk4NzM3CWZpbGU6TW9zaW5Ub29sc18wLjQuMV94NjQtc2V0dXAuZXhlCXZlcnNpb246MC40LjEKRjRZWE1TRVBkaXB4bHE3aXJNNTdxcXpBOE05ZFdrZ2d3dGFrbTYzamhpNnh6cWZ6RGlEQU9tV05KMktQcWk3V00zRmM2NHQwZjIxY1RFZXVGWWxHQmc9PQo=",
-      "url": "https://github.com/milkchan128/mosintools/releases/download/v0.4.1/MosinTools_0.4.1_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUalhHMjAvVTA0ZFBoQ1lVOEJUVTVXd3Rzalh5b0Q5YnJLM1h4THJOSno0TTJ2eVRZUDkzSlEvajNISVAzbnlKMElwWnlwTkdOeXl4bXoyNnEvSFNKQTRRaG5tS1l5Zmd3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NDAxODQ5CWZpbGU6TW9zaW5Ub29sc18wLjUuMF94NjQtc2V0dXAuZXhlCXZlcnNpb246MC41LjAKSlliSXNaVjVMaXkreUJFcmFXcnU4azhvMmIxZklycU5FM1B0L1pHOFhuYWpmT0Z2TnB1aCttRzc2cE1sWTZYeEpDei95emZXaDhjODZjNVlyZHVxRFE9PQo=",
+      "url": "https://github.com/milkchan128/mosintools/releases/download/v0.5.0/MosinTools_0.5.0_x64-setup.exe"
     }
   }
 }
