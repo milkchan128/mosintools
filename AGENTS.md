@@ -10,6 +10,7 @@ src/                     # 화면 (React)
 │  ├─ isoReader.ts       # ISO(UDF) → install.wim/esd 정보
 │  └─ updater.ts, window.ts  # 앱 업데이트, 전체 화면 전환
 ├─ state/                # device(PC 정보), SetupContext(선택·단계·큐), isoDownload, UiContext
+├─ i18n/                 # 언어 선택, 번역표 (messages = 화면, native = Rust 메시지)
 ├─ data/                 # catalog(winget 앱), prefs(설정과 적용 명령)
 ├─ assets/apps/          # 앱 아이콘 (파일 이름 = winget ID)
 ├─ screens/SetupCover.tsx  # 마무리 전체 화면 애니메이션, NetworkPanel(Wi-Fi) 표시
@@ -29,7 +30,7 @@ src-tauri/
 └─ installer-hooks.nsh   # 재설치용 설치 파일 보관
 crates/
 ├─ plan/                 # 앱과 WinPE가 공유하는 plan.json 형식
-└─ pe/                   # mosin-pe.exe: 포맷, 이미지 적용, 부팅 설정 (scene.rs = 애니메이션)
+└─ pe/                   # mosin-pe.exe: 포맷, 이미지 적용, 부팅 설정 (scene.rs = 애니메이션, i18n.rs = 번역)
 updates/                 # latest.json(업데이트 주소), 릴리스 노트
 scripts/sign-update.mjs  # 릴리스 파일 서명 → latest.json
 .github/                 # 릴리스 빌드, 이슈 양식, README 그림(assets)
@@ -40,6 +41,7 @@ prototype/               # 이전 화면 프로토타입 (빌드와 무관)
 - ISO: 버전 선택 → 숨긴 창(Microsoft 다운로드 페이지) → 링크·SHA-256 → .part 이어받기 → 확인 → isoReader
 - 준비: 마법사 → SetupContext → start_prepare → verify → copy-iso → drivers → environment → reboot
 - 설치: 지금 재부팅 → BCD bootsequence → WinPE(mosin-pe) → plan.json → 포맷 → DISM → bcdboot
+- 언어: 제목 표시줄 → i18n → start_prepare → mosin-language.txt(WinPE), resume.json(이어하기)
 - 이어하기: unattend FirstLogonCommands → 앱 설치·실행 → resume.json → 바탕 화면 → 뒷정리 → 인터넷·Wi-Fi → 드라이버 → 앱
 - 릴리스: 태그 v* → Actions 빌드·게시 → `release:sign` → latest.json 푸시 → 앱 자동 업데이트
 
@@ -78,4 +80,7 @@ prototype/               # 이전 화면 프로토타입 (빌드와 무관)
 - WinPE 화면은 WinPE 기본 DLL만 사용, 그리기가 느리면 간격을 늘림
 - 재설치 시험은 가상 머신에서만
 - 색: 보라 = 선택·새로 설치, 빨강 = 삭제·오류, 값은 `tokens.css`만 사용
+- 번역 키는 한국어 원문, 새 문구는 `t()`로 감싸고 en·ja·zh를 모두 추가 (테스트가 확인)
+- Rust 메시지는 한국어로 보내고 화면에서 `tm()`으로 번역, 문구를 바꾸면 native.ts도 수정
+- 언어를 추가하면 i18n, prefs 기본값, iso.rs `picker`, plan 글꼴, pe i18n, NSIS 언어를 함께 수정
 - 시각은 `core/format.ts`에서 Asia/Seoul로 표시
