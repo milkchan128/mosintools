@@ -1,11 +1,11 @@
 {
-  "version": "0.5.0",
-  "notes": "이제 MosinTools를 영어, 일본어, 중국어(간체)로도 쓸 수 있습니다.\n\n## 바뀐 점\n\n- **언어 바꾸기**: 창 위쪽 제목 표시줄에서 한국어, English, 日本語, 简体中文을 고르면 바로 바뀝니다. 처음 실행할 때는 지금 Windows의 언어를 따릅니다.\n- **설치하는 동안에도 같은 언어**: 재부팅한 뒤의 설치 화면과 새 Windows의 마무리 화면도 고른 언어로 나옵니다.\n- **Windows 언어 선택**: 네 가지 언어의 Windows ISO를 Microsoft에서 바로 받을 수 있습니다. 시간대, 지역, 키보드도 고른 언어에 맞춰 채워 둡니다. 직접 바꾼 값은 그대로 둡니다.\n\n## 처음 설치하기 전에\n\n- 64비트 인텔·AMD PC, UEFI 부팅, GPT 디스크에서 쓸 수 있습니다.\n- 재설치하면 선택한 영역의 자료가 모두 지워집니다. 중요한 자료는 다른 곳에 먼저 백업해 주세요.\n- 코드 서명 인증서가 없어 Windows SmartScreen 경고가 나올 수 있습니다. 아래 `MosinTools_0.5.0_x64-setup.exe`만 받아 주세요.",
-  "pub_date": "2026-12-27T20:04:09.758Z",
+  "version": "0.5.1",
+  "notes": "제목 표시줄의 언어 선택을 앱 디자인에 맞게 다듬었습니다.\n\n## 바뀐 점\n\n- **언어 선택**: 언어 이름 앞에 국기를 넣고, 목록을 앱과 같은 모양으로 바꿨습니다. 고른 언어는 배경색 대신 체크 표시로 보여 줍니다.\n\n## 처음 설치하기 전에\n\n- 64비트 인텔·AMD PC, UEFI 부팅, GPT 디스크에서 쓸 수 있습니다.\n- 재설치하면 선택한 영역의 자료가 모두 지워집니다. 중요한 자료는 다른 곳에 먼저 백업해 주세요.\n- 코드 서명 인증서가 없어 Windows SmartScreen 경고가 나올 수 있습니다. 아래 `MosinTools_0.5.1_x64-setup.exe`만 받아 주세요.",
+  "pub_date": "2026-12-27T20:19:45.327Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUalhHMjAvVTA0ZFBoQ1lVOEJUVTVXd3Rzalh5b0Q5YnJLM1h4THJOSno0TTJ2eVRZUDkzSlEvajNISVAzbnlKMElwWnlwTkdOeXl4bXoyNnEvSFNKQTRRaG5tS1l5Zmd3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NDAxODQ5CWZpbGU6TW9zaW5Ub29sc18wLjUuMF94NjQtc2V0dXAuZXhlCXZlcnNpb246MC41LjAKSlliSXNaVjVMaXkreUJFcmFXcnU4azhvMmIxZklycU5FM1B0L1pHOFhuYWpmT0Z2TnB1aCttRzc2cE1sWTZYeEpDei95emZXaDhjODZjNVlyZHVxRFE9PQo=",
-      "url": "https://github.com/milkchan128/mosintools/releases/download/v0.5.0/MosinTools_0.5.0_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUalhHMjAvVTA0ZFBHaXZKYk5NY3l0MzZBSE1HNzBGR0JHV1lPM3Y5cXJPTDJsdklwd2QvMWlwQ05BbE1GaEtINGVKUmZ6UjZGblZ0cWg0SERuWUZyRXRuOHVUK25iY3d3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NDAyNzg1CWZpbGU6TW9zaW5Ub29sc18wLjUuMV94NjQtc2V0dXAuZXhlCXZlcnNpb246MC41LjEKbjVsWHMzdS9sQ0VQL0NuL25sS3ZnZkU0U09iZ1ExY1JoZXdMVEQ1aWFjWVBueDVINEFRR1Y0R2UxWUhMY0hEUHE1anArQUhkZ2t0WENrQlp6QXhXQkE9PQo=",
+      "url": "https://github.com/milkchan128/mosintools/releases/download/v0.5.1/MosinTools_0.5.1_x64-setup.exe"
     }
   }
 }
