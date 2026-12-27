@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef } from 'react'
 import type { ComponentProps, CSSProperties, ReactNode } from 'react'
-import { ChevronDown, CircleAlert } from 'lucide-react'
+import { ChevronDown, CircleAlert, Search } from 'lucide-react'
 
 type Vars = CSSProperties & Record<`--${string}`, string | number>
 export const vars = (values: Vars) => values
@@ -83,6 +83,8 @@ interface OptionRowProps {
   title: ReactNode
   description?: ReactNode
   aside?: ReactNode
+  /** 잘 모르면 고르면 되는 항목 */
+  recommended?: boolean
   disabled?: boolean
   tone?: 'default' | 'danger'
 }
@@ -94,6 +96,7 @@ export function OptionRow({
   title,
   description,
   aside,
+  recommended,
   disabled,
   tone = 'default',
 }: OptionRowProps) {
@@ -108,7 +111,10 @@ export function OptionRow({
         onChange={onSelect}
       />
       <span className="option-text">
-        <span className="option-title">{title}</span>
+        <span className="option-title">
+          {title}
+          {recommended && <span className="tag">추천</span>}
+        </span>
         {description && <span className="hint">{description}</span>}
       </span>
       {aside && <span className="option-aside">{aside}</span>}
@@ -142,6 +148,24 @@ export function TextField({ label, hint, error, ...props }: FieldProps) {
         {error ?? hint}
       </span>
     </div>
+  )
+}
+
+export function SearchField({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
+  return (
+    <label className="search">
+      <Search aria-hidden="true" />
+      <input
+        type="search"
+        name="search"
+        aria-label={label}
+        placeholder={`${label}…`}
+        autoComplete="off"
+        spellCheck={false}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
+    </label>
   )
 }
 
@@ -180,10 +204,6 @@ interface DialogProps {
   cancelLabel?: string
   size?: 'md' | 'lg' | 'xl'
   tone?: 'primary' | 'danger'
-  /** 단추 줄 왼쪽에 둘 내용 */
-  aside?: ReactNode
-  /** 이어서 보는 창. 바깥을 눌러도 닫지 않고, 처음 초점을 확인 단추에 둔다. */
-  keepOpen?: boolean
   onConfirm: () => void
   onClose: () => void
 }
@@ -196,8 +216,6 @@ export function Dialog({
   cancelLabel,
   size = 'md',
   tone = 'primary',
-  aside,
-  keepOpen,
   onConfirm,
   onClose,
 }: DialogProps) {
@@ -207,25 +225,21 @@ export function Dialog({
   useEffect(() => {
     const dialog = ref.current
     if (!dialog) return
-    if (open && !dialog.open) {
-      dialog.showModal()
-      if (keepOpen) dialog.querySelector<HTMLElement>('.dialog-actions > .btn:last-child')?.focus()
-    }
+    if (open && !dialog.open) dialog.showModal()
     if (!open && dialog.open) dialog.close()
-  }, [open, keepOpen])
+  }, [open])
 
   return (
     <dialog
       ref={ref}
       className={`dialog dialog-${size}`}
       aria-labelledby={titleId}
-      closedby={cancelLabel || keepOpen ? 'closerequest' : 'any'}
+      closedby={cancelLabel ? 'closerequest' : 'any'}
       onClose={onClose}
     >
       <h2 id={titleId}>{title}</h2>
       <div className="dialog-body">{children}</div>
       <div className="dialog-actions">
-        {aside && <div className="dialog-aside">{aside}</div>}
         {cancelLabel && <Button onClick={onClose}>{cancelLabel}</Button>}
         <Button variant={tone} onClick={onConfirm}>
           {confirmLabel}

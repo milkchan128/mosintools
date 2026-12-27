@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useDeferredValue, useState } from 'react'
 import { Download } from 'lucide-react'
 import { AppIcon } from '../components/AppIcon'
 import { CategoryChips, type CategoryFilter } from '../components/CategoryChips'
-import { Button, Segmented, vars } from '../components/controls'
+import { Button, SearchField, Segmented, vars } from '../components/controls'
 import { Count, QueueStrip, StatusGlyph, TaskRow } from '../components/progress'
 import { UnknownDevices } from '../components/UnknownDevices'
 import { appTask, driverTask } from '../core/buildTasks'
@@ -106,6 +106,8 @@ export function Manage() {
   const notice = useNotice(tab)
   const [selected, setSelected] = useState<string[]>([])
   const [category, setCategory] = useState<CategoryFilter>('all')
+  const [query, setQuery] = useState('')
+  const term = useDeferredValue(query.trim().toLowerCase())
   const { done, total, failed, finished } = summarize(tasks)
   const busy = total > 0 && !finished
 
@@ -119,7 +121,12 @@ export function Manage() {
     void queues.manage.run().then(loadDetails)
   }
 
-  const visible = rows[tab].filter((r) => tab === 'drivers' || category === 'all' || r.category === category)
+  const visible = rows[tab].filter(
+    (r) =>
+      (tab === 'drivers' || category === 'all' || r.category === category) &&
+      (!term || `${r.name} ${r.about}`.toLowerCase().includes(term)),
+  )
+  const updates = visible.filter((r) => r.state === 'update' && !doneIds.has(r.id) && !selected.includes(r.id))
 
   return (
     <div className="page manage">
@@ -138,6 +145,7 @@ export function Manage() {
           ]}
           onChange={(v) => navigate('manage', v)}
         />
+        <SearchField label="이름으로 검색" value={query} onChange={setQuery} />
         <p className="toolbar-count" aria-live="polite">
           {picked.length > 0 && (
             <>
@@ -148,7 +156,12 @@ export function Manage() {
             </>
           )}
         </p>
-        <Button variant="primary" disabled={busy || phase !== 'configure' || picked.length === 0} onClick={start}>
+        <Button
+          variant="primary"
+          data-tour="install"
+          disabled={busy || phase !== 'configure' || picked.length === 0}
+          onClick={start}
+        >
           <Download aria-hidden="true" className="icon-drop" />
           {busy ? '설치하는 중…' : '선택 항목 설치'}
         </Button>
@@ -183,59 +196,99 @@ export function Manage() {
         </section>
       )}
 
-      {tab === 'apps' && <CategoryChips value={category} onChange={setCategory} />}
       {notice && (
         <p className="hint manage-notice" role="status">
           {notice}
         </p>
       )}
-      <ul className="manage-list" key={`${tab}-${category}`}>
-        {visible.map((r, i) => {
-          const installed = doneIds.has(r.id)
-          const current = r.state === 'current' || installed
-          return (
-            <li key={r.id} style={vars({ '--i': Math.min(i, 8) })}>
-              <label className="manage-row" data-current={current || undefined}>
-                {current ? (
-                  <StatusGlyph status="done" />
-                ) : (
-                  <input
-                    type="checkbox"
-                    className="check"
-                    name="manage"
-                    value={r.id}
-                    checked={selected.includes(r.id)}
-                    disabled={busy || !r.spec}
-                    onChange={() =>
-                      setSelected((s) => (s.includes(r.id) ? s.filter((x) => x !== r.id) : [...s, r.id]))
-                    }
-                  />
-                )}
-                <span className="manage-name">
-                  {r.appId && <AppIcon id={r.appId} />}
-                  <span className="app-text">
-                    <span className="app-name" translate="no">{r.name}</span>
-                    <span className="hint">{r.about}</span>
-                  </span>
-                </span>
-                <span className="manage-version num">
-                  {r.next && !installed ? (
-                    <>
-                      <span className="old">{r.version}</span> → {r.next}
-                    </>
-                  ) : (
-                    (r.next ?? r.version)
-                  )}
-                </span>
-                <span className="manage-state" data-state={current ? 'current' : r.state}>
-                  {/* 고를 수 있는 확인란이 이미 설치 안 된 앱임을 보여 준다. */}
-                  <span className={r.state === 'none' && !installed ? 'sr-only' : undefined}>{installed ? '설치함' : r.label}</span>
-                </span>
-              </label>
-            </li>
-          )
-        })}
-      </ul>
+      <div className="manage-list-top">
+        {tab === 'apps' && <CategoryChips value={category} onChange={setCategory} />}
+        {updates.length > 0 && (
+          <Button
+            size="sm"
+            variant="quiet"
+            disabled={busy}
+            onClick={() => setSelected((s) => [...s, ...updates.map((r) => r.id)])}
+          >
+            업데이트 {updates.length}개 모두 선택
+          </Button>
+        )}
+      </div>
+      {visible.length > 0 ? (
+        <div className="panel manage-table" key={`${tab}-${category}`}>
+          <div className="manage-row manage-columns" aria-hidden="true">
+            <span />
+            <span>이름</span>
+            <span className="manage-version">버전</span>
+            <span>상태</span>
+          </div>
+          <ul className="manage-list">
+            {visible.map((r, i) => {
+              const installed = doneIds.has(r.id)
+              const current = r.state === 'current' || installed
+              return (
+                <li key={r.id} style={vars({ '--i': Math.min(i, 8) })}>
+                  <label
+                    className="manage-row"
+                    data-tour={i === 0 ? 'pick' : undefined}
+                    data-current={current || undefined}
+                  >
+                    {current ? (
+                      <StatusGlyph status="done" />
+                    ) : (
+                      <input
+                        type="checkbox"
+                        className="check"
+                        name="manage"
+                        value={r.id}
+                        checked={selected.includes(r.id)}
+                        disabled={busy || !r.spec}
+                        onChange={() =>
+                          setSelected((s) => (s.includes(r.id) ? s.filter((x) => x !== r.id) : [...s, r.id]))
+                        }
+                      />
+                    )}
+                    <span className="manage-name">
+                      {r.appId && <AppIcon id={r.appId} />}
+                      <span className="app-text">
+                        <span className="app-name" translate="no">{r.name}</span>
+                        <span className="hint">{r.about}</span>
+                      </span>
+                    </span>
+                    <span className="manage-version num">
+                      {r.next && !installed ? (
+                        <>
+                          <span className="old">{r.version}</span> → {r.next}
+                        </>
+                      ) : (
+                        (r.next ?? r.version)
+                      )}
+                    </span>
+                    <span className="manage-state" data-state={current ? 'current' : r.state}>
+                      {installed ? '설치함' : r.label}
+                    </span>
+                  </label>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      ) : (
+        term && (
+          <div className="empty">
+            <p>‘{query.trim()}’에 맞는 항목이 없습니다.</p>
+            <Button
+              size="sm"
+              onClick={() => {
+                setQuery('')
+                setCategory('all')
+              }}
+            >
+              전체 보기
+            </Button>
+          </div>
+        )
+      )}
 
       {tab === 'drivers' && <UnknownDevices />}
     </div>

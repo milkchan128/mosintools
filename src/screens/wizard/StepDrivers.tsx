@@ -27,6 +27,7 @@ export function StepDrivers() {
               name="driver-mode"
               checked={mode === m.id}
               onSelect={() => updateConfig({ driverMode: m.id })}
+              recommended={m.id === 'auto'}
               title={m.title}
               description={m.description}
             />

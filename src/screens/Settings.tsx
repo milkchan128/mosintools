@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Update } from '@tauri-apps/plugin-updater'
 import { Copy, Download, RotateCw, Trash2 } from 'lucide-react'
+import { About, useVersion } from '../components/About'
 import { Button, Segmented, SwitchRow, vars } from '../components/controls'
 import { SettingsFile } from '../components/SettingsFile'
 import { formatDateTime, formatTime } from '../core/format'
 import { errorText } from '../services/api'
-import { appVersion, findUpdate, installUpdate, isAutoUpdate, setAutoUpdate } from '../services/updater'
+import { findUpdate, installUpdate, isAutoUpdate, setAutoUpdate } from '../services/updater'
 import { useSetup } from '../state/SetupContext'
 import { useUi } from '../state/UiContext'
 import type { LogLevel, ThemeChoice } from '../types'
@@ -17,21 +18,19 @@ const themes: { value: ThemeChoice; label: string }[] = [
 ]
 const levelLabel: Record<LogLevel, string> = { info: '정보', warn: '주의', error: '오류' }
 
-function useVersion() {
-  const [version, setVersion] = useState('')
-  useEffect(() => void appVersion().then(setVersion), [])
-  return version
-}
-
 function General() {
   const { theme, setTheme, openTutorial } = useUi()
   return (
-    <section className="block" aria-label="일반">
-      <div className="row-list">
+    <section className="block">
+      <h2>일반</h2>
+      <div className="panel row-list">
         <div className="setting-row">
-          <span className="switch-text switch-label">테마</span>
+          <span className="switch-text">
+            <span className="switch-label">화면 색</span>
+            <span className="hint">‘시스템 설정’은 Windows의 밝은 모드와 어두운 모드를 따릅니다.</span>
+          </span>
           <Segmented
-            label="테마"
+            label="화면 색"
             value={theme}
             options={themes}
             onChange={(value, target) => {
@@ -41,7 +40,10 @@ function General() {
           />
         </div>
         <div className="setting-row">
-          <span className="switch-text switch-label">사용 방법</span>
+          <span className="switch-text">
+            <span className="switch-label">사용 방법</span>
+            <span className="hint">메뉴와 단추의 위치를 하나씩 짚어 가며 알려 줍니다.</span>
+          </span>
           <Button size="sm" onClick={openTutorial}>
             다시 보기
           </Button>
@@ -104,7 +106,7 @@ function Updates() {
   return (
     <section className="block">
       <h2>앱 업데이트</h2>
-      <div className="row-list">
+      <div className="panel row-list">
         <SwitchRow
           label="자동으로 업데이트"
           description="MosinTools를 켤 때 새 버전을 확인하고 설치합니다. 재설치를 진행하는 중에는 업데이트하지 않습니다."
@@ -230,6 +232,12 @@ export function Settings() {
       <General />
       <SettingsFile />
       <Updates />
+      <section className="block">
+        <h2>정보</h2>
+        <div className="panel about" data-tour="about">
+          <About />
+        </div>
+      </section>
       <Logs focusOnOpen={route.param === 'logs'} />
     </div>
   )

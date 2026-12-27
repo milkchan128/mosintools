@@ -146,7 +146,7 @@
   grid-template-columns: 20px minmax(0, 1fr) auto;
   align-items: center;
   column-gap: 16px;
-  padding: 12px 8px;
+  padding: 10px 8px;
   border-bottom: 1px solid var(--line);
   animation: rise var(--slow) var(--ease) calc(var(--i) * var(--stagger)) backwards;
 }
@@ -270,15 +270,15 @@
   position: relative;
   flex-basis: 0;
   min-width: 0;
-  height: 64px;
+  height: 60px;
   overflow: hidden;
-  border-radius: 8px;
+  border-radius: 6px;
   background: var(--raised);
   animation: wipe-right 560ms var(--ease) calc(var(--i) * 70ms) backwards;
 }
 
 .disk[data-size='lg'] .disk-cell {
-  height: 80px;
+  height: 72px;
 }
 
 .disk-cell[data-small] {
@@ -381,7 +381,7 @@
 
 .table th,
 .table td {
-  padding: 12px 16px 12px 0;
+  padding: 9px 16px 9px 0;
   border-bottom: 1px solid var(--line);
   font-weight: 400;
   line-height: 20px;
@@ -427,7 +427,7 @@ tr[data-fate='erase'] th {
 
 .unknown-list {
   border: 1px dashed var(--line-strong);
-  border-radius: 10px;
+  border-radius: 8px;
 }
 
 .unknown-list li {

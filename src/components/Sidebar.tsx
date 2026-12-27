@@ -4,6 +4,7 @@ import { summarize } from '../core/taskQueue'
 import { useSetup, useTasks } from '../state/SetupContext'
 import { hrefFor, useUi } from '../state/UiContext'
 import type { Screen } from '../state/UiContext'
+import { About } from './About'
 import { vars } from './controls'
 import { QueueStrip } from './progress'
 
@@ -67,20 +68,27 @@ export function Sidebar() {
   const index = items.findIndex((i) => i.screen === route.screen)
   return (
     <nav className="sidebar" aria-label="주 메뉴" style={vars({ '--index': index })}>
-      <span className="nav-thumb" aria-hidden="true" />
-      {items.map(({ screen, label, icon }) => (
-        <NavLink
-          key={screen}
-          screen={screen}
-          className="nav-item"
-          title={label}
-          aria-current={screen === route.screen ? 'page' : undefined}
-        >
-          {icon}
-          <span>{label}</span>
-        </NavLink>
-      ))}
-      <RunningJob />
+      <div className="nav-list" data-tour="menu">
+        <span className="nav-thumb" aria-hidden="true" />
+        {items.map(({ screen, label, icon }) => (
+          <NavLink
+            key={screen}
+            screen={screen}
+            className="nav-item"
+            title={label}
+            aria-current={screen === route.screen ? 'page' : undefined}
+          >
+            {icon}
+            <span>{label}</span>
+          </NavLink>
+        ))}
+      </div>
+      <div className="sidebar-foot">
+        <RunningJob />
+        <div className="about" data-tour="about">
+          <About />
+        </div>
+      </div>
     </nav>
   )
 }

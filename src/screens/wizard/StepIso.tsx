@@ -134,6 +134,7 @@ export function StepIso({ showErrors }: StepProps) {
                   name="windows-version"
                   checked={version === item.id}
                   onSelect={() => setVersion(item.id)}
+                  recommended={item.id === '11'}
                   title={item.title}
                   description={item.description}
                   aside={<span className="num">{item.size}</span>}

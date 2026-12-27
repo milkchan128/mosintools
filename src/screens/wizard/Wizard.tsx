@@ -91,7 +91,7 @@ export function Wizard() {
 
   return (
     <div className="wizard">
-      <nav className="steps" aria-label="재설치 단계">
+      <nav className="steps" aria-label="재설치 단계" data-tour="steps">
         <ol>
           {steps.map(({ name }, i) => {
             const n = i + 1
@@ -151,6 +151,7 @@ export function Wizard() {
         ) : (
           <Button
             variant="primary"
+            data-tour="next"
             onClick={() => goTo(step + 1)}
             aria-label={`다음 단계: ${steps[step].name}`}
           >

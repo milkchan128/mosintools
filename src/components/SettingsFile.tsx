@@ -54,9 +54,9 @@ export function SettingsFile() {
   }
 
   return (
-    <section className="block">
+    <section className="block" data-tour="settings-file">
       <h2>재설치 설정 파일</h2>
-      <div className="setting-row">
+      <div className="panel setting-row">
         <span className="switch-text">
           <span className="switch-label">고른 앱, 계정, 세부 설정을 파일로 보관</span>
           <span className="hint">비밀번호, 제품 키, 디스크 선택은 저장하지 않습니다.</span>

@@ -66,6 +66,7 @@ export function StepDisk() {
             checked={scope === 'windows'}
             disabled={!hasWindows(disk)}
             onSelect={() => updateConfig({ eraseScope: 'windows' })}
+            recommended={hasWindows(disk)}
             title="Windows가 있는 C:만 지우기"
             description={
               hasWindows(disk)

@@ -1,9 +1,11 @@
-import { ArrowRight, ChevronRight, Package } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { ArrowRight, BadgeCheck, ChevronRight, MonitorDown, Package } from 'lucide-react'
 import { DiskStrip } from '../components/DiskStrip'
 import { NavLink } from '../components/Sidebar'
 import { planReplaceWindows } from '../core/diskPlan'
 import { useDevice } from '../state/device'
 import { useSetup } from '../state/SetupContext'
+import type { Screen } from '../state/UiContext'
 
 /** 앱과 드라이버 업데이트 수. 확인이 끝나기 전에는 숫자를 보여 주지 않는다. */
 function useUpdateText() {
@@ -20,58 +22,86 @@ export function Home() {
   const updates = useUpdateText()
   const disk = disks.find((d) => d.isCurrentSystem)
   const others = disk?.partitions.filter((p) => p.role === 'data' && p.letter).map((p) => p.letter)
+  const jobs: { screen: Screen; icon: ReactNode; title: string; when: string; note?: string }[] = [
+    {
+      screen: 'reinstall',
+      icon: <MonitorDown aria-hidden="true" />,
+      title: 'Windows 재설치',
+      when: 'PC가 느려졌거나 오류가 잦을 때 USB 없이 처음 상태로 되돌립니다. 앱과 드라이버까지 이어서 설치합니다.',
+    },
+    {
+      screen: 'manage',
+      icon: <Package aria-hidden="true" />,
+      title: '드라이버 및 앱',
+      when: 'Windows는 그대로 두고 필요한 앱과 드라이버만 한 번에 설치하거나 업데이트합니다.',
+      note: updates,
+    },
+    {
+      screen: 'activation',
+      icon: <BadgeCheck aria-hidden="true" />,
+      title: '정품 인증',
+      when: 'Windows를 인증하라는 문구가 보일 때 상태를 확인하고 가지고 있는 제품 키로 인증합니다.',
+    },
+  ]
   const facts: [string, string][] = [
-    ['Windows', `${pc.windows} (${pc.build})`],
     ['장치 이름', pc.deviceName],
     ['프로세서', pc.processor],
+    ['Windows', `${pc.windows} (${pc.build})`],
     ['메모리', pc.memory],
-    ['그래픽', pc.graphics || '확인되지 않음'],
     ['부팅 방식', pc.firmware],
+    ['그래픽', pc.graphics || '확인되지 않음'],
   ]
   return (
     <div className="page home">
-      <section aria-labelledby="reinstall-title">
-        <div className="hero-text">
-          <div>
-            <h1 id="reinstall-title">Windows 재설치</h1>
-            <p>
-              USB 없이 Windows를 다시 설치하고, 고른 앱과 드라이버까지 이어서 설치합니다.
-            </p>
-          </div>
-          <NavLink screen="reinstall" className="btn btn-primary btn-md">
-            {phase === 'configure' ? '재설치 설정하기' : '진행 상태 보기'}
-            <ArrowRight aria-hidden="true" className="icon-nudge" />
-          </NavLink>
-        </div>
-        {disk && (
-          <div className="hero-disk">
-            <DiskStrip
-              partitions={planReplaceWindows(disk)}
-              label="C:만 새로 설치했을 때의 디스크. C:에는 새 Windows가 들어가고 나머지는 그대로 남습니다."
-              size="lg"
-            />
-            <p className="hint">
-              {others?.length
-                ? `C:만 새로 설치하면 ${others.join(', ')}에 있는 자료는 그대로 남습니다.`
-                : 'C:만 새로 설치하며 다른 디스크는 바뀌지 않습니다.'}
-            </p>
-          </div>
-        )}
-      </section>
+      <header className="page-head">
+        <h1>무엇을 할까요?</h1>
+        <p>하려는 일을 고르면 필요한 내용을 단계마다 안내합니다.</p>
+      </header>
 
-      <NavLink screen="manage" className="home-link">
-        <Package aria-hidden="true" />
-        <span className="home-link-text">
-          <span className="home-link-title">드라이버 및 앱 관리</span>
-          <span className="hint">재설치하지 않고 필요한 항목만 설치하거나 업데이트합니다.</span>
-        </span>
-        <span className="home-link-meta num">{updates}</span>
-        <ChevronRight aria-hidden="true" className="icon-nudge" />
-      </NavLink>
+      <ul className="panel jobs">
+        {jobs.map(({ screen, icon, title, when, note }) => {
+          const main = screen === 'reinstall'
+          return (
+            <li key={screen}>
+              <NavLink screen={screen} className="job-row">
+                {icon}
+                <span className="job-text">
+                  <span className="job-name">{title}</span>
+                  <span className="hint">{when}</span>
+                </span>
+                {note && <span className="job-note num">{note}</span>}
+                {main ? (
+                  <span className="btn btn-primary btn-md">
+                    {phase === 'configure' ? '시작하기' : '진행 상태 보기'}
+                    <ArrowRight aria-hidden="true" />
+                  </span>
+                ) : (
+                  <ChevronRight aria-hidden="true" className="icon-nudge" />
+                )}
+              </NavLink>
+            </li>
+          )
+        })}
+      </ul>
 
-      <section className="home-pc" aria-labelledby="pc-title">
+      {disk && (
+        <section className="block" aria-labelledby="disk-title" data-tour="disk">
+          <h2 id="disk-title">재설치한 뒤의 디스크</h2>
+          <p className="block-lead">
+            {others?.length
+              ? `C:만 새로 설치하면 ${others.join(', ')}에 있는 자료는 그대로 남습니다.`
+              : 'C:만 새로 설치하며 다른 디스크는 바뀌지 않습니다.'}
+          </p>
+          <DiskStrip
+            partitions={planReplaceWindows(disk)}
+            label="C:만 새로 설치했을 때의 디스크. C:에는 새 Windows가 들어가고 나머지는 그대로 남습니다."
+          />
+        </section>
+      )}
+
+      <section className="block" aria-labelledby="pc-title">
         <h2 id="pc-title">이 PC</h2>
-        <dl className="facts">
+        <dl className="panel facts">
           {facts.map(([term, value]) => (
             <div key={term}>
               <dt>{term}</dt>

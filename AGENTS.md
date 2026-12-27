@@ -13,7 +13,8 @@ src/                     # 화면 (React)
 ├─ data/                 # catalog(winget 앱), prefs(설정과 적용 명령)
 ├─ assets/apps/          # 앱 아이콘 (파일 이름 = winget ID)
 ├─ screens/SetupCover.tsx  # 마무리 전체 화면 애니메이션, NetworkPanel(Wi-Fi) 표시
-├─ components/Tutorial.tsx  # 처음 켤 때 보여 주는 사용 방법
+├─ components/Tutorial.tsx  # 실제 위치를 비추는 사용 방법 (data-tour, core/tour.ts)
+├─ components/About.tsx  # 버전·커밋·GitHub 링크 (메뉴 아래, 설정)
 ├─ screens/, components/, styles/
 src-tauri/
 ├─ src/main.rs           # 명령 등록, 작업 잠금, 로그
@@ -21,7 +22,7 @@ src-tauri/
 ├─ src/iso.rs            # Windows ISO 주소 찾기, 이어받기, 해시 확인
 ├─ src/prepare.rs        # 재부팅 전 준비 5단계, 취소, 재부팅
 ├─ src/finish.rs         # 새 Windows 뒷정리, Windows Update 드라이버
-├─ src/desktop.rs        # 탐색기 확인, 다시 열기
+├─ src/desktop.rs        # 탐색기 확인, 다시 열기, GitHub 링크 열기
 ├─ src/wifi.rs           # Wi-Fi 목록·연결, 위치 권한
 ├─ src/activation.rs     # 정품 인증 상태, 제품 키 등록
 ├─ src/packages.rs       # winget, 인터넷 확인
@@ -67,6 +68,9 @@ prototype/               # 이전 화면 프로토타입 (빌드와 무관)
 - winget 해시가 자주 어긋나는 앱은 Microsoft Store ID(점 없음)로 catalog에 등록
 - catalog에 앱을 추가하면 같은 ID의 아이콘도 추가, 자동 설치가 안 되는 앱은 제외
 - catalog는 일반 사용자용 앱 위주, 개발 도구는 기본만, winget에 남아 있어도 서비스가 끝난 앱은 제외
+- 튜토리얼이 비추는 요소의 `data-tour` 이름을 바꾸면 Tutorial.tsx도 함께 수정
+- 외부 링크는 desktop.rs의 정해 둔 GitHub 주소만, 탐색기로 일반 권한에서 열기
+- 커밋 해시는 vite.config.ts가 빌드할 때 `__COMMIT__`로 넣음
 - 탐색기를 끝내면 반드시 다시 열기 (taskkill 뒤에는 저절로 켜지지 않음)
 - Edge를 막아도 앱이 쓰는 WebView2는 유지, Edge 제거 프로그램은 무인 실행 불가
 - Wi-Fi 목록용 위치 권한은 마칠 때 원래대로, 비밀번호와 이름은 로그 금지

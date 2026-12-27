@@ -29,6 +29,7 @@ export function StepSettings({ showErrors }: StepProps) {
               name="unattended"
               checked={config.unattended}
               onSelect={() => updateConfig({ unattended: true })}
+              recommended
               title="무인 설치"
               description="여기서 정한 계정, 지역, 개인정보 설정으로 처음 설정 화면을 건너뜁니다."
             />

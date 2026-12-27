@@ -90,7 +90,7 @@
 
 .app-body {
   display: grid;
-  grid-template-columns: 232px minmax(0, 1fr);
+  grid-template-columns: 220px minmax(0, 1fr);
   min-height: 0;
   animation: fade var(--slow) var(--ease);
 }
@@ -99,9 +99,14 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 4px;
   min-width: 0;
-  padding: 12px;
+  padding: 8px;
+}
+
+.nav-list {
+  position: relative;
+  display: grid;
+  gap: 2px;
 }
 
 .nav-item {
@@ -109,9 +114,9 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  height: 36px;
-  padding: 0 12px;
-  border-radius: 8px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 6px;
   color: var(--ink-2);
   white-space: nowrap;
   transition:
@@ -144,23 +149,20 @@
 
 .nav-thumb {
   position: absolute;
-  top: 12px;
-  right: 12px;
-  left: 12px;
-  height: 36px;
-  border-radius: 8px;
+  inset: 0 0 auto;
+  height: 34px;
+  border-radius: 6px;
   background: var(--raised-strong);
-  transform: translateY(calc(var(--index) * 40px));
+  transform: translateY(calc(var(--index) * 36px));
   transition: transform 360ms var(--ease);
 }
 
 .job {
   display: grid;
   gap: 8px;
-  margin-top: auto;
   padding: 12px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--card);
   animation: rise var(--slow) var(--ease) backwards;
   transition: background-color var(--fast) var(--ease);
@@ -174,6 +176,86 @@
   font-size: 13px;
   font-weight: 500;
   line-height: 20px;
+}
+
+/* 왼쪽 아래: 진행 중인 작업, 버전과 링크 */
+.sidebar-foot {
+  display: grid;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.about {
+  color: var(--ink-3);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.sidebar .about {
+  padding: 10px 10px 4px;
+  border-top: 1px solid var(--line);
+}
+
+.about-facts > div {
+  display: flex;
+  gap: 12px;
+}
+
+.about-facts dt {
+  width: 28px;
+}
+
+.about-facts dd {
+  color: var(--ink-2);
+}
+
+.about-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin-top: 6px;
+}
+
+.about-link {
+  padding: 2px 0;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: var(--ink-2);
+  text-decoration: underline transparent;
+  text-underline-offset: 3px;
+  transition:
+    color var(--fast) var(--ease),
+    text-decoration-color var(--fast) var(--ease);
+}
+
+.about-facts .about-link {
+  padding: 0;
+}
+
+.about-link:hover {
+  color: var(--ink);
+  text-decoration-color: currentcolor;
+}
+
+.settings .about {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding: 12px 16px;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.settings .about-facts {
+  display: flex;
+  gap: 24px;
+}
+
+.settings .about-links {
+  margin-top: 0;
 }
 
 .main {
@@ -197,28 +279,34 @@
 
 .page {
   width: 100%;
-  max-width: 960px;
+  max-width: 1040px;
   margin: 0 auto;
-  padding: 40px 48px 48px;
+  padding: 28px 36px 40px;
 }
 
 .page-head h1 + p {
   margin-top: 4px;
   color: var(--ink-2);
-  font-size: 15px;
   text-wrap: pretty;
 }
 
 .block {
-  margin-top: 32px;
+  margin-top: 28px;
+}
+
+/* 줄 묶음을 감싸는 테두리 */
+.panel {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
 }
 
 .block > :is(h2, legend) {
-  margin-bottom: 12px;
+  margin-bottom: 8px;
 }
 
 .block-lead {
-  margin: -8px 0 12px;
+  margin: -4px 0 10px;
   color: var(--ink-2);
 }
 
@@ -238,8 +326,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
-  margin-top: 32px;
+  gap: 12px;
+  margin-top: 20px;
 }
 
 .toolbar-count {
@@ -258,15 +346,6 @@
     grid-template-columns: 60px minmax(0, 1fr);
   }
 
-  .sidebar {
-    padding: 12px 8px;
-  }
-
-  .nav-thumb {
-    right: 8px;
-    left: 8px;
-  }
-
   .nav-item {
     justify-content: center;
     padding: 0;
@@ -280,12 +359,12 @@
     clip-path: inset(50%);
   }
 
-  .job {
+  .sidebar-foot {
     display: none;
   }
 
   .page {
-    padding: 32px 28px 40px;
+    padding: 24px 24px 32px;
   }
 }
 
@@ -296,11 +375,13 @@
   }
 
   .sidebar {
-    flex-direction: row;
-    justify-content: space-around;
     order: 2;
     padding: 12px;
     border-top: 1px solid var(--line);
+  }
+
+  .nav-list {
+    display: flex;
   }
 
   .nav-thumb {
@@ -322,11 +403,7 @@
   }
 
   .page {
-    padding: 24px 20px 32px;
-  }
-
-  h1 {
-    font-size: 24px;
+    padding: 20px 16px 28px;
   }
 
   .caption {

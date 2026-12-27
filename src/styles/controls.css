@@ -5,9 +5,9 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: 6px;
   font-weight: 500;
   line-height: 20px;
   white-space: nowrap;
@@ -21,14 +21,13 @@
 }
 
 .btn-md {
-  min-height: 40px;
-  padding: 8px 16px;
+  min-height: 36px;
+  padding: 7px 14px;
 }
 
 .btn-sm {
-  min-height: 32px;
+  min-height: 30px;
   padding: 4px 12px;
-  border-radius: 6px;
   font-size: 13px;
 }
 
@@ -92,8 +91,8 @@
   display: flex;
   align-items: center;
   gap: 24px;
-  min-height: 64px;
-  padding: 12px 0;
+  min-height: 56px;
+  padding: 10px 0;
 }
 
 .switch-row {
@@ -171,10 +170,26 @@
   transform: translateX(18px) scaleX(1.4);
 }
 
+@container app (max-width: 600px) {
+  .setting-row {
+    flex-wrap: wrap;
+    gap: 8px 16px;
+  }
+
+  .setting-row > .switch-text {
+    flex: 1 1 200px;
+  }
+}
+
 .row-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+.panel.row-list,
+.panel.setting-row {
+  padding-inline: 16px;
 }
 
 .row-list > * + * {
@@ -279,11 +294,11 @@ label:active > :is(.radio, .check):enabled {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 16px;
-  min-height: 72px;
-  padding: 12px 16px;
+  gap: 14px;
+  min-height: 60px;
+  padding: 10px 16px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--card);
   cursor: pointer;
   transition:
@@ -334,10 +349,26 @@ label:active > :is(.radio, .check):enabled {
 }
 
 .option-title {
-  display: block;
-  font-size: 15px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
   font-weight: 500;
-  line-height: 24px;
+  line-height: 20px;
+}
+
+.tag {
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.option-row:has(:checked) .tag {
+  background: var(--card);
 }
 
 .option-aside {
@@ -361,18 +392,18 @@ label:active > :is(.radio, .check):enabled {
   display: inline-grid;
   flex: none;
   grid-template-columns: repeat(var(--count), minmax(0, 1fr));
-  min-height: 40px;
-  padding: 4px;
-  border-radius: 8px;
+  min-height: 36px;
+  padding: 3px;
+  border-radius: 7px;
   background: var(--raised);
 }
 
 .segmented-thumb {
   position: absolute;
-  top: 4px;
-  bottom: 4px;
-  left: 4px;
-  width: calc((100% - 8px) / var(--count));
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / var(--count));
   border: 1px solid var(--line);
   border-radius: 5px;
   background: var(--card);
@@ -435,7 +466,7 @@ label:active > :is(.radio, .check):enabled {
   display: grid;
   align-content: start;
   justify-items: start;
-  gap: 8px;
+  gap: 6px;
   min-width: 0;
 }
 
@@ -449,10 +480,10 @@ label:active > :is(.radio, .check):enabled {
 .select select,
 .search input {
   width: 100%;
-  height: 40px;
+  height: 36px;
   padding: 0 12px;
   border: 1px solid var(--line-strong);
-  border-radius: 8px;
+  border-radius: 6px;
   background-color: var(--card);
   color: var(--ink);
   transition:
@@ -469,7 +500,7 @@ label:active > :is(.radio, .check):enabled {
   border-color: var(--accent-ink);
   outline: 2px solid var(--accent-ink);
   outline-offset: -1px;
-  box-shadow: 0 0 0 4px var(--accent-soft);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
 ::placeholder {
@@ -511,7 +542,7 @@ label:active > :is(.radio, .check):enabled {
 
 .select .lucide {
   position: absolute;
-  top: 11px;
+  top: 9px;
   right: 12px;
   color: var(--ink-3);
   pointer-events: none;
@@ -530,7 +561,7 @@ label:active > :is(.radio, .check):enabled {
 
 .search .lucide {
   position: absolute;
-  top: 11px;
+  top: 9px;
   left: 12px;
   color: var(--ink-3);
   pointer-events: none;
@@ -551,7 +582,7 @@ label:active > :is(.radio, .check):enabled {
   width: min(440px, calc(100vw - 32px));
   padding: 24px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 10px;
   background: var(--card);
   color: var(--ink);
   box-shadow: var(--shadow-float);
@@ -618,8 +649,8 @@ label:active > :is(.radio, .check):enabled {
 }
 
 .dialog h2 {
-  font-size: 18px;
-  line-height: 28px;
+  font-size: 16px;
+  line-height: 24px;
 }
 
 .dialog-body {
@@ -640,51 +671,126 @@ label:active > :is(.radio, .check):enabled {
   gap: 8px;
 }
 
-.dialog-aside {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-right: auto;
-}
-
-/* ── 사용 방법 ── */
+/* ── 사용 방법: 실제 위치를 비추고 옆에 설명을 놓는다 ── */
 
 .tour {
-  display: grid;
-  align-content: start;
-  gap: 20px;
-  min-height: 168px;
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+}
+
+.tour::backdrop {
+  background: transparent;
+}
+
+.tour-spot,
+.tour-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transition:
+    transform 320ms var(--ease),
+    width 320ms var(--ease),
+    height 320ms var(--ease);
+}
+
+/* 바깥 그림자가 비춘 곳만 남기고 창 전체를 어둡게 한다. */
+.tour-spot {
+  border-radius: 9px;
+  outline: 2px solid var(--accent);
+  box-shadow: 0 0 0 200vmax var(--scrim);
+}
+
+[data-theme='dark'] .tour-spot {
+  outline-color: var(--accent-ink);
+}
+
+.tour-spot[data-empty] {
+  outline: none;
+}
+
+.tour-card {
+  width: min(348px, calc(100vw - 24px));
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow: var(--shadow-float);
+}
+
+/* 비춘 곳을 가리키는 화살표 */
+.tour-card::before {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: solid var(--line);
+  border-width: 1px 0 0 1px;
+  background: var(--card);
+  content: '';
+}
+
+.tour-card[data-side='none']::before {
+  display: none;
+}
+
+.tour-card[data-side='right']::before {
+  top: calc(var(--arrow) - 6px);
+  left: -7px;
+  transform: rotate(-45deg);
+}
+
+.tour-card[data-side='left']::before {
+  top: calc(var(--arrow) - 6px);
+  right: -7px;
+  transform: rotate(135deg);
+}
+
+.tour-card[data-side='bottom']::before {
+  top: -7px;
+  left: calc(var(--arrow) - 6px);
+  transform: rotate(45deg);
+}
+
+.tour-card[data-side='top']::before {
+  bottom: -7px;
+  left: calc(var(--arrow) - 6px);
+  transform: rotate(225deg);
+}
+
+.tour-text {
   animation: fade var(--slow) var(--ease);
 }
 
-.tour-order {
-  display: grid;
-  gap: 8px;
-  padding-left: 20px;
-  color: var(--ink);
-  list-style: decimal;
+.tour-text h2 {
+  font-size: 15px;
+  line-height: 22px;
 }
 
-.tour-order ::marker {
-  color: var(--accent-ink);
-  font-weight: 700;
+.tour-text p {
+  margin-top: 4px;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  text-wrap: pretty;
 }
 
-.tour-apps {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-}
-
-.tour-file {
+.tour-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
-  color: var(--ink);
+  gap: 6px;
+  margin-top: 14px;
 }
 
-.tour-file .lucide {
-  color: var(--accent-ink);
+.tour-actions .hint {
+  margin-right: auto;
 }
 
 /* ── 알림과 빈 상태 ── */
@@ -740,7 +846,7 @@ label:active > :is(.radio, .check):enabled {
   gap: 12px;
   padding: 48px 16px;
   border: 1px dashed var(--line-strong);
-  border-radius: 10px;
+  border-radius: 8px;
   color: var(--ink-2);
   text-align: center;
   animation: rise var(--slow) var(--ease) backwards;

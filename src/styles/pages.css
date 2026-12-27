@@ -1,10 +1,10 @@
 /* ── 드라이버 및 앱 ── */
 
 .manage-job {
-  margin-top: 24px;
-  padding: 16px 20px 20px;
+  margin-top: 16px;
+  padding: 14px 16px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 8px;
 }
 
 .manage-job .task-list {
@@ -15,27 +15,61 @@
   border-bottom: 0;
 }
 
-.manage-list {
-  margin: 8px -8px 0;
+.manage-list-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin: 12px 0 8px;
+}
+
+.manage-list-top .chips {
+  margin: 0;
+}
+
+.manage-list-top > .btn {
+  margin-left: auto;
+}
+
+.manage-table {
+  overflow: clip;
 }
 
 .manage-list li {
-  animation: rise var(--slow) var(--ease) calc(var(--i) * 30ms) backwards;
+  border-top: 1px solid var(--line);
+  animation: fade var(--slow) var(--ease) calc(var(--i) * 25ms) backwards;
 }
 
 .manage-row {
   display: grid;
-  grid-template-columns: 20px minmax(0, 1fr) auto 104px;
+  grid-template-columns: 20px minmax(0, 1fr) minmax(120px, 220px) 96px;
   align-items: center;
-  gap: 16px;
-  min-height: 56px;
-  padding: 6px 8px;
-  border-radius: 8px;
+  gap: 14px;
+  min-height: 48px;
+  padding: 4px 14px;
   cursor: pointer;
   transition: background-color var(--fast) var(--ease);
 }
 
-.manage-row:not([data-current]):hover {
+.manage-row:has(:checked) {
+  background: var(--accent-soft);
+}
+
+.manage-columns {
+  min-height: 32px;
+  background: var(--chrome);
+  color: var(--ink-3);
+  cursor: default;
+  font-size: 12.5px;
+}
+
+.manage-row .app-icon {
+  width: 28px;
+  height: 28px;
+}
+
+.manage-list .manage-row:not([data-current], :has(:checked)):hover {
   background: var(--raised);
 }
 
@@ -55,8 +89,11 @@
 }
 
 .manage-version {
-  color: var(--ink-2);
   font-size: 13px;
+}
+
+.manage-list .manage-version {
+  color: var(--ink-2);
 }
 
 .manage-version .old {
@@ -66,7 +103,6 @@
 .manage-state {
   color: var(--ink-3);
   font-size: 13px;
-  text-align: right;
 }
 
 .manage-state[data-state='update'] {
@@ -76,7 +112,8 @@
 
 @container app (max-width: 640px) {
   .manage-row {
-    grid-template-columns: 20px minmax(0, 1fr) auto;
+    grid-template-columns: 20px minmax(0, 1fr) 88px;
+    gap: 12px;
   }
 
   .manage-version {
@@ -86,12 +123,8 @@
 
 /* ── 설정 ── */
 
-.settings .block {
-  margin-top: 40px;
-}
-
 .settings .page-head + .block {
-  margin-top: 24px;
+  margin-top: 20px;
 }
 
 #logs {
@@ -103,7 +136,7 @@
   overflow: auto;
   padding: 8px 16px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--chrome);
   font-family: var(--mono);
   font-size: 12px;
@@ -144,18 +177,18 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 16px;
-  margin-top: 24px;
-  padding: 20px;
+  margin-top: 20px;
+  padding: 16px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 8px;
 }
 
 .license-mark {
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
   background: var(--raised);
   color: var(--ink-2);
   animation: rise var(--slow) var(--ease) backwards;
@@ -221,7 +254,7 @@
 
 .license-form > .btn {
   align-self: start;
-  margin-top: 28px;
+  margin-top: 26px;
 }
 
 @container app (max-width: 600px) {

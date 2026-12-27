@@ -1,8 +1,7 @@
 import { useDeferredValue, useState } from 'react'
-import { Search } from 'lucide-react'
 import { AppIcon } from '../../components/AppIcon'
 import { CategoryChips, type CategoryFilter } from '../../components/CategoryChips'
-import { Button, vars } from '../../components/controls'
+import { Button, SearchField, vars } from '../../components/controls'
 import { Count } from '../../components/progress'
 import { apps, categories } from '../../data/catalog'
 import { useSetup } from '../../state/SetupContext'
@@ -30,19 +29,7 @@ export function StepApps() {
   return (
     <>
       <div className="toolbar">
-        <label className="search">
-          <Search aria-hidden="true" />
-          <input
-            type="search"
-            name="app-search"
-            aria-label="앱 검색"
-            placeholder="앱 이름 검색…"
-            autoComplete="off"
-            spellCheck={false}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </label>
+        <SearchField label="앱 이름 검색" value={query} onChange={setQuery} />
         <p className="toolbar-count" aria-live="polite">
           <strong>
             <Count value={chosen.length} suffix="개" />

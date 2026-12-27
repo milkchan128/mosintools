@@ -398,7 +398,7 @@ export const koreanKeyboards = [
 ]
 
 export const driverModes: { id: DriverMode; title: string; description: string }[] = [
-  { id: 'auto', title: '자동으로 준비', description: '지금 쓰는 드라이버를 그대로 넣고, 빠지거나 오래된 것은 Windows Update에서 받습니다. 특별한 이유가 없다면 이 방법을 권장합니다.' },
+  { id: 'auto', title: '자동으로 준비', description: '지금 쓰는 드라이버를 그대로 넣고, 빠지거나 오래된 것은 Windows Update에서 받습니다.' },
   { id: 'backup', title: '지금 쓰는 드라이버만 사용', description: '현재 드라이버를 새 Windows에 그대로 넣고 새 버전은 찾지 않습니다.' },
   { id: 'windows-update', title: 'Windows Update에 맡기기', description: '지금 드라이버를 가져가지 않습니다. 새 Windows에서 네트워크가 잡히지 않으면 직접 설치해야 합니다.' },
   { id: 'none', title: '설치하지 않음', description: '디스크를 읽는 데 필요한 드라이버만 넣습니다. 나머지는 나중에 직접 설치합니다.' },
