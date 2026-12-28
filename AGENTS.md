@@ -17,6 +17,8 @@ src/                     # 화면 (React)
 ├─ screens/SetupCover.tsx  # 마무리 전체 화면 애니메이션, NetworkPanel(Wi-Fi) 표시
 ├─ components/Tutorial.tsx  # 실제 위치를 비추는 사용 방법 (data-tour, core/tour.ts)
 ├─ components/About.tsx  # 버전·커밋·GitHub 링크 (메뉴 아래, 설정)
+├─ components/Consent.tsx, services/telemetry.ts  # 정보 제공 동의 팝업, 기록 보내기
+├─ installer/             # 설치 창 화면 (installer.html, Scene = CSS 애니메이션)
 ├─ screens/, components/, styles/
 src-tauri/
 ├─ src/main.rs           # 명령 등록, 작업 잠금, 로그
@@ -28,13 +30,19 @@ src-tauri/
 ├─ src/wifi.rs           # Wi-Fi 목록·연결, 위치 권한
 ├─ src/activation.rs     # 정품 인증 상태, 제품 키 등록
 ├─ src/packages.rs       # winget, 인터넷 확인
+├─ src/telemetry.rs      # 동의 확인, 개인정보 가리기, 기록 전송
 ├─ src/github.rs         # winget에 없는 앱을 GitHub 릴리스에서 설치
 └─ installer-hooks.nsh   # 재설치용 설치 파일 보관
+installer/               # mosin-setup.exe: 설치 창, 안에 든 NSIS 실행, 동의 저장
+relay/                   # Cloudflare Worker + D1: 기록 중계, 90일 보관
+viewer/                  # 개발자용 기록 뷰어 (별도 Cargo 작업 공간, ui/ = 화면, store.rs = SQLite 통계)
 crates/
+├─ consent/              # 앱과 설치 창이 공유하는 consent.json
 ├─ plan/                 # 앱과 WinPE가 공유하는 plan.json 형식
 └─ pe/                   # mosin-pe.exe: 포맷, 이미지 적용, 부팅 설정 (scene.rs = 애니메이션, i18n.rs = 번역)
 updates/                 # latest.json(업데이트 주소), 릴리스 노트
 scripts/sign-update.mjs  # 릴리스 파일 서명 → latest.json
+scripts/pack-installer.mjs, smoke-installer.ps1  # 릴리스 파일 모으기, CI 설치 시험
 .github/                 # 릴리스 빌드, 이슈 양식, README 그림(assets)
 prototype/               # 이전 화면 프로토타입 (빌드와 무관)
 ```
@@ -45,12 +53,16 @@ prototype/               # 이전 화면 프로토타입 (빌드와 무관)
 - 설치: 지금 재부팅 → BCD bootsequence → WinPE(mosin-pe) → plan.json → 포맷 → DISM → bcdboot
 - 언어: 제목 표시줄 → i18n → start_prepare → mosin-language.txt(WinPE), resume.json(이어하기)
 - 이어하기: unattend FirstLogonCommands → 앱 설치·실행 → resume.json → 바탕 화면 → 뒷정리 → 인터넷·Wi-Fi → 드라이버 → 앱
-- 릴리스: 태그 v* → Actions 빌드·게시 → `release:sign` → latest.json 푸시 → 앱 자동 업데이트
+- 앱 설치: setup.exe(설치 창) → 동의 → NSIS `/S` → consent.json → 앱 실행
+- 기록: track() → telemetry.rs(동의·가리기) → telemetry.jsonl → relay → viewer(SQLite)
+- 릴리스: 태그 v* → Actions 빌드·설치 시험·게시 → `release:sign` → latest.json 푸시 → 앱 자동 업데이트
 
 ### Dependencies
 - Tauri 2 (updater, dialog, process, single-instance): 앱, 업데이트
 - reqwest(native-tls): ISO 다운로드
 - windows-sys: WinPE 화면, 디스크 조회, Wi-Fi
+- rusqlite: 뷰어 저장소
+- Cloudflare Workers, D1: 기록 중계
 - React, Vite, lucide-react, pretendard: 화면
 - Windows 내장 도구: DISM, bcdedit, bcdboot, diskpart, pnputil, winget
 
@@ -68,6 +80,11 @@ prototype/               # 이전 화면 프로토타입 (빌드와 무관)
 - 응답 파일에 디스크 삭제 명령 금지, 비밀번호는 로그·resume.json에 남기지 않음
 - 외부 명령의 안내 문구는 언어마다 달라 종료 코드와 GUID만 해석
 - 재설치 준비·이어하기 중에는 앱 업데이트 금지
+- consent.json이 없으면(답하기 전) 아무것도 보내지 않음, 스위치 기본값은 켜짐
+- 보내는 항목을 바꾸면 ConsentFields.tsx, README의 정보 제공, worker.js를 함께 수정
+- 중계 관리자 키(~/.mosintools/admin.key)는 저장소·앱에 넣지 않음, 기록은 서버와 뷰어 모두 90일 뒤 삭제
+- 사람은 setup.exe, 자동 업데이트와 재설치 이어하기는 update.exe(NSIS)를 사용
+- 뷰어는 GitHub 릴리스에 올리지 않음
 - 서명 키는 저장소와 CI에 올리지 않음, 버전은 package.json과 Cargo.toml 함께 수정
 - winget 해시가 자주 어긋나는 앱은 Microsoft Store ID(점 없음)로 catalog에 등록
 - winget에 없는 앱은 catalog와 github.rs에 같은 ID로 등록, SHA-256이 맞는 무음 설치 파일만 실행
