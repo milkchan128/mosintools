@@ -1,11 +1,11 @@
 {
-  "version": "0.5.1",
-  "notes": "제목 표시줄의 언어 선택을 앱 디자인에 맞게 다듬었습니다.\n\n## 바뀐 점\n\n- **언어 선택**: 언어 이름 앞에 국기를 넣고, 목록을 앱과 같은 모양으로 바꿨습니다. 고른 언어는 배경색 대신 체크 표시로 보여 줍니다.\n\n## 처음 설치하기 전에\n\n- 64비트 인텔·AMD PC, UEFI 부팅, GPT 디스크에서 쓸 수 있습니다.\n- 재설치하면 선택한 영역의 자료가 모두 지워집니다. 중요한 자료는 다른 곳에 먼저 백업해 주세요.\n- 코드 서명 인증서가 없어 Windows SmartScreen 경고가 나올 수 있습니다. 아래 `MosinTools_0.5.1_x64-setup.exe`만 받아 주세요.",
-  "pub_date": "2026-12-27T20:19:45.327Z",
+  "version": "0.5.2",
+  "notes": "설치할 앱 목록에 커스터마이징 분류를 만들고 앱 두 개를 추가했습니다.\n\n## 바뀐 점\n\n- **RenewDesk**: Windows 11 작업 표시줄을 알약 모양 바와 퀵패널로 바꿔 주는 앱입니다.\n- **Flipside**: Dock, 메뉴 막대, 위젯, 움직이는 배경이 있는 바탕 화면으로 바꿔 주는 앱입니다.\n- 두 앱은 제작자의 GitHub 릴리스에서 최신 버전을 받고, 게시된 파일과 같은지 확인한 뒤 설치합니다.\n\n두 앱 모두 작업 표시줄을 대신하므로 하나만 골라 쓰는 것이 좋습니다. 설치한 뒤 시작 메뉴에서 한 번 실행해 주세요.\n\n## 처음 설치하기 전에\n\n- 64비트 인텔·AMD PC, UEFI 부팅, GPT 디스크에서 쓸 수 있습니다.\n- 재설치하면 선택한 영역의 자료가 모두 지워집니다. 중요한 자료는 다른 곳에 먼저 백업해 주세요.\n- 코드 서명 인증서가 없어 Windows SmartScreen 경고가 나올 수 있습니다. 아래 `MosinTools_0.5.2_x64-setup.exe`만 받아 주세요.",
+  "pub_date": "2026-12-28T11:59:11.833Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUalhHMjAvVTA0ZFBHaXZKYk5NY3l0MzZBSE1HNzBGR0JHV1lPM3Y5cXJPTDJsdklwd2QvMWlwQ05BbE1GaEtINGVKUmZ6UjZGblZ0cWg0SERuWUZyRXRuOHVUK25iY3d3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NDAyNzg1CWZpbGU6TW9zaW5Ub29sc18wLjUuMV94NjQtc2V0dXAuZXhlCXZlcnNpb246MC41LjEKbjVsWHMzdS9sQ0VQL0NuL25sS3ZnZkU0U09iZ1ExY1JoZXdMVEQ1aWFjWVBueDVINEFRR1Y0R2UxWUhMY0hEUHE1anArQUhkZ2t0WENrQlp6QXhXQkE9PQo=",
-      "url": "https://github.com/milkchan128/mosintools/releases/download/v0.5.1/MosinTools_0.5.1_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUalhHMjAvVTA0ZEhtWTBFYXo4QlArY3huaXp6V2Y3aGx4bHIrcDVMYlQwNE9UcFZRcXR1Rm8xZ2oyem5VeXQzcHgxV2Zoc3VRMGJJekNzanBsZG9lWG9jTWZsbE5jRWc4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NDU5MTUxCWZpbGU6TW9zaW5Ub29sc18wLjUuMl94NjQtc2V0dXAuZXhlCXZlcnNpb246MC41LjIKVzdFL1JXYzk4d3BySVZvcFJXbGdkeFJ5OFd6TTFBWFRRV1hUOExjblhGcUZpaEZ3OXdMZ0V6M2RRNVRkaGNNbEtEa1kwVmROc2tlVHUrM1BNWVJ1REE9PQo=",
+      "url": "https://github.com/milkchan128/mosintools/releases/download/v0.5.2/MosinTools_0.5.2_x64-setup.exe"
     }
   }
 }
