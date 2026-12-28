@@ -73,7 +73,22 @@ function LanguageMenu() {
   )
 }
 
-export function TitleBar() {
+/** 창 단추. 크기를 바꿀 수 없는 창에는 최대화 단추를 두지 않는다. */
+export function Captions({ fixed = false }: { fixed?: boolean }) {
+  return (
+    <div className="captions">
+      {captions.filter((c) => !fixed || c.label !== '최대화').map(({ label, path, run }) => (
+        <button key={label} type="button" className="caption" aria-label={t(label)} onClick={() => void run()}>
+          <svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true">
+            <path d={path} />
+          </svg>
+        </button>
+      ))}
+    </div>
+  )
+}
+
+export function TitleBar({ fixed }: { fixed?: boolean }) {
   return (
     <header className="titlebar" data-tauri-drag-region="deep">
       <span className="titlebar-name" translate="no">
@@ -81,15 +96,7 @@ export function TitleBar() {
         MosinTools
       </span>
       <LanguageMenu />
-      <div className="captions">
-        {captions.map(({ label, path, run }) => (
-          <button key={label} type="button" className="caption" aria-label={t(label)} onClick={() => void run()}>
-            <svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true">
-              <path d={path} />
-            </svg>
-          </button>
-        ))}
-      </div>
+      <Captions fixed={fixed} />
     </header>
   )
 }

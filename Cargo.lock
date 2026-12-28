@@ -2043,8 +2043,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "mosin-consent"
+version = "0.6.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "uuid",
+]
+
+[[package]]
 name = "mosin-pe"
-version = "0.5.2"
+version = "0.6.0"
 dependencies = [
  "mosin-plan",
  "serde_json",
@@ -2053,16 +2062,30 @@ dependencies = [
 
 [[package]]
 name = "mosin-plan"
-version = "0.5.2"
+version = "0.6.0"
 dependencies = [
  "serde",
 ]
 
 [[package]]
+name = "mosin-setup"
+version = "0.6.0"
+dependencies = [
+ "mosin-consent",
+ "serde",
+ "serde_json",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-dialog",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
 name = "mosintools"
-version = "0.5.2"
+version = "0.6.0"
 dependencies = [
  "base64 0.22.1",
+ "mosin-consent",
  "mosin-plan",
  "reqwest",
  "serde",

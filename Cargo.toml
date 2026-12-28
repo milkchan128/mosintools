@@ -1,5 +1,6 @@
 [workspace]
-members = ["crates/plan", "crates/pe", "src-tauri"]
+members = ["crates/consent", "crates/plan", "crates/pe", "installer", "src-tauri"]
+exclude = ["viewer"]
 resolver = "2"
 
 [workspace.package]

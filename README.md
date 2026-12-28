@@ -115,6 +115,16 @@ USB, SD 카드, 저장소 공간, 동적 디스크, MBR 디스크에는 설치�
 
 오류 화면의 `MT-`로 시작하는 코드와 `설정 → 로그 → 복사`로 복사한 내용을 함께 적어 주시면 원인을 훨씬 빨리 찾을 수 있습니다. 이슈는 누구나 볼 수 있으니 **제품 키, 비밀번호, 이름 같은 개인정보는 지우고 올려 주세요.**
 
+## 정보 제공
+
+문제를 찾아 고치는 데 쓰려고 오류와 사용 기록을 받습니다. 설치할 때 켜고 끌 수 있고, 예전 버전에서 업데이트했다면 처음 열 때 한 번 묻습니다. **답하기 전에는 아무것도 보내지 않으며**, `설정 → 정보 제공`에서 언제든 끌 수 있습니다.
+
+- **보내는 내용**: 앱 버전과 언어, Windows 버전, 프로세서·메모리·그래픽 이름, 연 화면, 설치한 앱과 작업 결과, 로그와 오류
+- **보내지 않는 내용**: 비밀번호, 제품 키, Wi-Fi 이름. 로그에 섞인 이름, 이메일, 파일 경로는 찾아서 가린 뒤에 보냅니다.
+- **보관**: PC는 무작위 번호로만 구분합니다. 기록은 Cloudflare 서버와 개발자 PC에 보관하고 90일이 지나면 지웁니다. IP 주소는 저장하지 않습니다.
+
+보내는 코드는 [`src-tauri/src/telemetry.rs`](src-tauri/src/telemetry.rs), 받는 코드는 [`relay/worker.js`](relay/worker.js)에서 볼 수 있습니다.
+
 ## 개발
 
 필요한 것: Node.js 22 이상, Rust(stable, MSVC), Visual Studio Build Tools의 C++ 도구
@@ -122,7 +132,7 @@ USB, SD 카드, 저장소 공간, 동적 디스크, MBR 디스크에는 설치�
 ```powershell
 npm ci
 npm run dev      # 앱을 개발 모드로 실행
-npm run build    # 설치 파일 만들기 (target/release/bundle/nsis)
+npm run build    # 설치 파일 만들기 (target/release/installer)
 npm test         # 화면 로직과 Rust 테스트
 ```
 
@@ -135,8 +145,24 @@ npm test         # 화면 로직과 Rust 테스트
 |---|---|
 | `src/` | 화면 (React, TypeScript) |
 | `src-tauri/` | 앱 (Rust, Tauri) |
+| `installer/`, `src/installer/` | 설치 창 (안에 든 NSIS 설치 파일을 실행) |
 | `crates/` | 재부팅 후 실행하는 설치 프로그램과 공용 형식 |
+| `relay/` | 오류·사용 기록을 받아 두는 Cloudflare Worker |
+| `viewer/` | 받은 기록을 보는 개발자용 앱 |
 | `prototype/` | 실제 기능을 붙이기 전의 화면 프로토타입 |
+
+<details>
+<summary><b>기록 뷰어</b></summary>
+
+```powershell
+npm run viewer:build   # 설치 파일 만들기 (viewer/target/release/bundle/nsis)
+npm run viewer:test    # 뷰어 테스트
+cd relay; npx wrangler deploy   # 중계 서버 배포
+```
+
+뷰어는 `%USERPROFILE%\.mosintools\admin.key`의 관리자 키로 기록을 받습니다. 이 키는 Worker의 `ADMIN_KEY` 비밀 값과 같아야 하며, 저장소에 올리지 않습니다.
+
+</details>
 
 <details>
 <summary><b>새 버전 내기</b></summary>

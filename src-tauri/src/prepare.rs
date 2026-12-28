@@ -538,6 +538,7 @@ fn write_payload(req: &Request, stage: &Path) -> Result<()> {
     fs::create_dir_all(&handoff).map_err(error)?;
     fs::write(panther.join("unattend.xml"), &req.unattend_xml).map_err(error)?;
     fs::copy(own_installer()?, handoff.join("MosinTools-setup.exe")).map_err(error)?;
+    crate::telemetry::hand_over(&handoff);
     let staging = load().staging;
     let disks = system::disks().map_err(|e| fail("MT-1101", format!("디스크를 읽지 못했습니다. ({e})"), RETRY))?;
     let resume = serde_json::json!({

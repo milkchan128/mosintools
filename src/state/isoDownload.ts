@@ -50,7 +50,7 @@ export async function openIso(path: string, { updateConfig, log }: Target) {
     set({ step: 'idle' })
   } catch (cause) {
     const error = cause instanceof IsoError ? cause.message : t('파일을 읽지 못했습니다. 파일을 다시 선택해 주세요.')
-    log('error', `${path}: ${error}`)
+    log('error', `${error} (${path})`)
     set({ step: 'idle', error })
   }
 }

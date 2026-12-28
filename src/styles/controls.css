@@ -671,6 +671,60 @@ label:active > :is(.radio, .check):enabled {
   gap: 8px;
 }
 
+/* ── 정보 제공 동의 ── */
+
+.dialog .consent {
+  padding-inline: 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.dialog .consent > * + * {
+  border-top: 1px solid var(--line);
+}
+
+.consent-details summary {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  padding: 10px 0;
+  border-radius: 4px;
+  color: var(--ink-2);
+  cursor: pointer;
+  font-size: 13px;
+  list-style: none;
+}
+
+.consent-details summary:hover {
+  color: var(--ink);
+}
+
+.consent-details .lucide {
+  width: 14px;
+  height: 14px;
+  transition: rotate var(--mid) var(--ease);
+}
+
+.consent-details[open] .lucide {
+  rotate: 180deg;
+}
+
+.consent-details dl {
+  display: grid;
+  gap: 8px;
+  padding-bottom: 14px;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 20px;
+  animation: rise var(--mid) var(--ease);
+}
+
+.consent-details dt {
+  color: var(--ink);
+  font-weight: 500;
+}
+
 /* ── 사용 방법: 실제 위치를 비추고 옆에 설명을 놓는다 ── */
 
 .tour {

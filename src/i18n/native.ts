@@ -173,4 +173,13 @@ export const nativeMessages: Record<string, [en: string, ja: string, zh: string]
   '연결하지 못했습니다. {1}': ['Couldn’t connect. {1}', '接続できませんでした。{1}', '无法连接。{1}'],
   '시간 안에 연결하지 못했습니다.': ['Couldn’t connect in time.', '時間内に接続できませんでした。', '连接超时。'],
   '공유기에 더 가까이 가거나 이름을 확인해 주세요.': ['Move closer to the router, or check the name.', 'ルーターに近づくか、名前を確認してください。', '请靠近路由器，或检查名称。'],
+  '이 폴더에는 설치할 수 없습니다. 다른 폴더를 골라 주세요.': ['You can’t install to this folder. Choose another folder.', 'このフォルダーにはインストールできません。別のフォルダーを選んでください。', '无法安装到此文件夹。请选择其他文件夹。'],
+  'MosinTools가 켜져 있습니다. 닫은 뒤 다시 시도해 주세요.': ['MosinTools is running. Close it and try again.', 'MosinTools が起動しています。閉じてから、もう一度お試しください。', 'MosinTools 正在运行。请关闭后重试。'],
+  '설치 파일을 꺼내지 못했습니다. ({1})': ['Couldn’t unpack the setup files. ({1})', 'セットアップファイルを取り出せませんでした。({1})', '无法解压安装文件。({1})'],
+  '설치 파일을 실행하지 못했습니다. ({1})': ['Couldn’t run the setup file. ({1})', 'セットアップファイルを実行できませんでした。({1})', '无法运行安装文件。({1})'],
+  '설치를 마치지 못했습니다. (코드 {1})': ['Couldn’t finish the installation. (code {1})', 'インストールを完了できませんでした。(コード {1})', '无法完成安装。(代码 {1})'],
+  '설치한 파일을 찾지 못했습니다. 백신이 막았는지 확인한 뒤 다시 시도해 주세요.': ['Couldn’t find the installed files. Check whether your antivirus blocked them, then try again.', 'インストールしたファイルが見つかりません。ウイルス対策ソフトにブロックされていないか確認してから、もう一度お試しください。', '找不到已安装的文件。请检查是否被杀毒软件拦截，然后重试。'],
+  '이미 설치하고 있습니다.': ['Installation is already in progress.', 'すでにインストールしています。', '正在安装中。'],
+  'MosinTools를 열지 못했습니다. ({1})': ['Couldn’t open MosinTools. ({1})', 'MosinTools を開けませんでした。({1})', '无法打开 MosinTools。({1})'],
+  '선택을 저장하지 못했습니다. ({1})': ['Couldn’t save your choice. ({1})', '選択を保存できませんでした。({1})', '无法保存您的选择。({1})'],
 }

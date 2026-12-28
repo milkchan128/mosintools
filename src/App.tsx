@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { t } from './i18n'
+import { ConsentDialog } from './components/Consent'
 import { Dialog } from './components/controls'
 import { Sidebar } from './components/Sidebar'
 import { TitleBar } from './components/TitleBar'
@@ -15,6 +16,8 @@ import { Prepare } from './screens/Prepare'
 import { Settings } from './screens/Settings'
 import { SetupCover } from './screens/SetupCover'
 import { Wizard } from './screens/wizard/Wizard'
+import { track, trackStart } from './services/telemetry'
+import { getDevice } from './state/device'
 import { useSetup } from './state/SetupContext'
 import { useUi } from './state/UiContext'
 
@@ -67,6 +70,9 @@ export function App({ leftover }: { leftover: boolean }) {
     mounted.current = true
   }, [screenKey])
 
+  useEffect(() => trackStart(getDevice().pc), [])
+  useEffect(() => track({ kind: 'screen', name: screenKey }), [screenKey])
+
   // 디스크를 바꾸는 도중에 닫히지 않게 한다.
   useEffect(() => {
     const stop = getCurrentWindow().onCloseRequested((event) => {
@@ -101,6 +107,7 @@ export function App({ leftover }: { leftover: boolean }) {
       {covered && <SetupCover />}
       {leftover && <LeftoverDialog />}
       {tutorial && <Tutorial />}
+      {phase === 'configure' && !covered && !leftover && !tutorial && <ConsentDialog />}
       <Toaster />
     </div>
   )

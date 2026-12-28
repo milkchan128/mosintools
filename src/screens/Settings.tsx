@@ -3,9 +3,10 @@ import type { Update } from '@tauri-apps/plugin-updater'
 import { Copy, Download, RotateCw, Trash2 } from 'lucide-react'
 import { t } from '../i18n'
 import { About, useVersion } from '../components/About'
+import { ConsentDetails, ConsentSwitch } from '../components/ConsentFields'
 import { Button, Segmented, SwitchRow, vars } from '../components/controls'
 import { formatDateTime, formatTime } from '../core/format'
-import { errorText } from '../services/api'
+import { api, errorText } from '../services/api'
 import { findUpdate, installUpdate, isAutoUpdate, setAutoUpdate } from '../services/updater'
 import { useSetup } from '../state/SetupContext'
 import { useUi } from '../state/UiContext'
@@ -48,6 +49,32 @@ function General() {
             {t('다시 보기')}
           </Button>
         </div>
+      </div>
+    </section>
+  )
+}
+
+function Privacy() {
+  const { notify } = useUi()
+  const [share, setShare] = useState(false)
+  useEffect(() => void api.getConsent().then((saved) => setShare(saved === true)).catch(() => {}), [])
+
+  const change = async (next: boolean) => {
+    setShare(next)
+    try {
+      await api.setConsent(next)
+    } catch (error) {
+      setShare(!next)
+      notify(errorText(error))
+    }
+  }
+
+  return (
+    <section className="block">
+      <h2>{t('정보 제공')}</h2>
+      <div className="panel row-list consent">
+        <ConsentSwitch share={share} onChange={(next) => void change(next)} />
+        <ConsentDetails />
       </div>
     </section>
   )
@@ -231,6 +258,7 @@ export function Settings() {
       </header>
       <General />
       <Updates />
+      <Privacy />
       <section className="block">
         <h2>{t('앱 정보')}</h2>
         <div className="panel about" data-tour="about">

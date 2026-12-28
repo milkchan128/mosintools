@@ -18,6 +18,7 @@ import { buildUnattend, layeredDriver, refreshesDesktop } from '../core/unattend
 import { defaultConfigFor, followLanguage } from '../data/prefs'
 import { api, errorText, runTask } from '../services/api'
 import type { SavedLog } from '../services/api'
+import { track } from '../services/telemetry'
 import type { LogEntry, LogLevel, Phase, SetupConfig, Task } from '../types'
 import { loadDetails, loadDisks } from './device'
 
@@ -77,17 +78,31 @@ export function SetupProvider({ resume, savedLogs, children }: ProviderProps) {
   )
   const logId = useRef(savedLogs.length)
 
-  const log = useCallback((level: LogLevel, message: string) => {
+  const write = useCallback((level: LogLevel, message: string) => {
     const at = new Date()
     setLogs((list) => [...list, { id: logId.current++, at, level, message }].slice(-200))
     void api.appendLog({ at: at.toISOString(), level, message })
   }, [])
 
+  const log = useCallback(
+    (level: LogLevel, message: string) => {
+      write(level, message)
+      track({ kind: level === 'error' ? 'error' : 'log', level, message })
+    },
+    [write],
+  )
+
   const [queues] = useState<Queues>(() => {
-    const onSettled = (task: Task) =>
-      task.error
-        ? log('error', t('{title} 실패: {reason} ({code})', { title: t(task.title), reason: tm(task.error.reason), code: task.error.code }))
-        : log('info', t('{title} 완료', { title: t(task.title) }))
+    const onSettled = (task: Task) => {
+      // 드라이버의 ID는 봐도 무엇인지 알 수 없어 이름을 쓴다.
+      const name = `${task.kind}:${task.kind === 'driver' ? task.title : task.target}`
+      track({ kind: 'task', name, data: { ok: !task.error, attempts: task.attempts } })
+      if (!task.error) return log('info', t('{title} 완료', { title: t(task.title) }))
+      const { reason, code } = task.error
+      write('error', t('{title} 실패: {reason} ({code})', { title: t(task.title), reason: tm(reason), code }))
+      // 사용자의 언어와 상관없이 같은 오류끼리 묶이게 번역하지 않은 문구를 보낸다.
+      track({ kind: 'error', level: 'error', name, code, message: reason })
+    }
     return {
       prepare: new TaskQueue({ runner: runTask, onSettled, stopOnError: true }),
       setup: new TaskQueue({ runner: runTask, onSettled, stopOnError: false }),

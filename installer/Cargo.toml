@@ -1,0 +1,19 @@
+[package]
+name = "mosin-setup"
+version.workspace = true
+edition.workspace = true
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+mosin-consent = { path = "../crates/consent" }
+serde.workspace = true
+serde_json.workspace = true
+# 개발 서버 없이 항상 안에 넣은 화면을 쓴다.
+tauri = { version = "2", features = ["custom-protocol"] }
+tauri-plugin-dialog = "2"
+
+[dependencies.windows-sys]
+version = "0.61"
+features = ["Win32_Foundation", "Win32_System_Registry"]

@@ -122,6 +122,16 @@ export interface SavedLog {
   message: string
 }
 
+/** 동의한 사용자에게서만 모으는 기록. 동의했는지는 Rust(telemetry.rs)가 확인하고 개인정보도 거기서 가린다. */
+export interface TrackEvent {
+  kind: 'start' | 'screen' | 'task' | 'log' | 'error' | 'crash'
+  level?: 'info' | 'warn' | 'error'
+  name?: string
+  code?: string
+  message?: string
+  data?: Record<string, string | number | boolean>
+}
+
 /** 브라우저에서 열 수 있는 GitHub 페이지. 주소는 Rust(desktop.rs)에서만 정한다. */
 export type LinkPage = 'home' | 'releases' | 'issues' | `commit/${string}`
 
@@ -167,6 +177,10 @@ export const api = {
   appendLog: (entry: SavedLog) => invoke<void>('append_log', { entry }),
   readLogs: () => invoke<SavedLog[]>('read_logs'),
   clearLogs: () => invoke<void>('clear_logs'),
+  /** 오류·사용 기록을 보내도 되는지. 아직 묻지 않았으면 null이다. */
+  getConsent: () => invoke<boolean | null>('get_consent'),
+  setConsent: (share: boolean) => invoke<void>('set_consent', { share }),
+  track: (event: TrackEvent) => invoke<void>('track', { event }),
 }
 
 const isTaskError = (e: unknown): e is { reason: string; action: string; code: string } =>

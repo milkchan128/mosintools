@@ -10,7 +10,8 @@ import { join } from 'node:path'
 const REPO = 'https://github.com/milkchan128/mosintools'
 const key = process.env.MOSINTOOLS_KEY ?? join(homedir(), '.tauri', 'mosintools.key')
 const { version } = JSON.parse(readFileSync('package.json', 'utf8'))
-const name = `MosinTools_${version}_x64-setup.exe`
+// 자동 업데이트에는 설치 창이 없는 NSIS 설치 파일을 쓴다.
+const name = `MosinTools_${version}_x64-update.exe`
 const url = `${REPO}/releases/download/v${version}/${name}`
 
 if (!existsSync(key)) throw new Error(`서명 키가 없습니다: ${key}`)

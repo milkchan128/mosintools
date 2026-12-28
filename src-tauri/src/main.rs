@@ -8,6 +8,7 @@ mod iso;
 mod packages;
 mod prepare;
 mod system;
+mod telemetry;
 mod tools;
 mod wifi;
 
@@ -314,7 +315,26 @@ fn clear_logs() {
     let _ = fs::remove_file(tools::data_dir().join(LOG_FILE));
 }
 
+/* ── 오류·사용 기록 ── */
+
+/// 보내도 되는지에 대한 선택. 아직 묻지 않았으면 null이다.
+#[tauri::command]
+fn get_consent() -> Option<bool> {
+    telemetry::consent().map(|c| c.share)
+}
+
+#[tauri::command]
+fn set_consent(share: bool) -> Text<()> {
+    telemetry::set_consent(share)
+}
+
+#[tauri::command]
+fn track(event: telemetry::Event) {
+    telemetry::record(event);
+}
+
 fn main() {
+    telemetry::start();
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
             if let Some(window) = app.get_webview_window("main") {
@@ -360,7 +380,10 @@ fn main() {
             open_link,
             append_log,
             read_logs,
-            clear_logs
+            clear_logs,
+            get_consent,
+            set_consent,
+            track
         ])
         .run(tauri::generate_context!())
         .expect("MosinTools를 시작하지 못했습니다.");

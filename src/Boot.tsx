@@ -6,6 +6,7 @@ import { Mark } from './components/Mark'
 import { TitleBar } from './components/TitleBar'
 import { api, errorText } from './services/api'
 import type { SavedLog } from './services/api'
+import { track } from './services/telemetry'
 import { updateOnStart } from './services/updater'
 import { coverScreen, uncoverScreen } from './services/window'
 import { loadPc } from './state/device'
@@ -81,12 +82,14 @@ export function Boot() {
           const entry = { at: new Date().toISOString(), level: 'warn', message: t('새 버전을 확인하지 못했습니다. {reason}', { reason: errorText(cause) }) } as const
           logs.push(entry)
           void api.appendLog(entry)
+          track({ kind: 'log', level: entry.level, message: entry.message })
         }
       }
       await Promise.all([loadPc(), update()])
       setData({ resume, leftover, logs })
     } catch (cause) {
       setError(errorText(cause))
+      track({ kind: 'error', name: 'boot', message: errorText(cause) })
       setCovered(false)
       await uncoverScreen().catch(() => {})
     }

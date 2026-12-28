@@ -5,10 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "tauri dev",
-    "build": "tauri build",
+    "build": "tauri build && npm run setup:build",
+    "setup:build": "tsc --noEmit && vite build --mode installer && cargo build --release -p mosin-setup && node scripts/pack-installer.mjs",
     "web:dev": "vite",
     "web:build": "tsc --noEmit && vite build",
     "pe:build": "cargo build --release -p mosin-pe",
+    "viewer:web": "tsc --noEmit && vite build --mode viewer",
+    "viewer:build": "npm run viewer:web && cd viewer && tauri build",
+    "viewer:test": "cargo test --manifest-path viewer/Cargo.toml",
     "typecheck": "tsc --noEmit",
     "release:sign": "node scripts/sign-update.mjs",
     "test": "vitest run && cargo test --workspace"

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "MosinTools Setup",
+  "version": "../package.json",
+  "identifier": "kr.mlkc.mosintools.setup",
+  "build": {
+    "frontendDist": "../dist-installer"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "MosinTools",
+        "url": "installer.html",
+        "width": 760,
+        "height": 540,
+        "resizable": false,
+        "maximizable": false,
+        "decorations": false,
+        "center": true,
+        "backgroundColor": "#0c0c0d"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": false,
+    "icon": ["../src-tauri/icons/icon.ico"]
+  }
+}

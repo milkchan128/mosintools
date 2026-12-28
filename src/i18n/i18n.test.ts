@@ -43,7 +43,7 @@ function readScreens() {
 /** Rust가 화면으로 보내는 한국어 문자열. {}와 {이름}은 차례대로 {1}, {2}로 바꾼다. */
 function readNative() {
   const keys = new Set<string>()
-  for (const file of globSync('src-tauri/src/*.rs')) {
+  for (const file of globSync('{src-tauri,installer}/src/*.rs')) {
     const code = readFileSync(file, 'utf-8')
       .split('#[cfg(test)]')[0]
       .split(/\r?\n/)
