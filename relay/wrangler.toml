@@ -1,0 +1,19 @@
+name = "mosintools-telemetry"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
+
+# 매일 04:00(한국 시간)에 90일이 지난 기록을 지운다.
+[triggers]
+crons = ["0 19 * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "mosintools-telemetry"
+database_id = "48beeab0-8919-4e32-ac50-f0a56dd5cacb"
+
+[[ratelimits]]
+name = "LIMIT"
+namespace_id = "7301"
+simple = { limit = 30, period = 60 }

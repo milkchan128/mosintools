@@ -1,6 +1,9 @@
 node_modules/
 dist/
+dist-installer/
+dist-viewer/
 target/
-src-tauri/gen/
+gen/
 *.log
 *.key
+.wrangler/
