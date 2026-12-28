@@ -1,0 +1,521 @@
+/* 화면 틀과 단추는 MosinTools의 스타일을 그대로 쓰고, 여기에는 표와 차트만 둔다. */
+
+.app-body {
+  grid-template-columns: 200px minmax(0, 1fr);
+}
+
+.nav-item {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+
+.nav-count {
+  margin-left: auto;
+  padding: 0 7px;
+  border-radius: 9px;
+  background: var(--danger-soft);
+  color: var(--danger-ink);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.sync {
+  padding: 8px;
+}
+
+.sync-error {
+  color: var(--danger-ink);
+  font-size: 12.5px;
+  line-height: 18px;
+}
+
+.viewer-page {
+  max-width: 1200px;
+}
+
+.viewer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 36px;
+}
+
+.viewer-lead {
+  margin: 4px 0 16px;
+}
+
+[data-busy] {
+  opacity: 0.6;
+  transition: opacity var(--mid) var(--ease) 150ms;
+}
+
+.key-form {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  width: min(420px, 100%);
+  color: var(--ink);
+  text-align: left;
+}
+
+/* ── 통계 ── */
+
+.overview {
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+}
+
+.tile {
+  padding: 14px 18px 16px;
+}
+
+.tile + .tile {
+  border-left: 1px solid var(--line);
+}
+
+.tile dt {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.tile dd {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 38px;
+}
+
+.charts,
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 16px;
+}
+
+.card,
+.chart {
+  min-width: 0;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+}
+
+.card h2,
+.chart figcaption {
+  margin-bottom: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.chart {
+  --tone: var(--mark);
+}
+
+.chart[data-tone='danger'] {
+  --tone: var(--danger);
+}
+
+.chart-plot {
+  --axis: 34px;
+
+  position: relative;
+  height: 188px;
+  padding: 8px 0 24px var(--axis);
+}
+
+.chart-grid {
+  position: absolute;
+  inset: 8px 0 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.chart-grid span {
+  height: 0;
+  margin-left: var(--axis);
+  border-top: 1px solid var(--line);
+  color: var(--ink-3);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  line-height: 0;
+  text-indent: calc(var(--axis) * -1);
+}
+
+.chart-columns {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+  height: 100%;
+}
+
+.chart-columns li {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  border-radius: 3px;
+}
+
+.chart-columns li:is(:hover, :focus-visible) {
+  background: var(--raised);
+}
+
+.chart-bar {
+  width: calc(100% - 2px);
+  max-width: 24px;
+  height: calc(var(--value) * 100%);
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+  background: var(--tone);
+  transform-origin: bottom;
+  animation: chart-grow var(--slow) var(--ease) calc(var(--i) * 8ms) backwards;
+}
+
+.chart-bar[data-empty] {
+  min-height: 0;
+}
+
+@keyframes chart-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+.chart-day {
+  position: absolute;
+  top: calc(100% + 6px);
+  color: var(--ink-3);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.chart-tip {
+  position: absolute;
+  top: 0;
+  left: calc(var(--axis) + (100% - var(--axis)) * var(--at));
+  display: grid;
+  margin-left: 14px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--card);
+  box-shadow: var(--shadow-float);
+  font-size: 12px;
+  line-height: 18px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.chart-tip[data-side='left'] {
+  margin-left: -14px;
+  transform: translateX(-100%);
+}
+
+.chart-tip strong {
+  font-size: 14px;
+}
+
+.chart-tip span {
+  color: var(--ink-2);
+}
+
+.bars {
+  display: grid;
+  gap: 8px;
+}
+
+.bars li {
+  display: grid;
+  grid-template-columns: minmax(0, 150px) minmax(0, 1fr) 60px;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.bars-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bars-track span {
+  display: block;
+  width: calc(var(--value) * 100%);
+  height: 10px;
+  border-radius: 0 4px 4px 0;
+  background: var(--mark);
+  transform-origin: left;
+  animation: fill-x var(--slow) var(--ease) calc(var(--i) * 30ms) backwards;
+}
+
+.bars-value {
+  text-align: right;
+}
+
+.day-table summary {
+  width: fit-content;
+  border-radius: 4px;
+  color: var(--ink-2);
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.day-table[open] summary {
+  margin-bottom: 12px;
+}
+
+/* ── 표 ── */
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.table th {
+  padding: 4px 12px 8px 0;
+  color: var(--ink-3);
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 8px 12px 8px 0;
+  border-top: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.table .table-number {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.table-number[data-bad] {
+  color: var(--danger-ink);
+  font-weight: 700;
+}
+
+.table-rows td:nth-child(n + 4) {
+  white-space: nowrap;
+}
+
+/* ── 오류 ── */
+
+.screen:has(.viewer-fill) {
+  height: 100%;
+}
+
+.viewer-fill {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.split {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(260px, 2fr) minmax(0, 3fr);
+  min-height: 0;
+  margin-top: 20px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+}
+
+.problems {
+  overflow-y: auto;
+  border-right: 1px solid var(--line);
+}
+
+.problems li + li {
+  border-top: 1px solid var(--line);
+}
+
+.problems button {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 12px 16px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  transition: background-color var(--fast) var(--ease);
+}
+
+.problems button:hover {
+  background: var(--raised);
+}
+
+.problems button[aria-current] {
+  background: var(--accent-soft);
+}
+
+.problems button:focus-visible {
+  outline-offset: -2px;
+}
+
+.problem-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.problem-title .hint {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.problem-text {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: 13px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.detail {
+  overflow-y: auto;
+  padding: 18px 20px;
+  animation: fade var(--mid) var(--ease);
+}
+
+.detail h2 {
+  font-size: 18px;
+  line-height: 26px;
+}
+
+.detail h3 {
+  margin: 22px 0 4px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.detail-message {
+  max-height: 260px;
+  margin: 12px 0 16px;
+  padding: 12px 14px;
+  overflow: auto;
+  border-radius: 6px;
+  background: var(--raised);
+  font: 12.5px/20px var(--mono);
+  white-space: pre-wrap;
+  user-select: text;
+}
+
+.detail-facts {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 16px;
+  font-size: 13px;
+}
+
+.detail-facts > div {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+}
+
+.detail-facts dt {
+  color: var(--ink-3);
+}
+
+.occurrences li {
+  display: grid;
+  grid-template-columns: 150px 64px minmax(0, 1fr);
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.occurrences li:first-child {
+  border-top: 0;
+}
+
+.occurrences button {
+  justify-self: start;
+}
+
+/* ── 로그 ── */
+
+.records {
+  margin-top: 16px;
+}
+
+.records li {
+  display: grid;
+  grid-template-columns: 124px 76px minmax(0, 1fr) 44px 68px;
+  align-items: baseline;
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.records time,
+.record-kind {
+  color: var(--ink-3);
+}
+
+.record-text {
+  white-space: pre-wrap;
+  user-select: text;
+}
+
+.records [data-level='warn'] .record-kind {
+  color: var(--accent-ink);
+  font-weight: 500;
+}
+
+.records :is([data-kind='error'], [data-kind='crash']) .record-kind {
+  color: var(--danger-ink);
+  font-weight: 700;
+}
+
+.records-more {
+  margin-top: 16px;
+}
+
+@container app (max-width: 960px) {
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tile:nth-child(3) {
+    border-left: 0;
+  }
+
+  .tile:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+
+  .charts,
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container app (max-width: 860px) {
+  .app-body {
+    grid-template-columns: 60px minmax(0, 1fr);
+  }
+}
