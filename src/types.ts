@@ -63,10 +63,10 @@ export interface IsoInfo {
   images: WindowsImage[]
 }
 
-export type AppCategory = 'browser' | 'ai' | 'chat' | 'work' | 'media' | 'dev' | 'game' | 'tool'
+export type AppCategory = 'browser' | 'ai' | 'chat' | 'work' | 'media' | 'dev' | 'game' | 'custom' | 'tool'
 
 export interface AppItem {
-  /** winget 패키지 ID 또는 Microsoft Store ID(XP…) */
+  /** winget 패키지 ID, Microsoft Store ID(XP…), github.rs에 등록한 ID 가운데 하나 */
   id: string
   name: string
   summary: string

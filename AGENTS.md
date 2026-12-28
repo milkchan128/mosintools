@@ -11,8 +11,8 @@ src/                     # 화면 (React)
 │  └─ updater.ts, window.ts  # 앱 업데이트, 전체 화면 전환
 ├─ state/                # device(PC 정보), SetupContext(선택·단계·큐), isoDownload, UiContext
 ├─ i18n/                 # 언어 선택, 번역표 (messages = 화면, native = Rust 메시지)
-├─ data/                 # catalog(winget 앱), prefs(설정과 적용 명령)
-├─ assets/apps/          # 앱 아이콘 (파일 이름 = winget ID)
+├─ data/                 # catalog(설치할 앱), prefs(설정과 적용 명령)
+├─ assets/apps/          # 앱 아이콘 (파일 이름 = catalog ID)
 ├─ assets/flags/         # 언어 국기 (파일 이름 = Lang, flag-icons MIT)
 ├─ screens/SetupCover.tsx  # 마무리 전체 화면 애니메이션, NetworkPanel(Wi-Fi) 표시
 ├─ components/Tutorial.tsx  # 실제 위치를 비추는 사용 방법 (data-tour, core/tour.ts)
@@ -28,6 +28,7 @@ src-tauri/
 ├─ src/wifi.rs           # Wi-Fi 목록·연결, 위치 권한
 ├─ src/activation.rs     # 정품 인증 상태, 제품 키 등록
 ├─ src/packages.rs       # winget, 인터넷 확인
+├─ src/github.rs         # winget에 없는 앱을 GitHub 릴리스에서 설치
 └─ installer-hooks.nsh   # 재설치용 설치 파일 보관
 crates/
 ├─ plan/                 # 앱과 WinPE가 공유하는 plan.json 형식
@@ -69,6 +70,7 @@ prototype/               # 이전 화면 프로토타입 (빌드와 무관)
 - 재설치 준비·이어하기 중에는 앱 업데이트 금지
 - 서명 키는 저장소와 CI에 올리지 않음, 버전은 package.json과 Cargo.toml 함께 수정
 - winget 해시가 자주 어긋나는 앱은 Microsoft Store ID(점 없음)로 catalog에 등록
+- winget에 없는 앱은 catalog와 github.rs에 같은 ID로 등록, SHA-256이 맞는 무음 설치 파일만 실행
 - catalog에 앱을 추가하면 같은 ID의 아이콘도 추가, 자동 설치가 안 되는 앱은 제외
 - catalog는 일반 사용자용 앱 위주, 개발 도구는 기본만, winget에 남아 있어도 서비스가 끝난 앱은 제외
 - 튜토리얼이 비추는 요소의 `data-tour` 이름을 바꾸면 Tutorial.tsx도 함께 수정

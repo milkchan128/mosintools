@@ -242,7 +242,7 @@ fn free_name(folder: &Path, name: &str) -> PathBuf {
     path
 }
 
-fn client() -> std::result::Result<reqwest::Client, reqwest::Error> {
+pub fn client() -> std::result::Result<reqwest::Client, reqwest::Error> {
     reqwest::Client::builder()
         .tls_backend_native()
         .https_only(true)

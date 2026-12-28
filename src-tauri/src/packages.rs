@@ -1,4 +1,4 @@
-//! winget으로 앱을 확인하고 설치한다.
+//! winget으로 앱을 확인하고 설치한다. winget에 없는 앱은 github.rs로 넘긴다.
 
 use crate::tools::{fail, percent, powershell, run_with, Result, TaskError};
 use serde::Serialize;
@@ -55,6 +55,10 @@ pub fn installed(ids: &[String]) -> std::result::Result<HashMap<String, Package>
             run_with(&program, &args, &[], false, &mut |_| {})
         })
     };
+    let github = {
+        let ids = ids.to_vec();
+        std::thread::spawn(move || crate::github::installed(&ids))
+    };
     let args = ["upgrade", "--accept-source-agreements", "--disable-interactivity"];
     let table = run_with(&program, &args, &[], false, &mut |_| {})?.text;
     export.join().map_err(|_| "winget 실행 오류")??;
@@ -63,7 +67,7 @@ pub fn installed(ids: &[String]) -> std::result::Result<HashMap<String, Package>
     let _ = std::fs::remove_file(&file);
     let json: serde_json::Value =
         serde_json::from_str(text.trim_start_matches('\u{feff}')).map_err(|e| e.to_string())?;
-    let mut found = HashMap::new();
+    let mut found: HashMap<_, _> = github.join().unwrap_or_default().into_iter().collect();
     let packages = json["Sources"].as_array().into_iter().flatten().flat_map(|s| s["Packages"].as_array()).flatten();
     for package in packages {
         let Some(id) = package["PackageIdentifier"].as_str().filter(|id| ids.iter().any(|x| x == id)) else { continue };
@@ -177,6 +181,9 @@ pub fn install(id: &str, report: &dyn Fn(f64)) -> Result<bool> {
         return Err(fail("MT-2100", "앱 ID가 올바르지 않습니다.", ""));
     }
     wait_online(Duration::from_secs(180))?;
+    if let Some(app) = crate::github::find(id) {
+        return crate::github::install(app, report);
+    }
     let program = ensure_winget()?;
     let args = [
         "install",

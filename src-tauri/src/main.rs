@@ -3,6 +3,7 @@
 mod activation;
 mod desktop;
 mod finish;
+mod github;
 mod iso;
 mod packages;
 mod prepare;

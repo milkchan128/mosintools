@@ -8,6 +8,7 @@ export const categories: { id: AppCategory; name: string }[] = [
   { id: 'media', name: '미디어' },
   { id: 'dev', name: '개발' },
   { id: 'game', name: '게임' },
+  { id: 'custom', name: '커스터마이징' },
   { id: 'tool', name: '도구' },
 ]
 
@@ -16,6 +17,7 @@ const group = (category: AppCategory, items: [id: string, name: string, summary:
 
 /**
  * 설치할 수 있는 앱. id는 winget 저장소의 패키지 ID다. 점이 없는 ID(XP…)는 Microsoft Store에서 받는다.
+ * winget에 없는 앱은 src-tauri/src/github.rs에도 같은 ID로 등록해 GitHub 릴리스에서 받는다.
  * 일반 사용자가 두루 쓰는 앱을 넣고, 개발 도구는 기본적인 것만 둔다. 서비스가 끝났거나 제작사가 더는 관리하지 않는 앱은 뺀다.
  * 관리자 권한에서 설치를 거부하거나(Spotify) 무음 설치를 지원하지 않는 앱(VALORANT)은 넣지 않는다.
  */
@@ -103,6 +105,10 @@ export const apps: AppItem[] = [
     ['Guru3D.Afterburner', 'MSI Afterburner', '그래픽 카드 조절과 화면 표시'],
     ['Logitech.GHUB', 'Logitech G HUB', 'Logitech 게임 장비 설정'],
     ['RazerInc.RazerInstaller.Synapse4', 'Razer Synapse', 'Razer 장비 설정'],
+  ]),
+  ...group('custom', [
+    ['rlaahrhk.RenewDesk', 'RenewDesk', 'Windows 11 작업 표시줄을 알약 모양 바로 바꾸기'],
+    ['FlipsideStudios.Flipside', 'Flipside', 'Dock과 위젯이 있는 유리 느낌의 바탕 화면'],
   ]),
   ...group('tool', [
     ['Bandisoft.Bandizip', '반디집', '압축과 압축 풀기'],
