@@ -2044,7 +2044,7 @@ dependencies = [
 
 [[package]]
 name = "mosin-consent"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -2053,7 +2053,7 @@ dependencies = [
 
 [[package]]
 name = "mosin-pe"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "mosin-plan",
  "serde_json",
@@ -2062,14 +2062,14 @@ dependencies = [
 
 [[package]]
 name = "mosin-plan"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "mosin-setup"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "mosin-consent",
  "serde",
@@ -2082,7 +2082,7 @@ dependencies = [
 
 [[package]]
 name = "mosintools"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "base64 0.22.1",
  "mosin-consent",
