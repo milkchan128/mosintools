@@ -28,7 +28,8 @@ $gpu=@(Get-CimInstance Win32_VideoController | Where-Object {$_.PNPDeviceID -not
 "#;
 
 const DISKS: &str = r#"
-$media=@{}; Get-PhysicalDisk -ErrorAction SilentlyContinue | ForEach-Object { $media["$($_.DeviceId)"]="$($_.MediaType)" }
+# SSD/HDD 표시에만 쓴다. 안에서 난 예외는 SilentlyContinue로 막히지 않으므로 따로 잡는다.
+$media=@{}; try{Get-PhysicalDisk -ErrorAction SilentlyContinue | ForEach-Object { $media["$($_.DeviceId)"]="$($_.MediaType)" }}catch{}
 $types=@{'{c12a7328-f81f-11d2-ba4b-00a0c93ec93b}'='efi';'{e3c9e316-0b5c-4db8-817d-f92df00215ae}'='reserved';'{de94bba4-06d1-4d40-a16a-bfd50179d6ac}'='recovery';'{5808c8aa-7e8f-42e0-85d2-e1e90434cfb3}'='dynamic';'{af9b60a0-1431-4f62-bc68-3311714a69ad}'='dynamic'}
 $out=foreach($d in (Get-Disk | Sort-Object Number)){
  $parts=foreach($p in (Get-Partition -DiskNumber $d.Number -ErrorAction SilentlyContinue | Sort-Object Offset)){
@@ -153,6 +154,14 @@ mod tests {
                 is_system: system,
             }],
         }
+    }
+
+    /// 디스크 종류를 읽는 명령이 고장 난 PC에서도 디스크 목록은 읽어야 한다.
+    #[test]
+    fn reads_disks_without_media() {
+        let script = format!("function Get-PhysicalDisk{{[CmdletBinding()]param() throw '잘못된 속성입니다.'}}\n{DISKS}");
+        let list: Vec<DiskInfo> = powershell_json(&script, &[]).unwrap();
+        assert!(list.iter().all(|d| d.media.is_empty()));
     }
 
     #[test]
