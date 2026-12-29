@@ -1,11 +1,11 @@
 {
-  "version": "0.6.0",
-  "notes": "설치 화면을 새로 만들고, 오류를 더 빨리 고칠 수 있게 오류와 사용 기록을 보내는 기능을 넣었습니다.\n\n## 바뀐 점\n\n- **새 설치 화면**: 로고 조각이 내려와 맞춰지는 화면에서 설치합니다. 한국어, English, 日本語, 简体中文으로 볼 수 있습니다.\n- **오류와 사용 기록 보내기**: 문제를 찾아 고치는 데만 씁니다. 기본으로 켜져 있고, 설치 화면이나 `설정 → 정보 제공`에서 끌 수 있습니다.\n- 이미 쓰고 계셨다면 업데이트한 뒤 처음 열 때 한 번 묻습니다. 답하기 전에는 아무것도 보내지 않습니다.\n\n비밀번호, 제품 키, Wi-Fi 이름은 보내지 않습니다. 이름, 이메일, 파일 경로는 찾아서 가린 뒤에 보내고, 받은 기록은 90일이 지나면 지웁니다.\n\n## 처음 설치하기 전에\n\n- 64비트 인텔·AMD PC, UEFI 부팅, GPT 디스크에서 쓸 수 있습니다.\n- 재설치하면 선택한 영역의 자료가 모두 지워집니다. 중요한 자료는 다른 곳에 먼저 백업해 주세요.\n- 코드 서명 인증서가 없어 Windows SmartScreen 경고가 나올 수 있습니다. 아래 `MosinTools_0.6.0_x64-setup.exe`만 받아 주세요. `update.exe`는 자동 업데이트에 쓰는 파일입니다.",
-  "pub_date": "2026-12-28T13:41:30.234Z",
+  "version": "0.6.1",
+  "notes": "일부 PC에서 앱을 켜면 \"PC 정보를 읽지 못했습니다\"가 나오고 더 넘어가지 않던 문제를 고쳤습니다.\n\n## 바뀐 점\n\n- Windows에서 디스크 종류(SSD, HDD)를 읽지 못해도 앱이 열립니다. 이때는 디스크 이름 옆에 종류만 표시되지 않습니다.\n\n오류 화면이 계속 나와 자동 업데이트가 되지 않으면 아래 설치 파일을 받아 다시 설치해 주세요.\n\n## 처음 설치하기 전에\n\n- 64비트 인텔·AMD PC, UEFI 부팅, GPT 디스크에서 쓸 수 있습니다.\n- 재설치하면 선택한 영역의 자료가 모두 지워집니다. 중요한 자료는 다른 곳에 먼저 백업해 주세요.\n- 코드 서명 인증서가 없어 Windows SmartScreen 경고가 나올 수 있습니다. 아래 `MosinTools_0.6.1_x64-setup.exe`만 받아 주세요. `update.exe`는 자동 업데이트에 쓰는 파일입니다.",
+  "pub_date": "2026-12-29T17:02:40.161Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUalhHMjAvVTA0ZEJLMUxIdC94K3JsanlKdmFZQTBWS245NWUrSmJ4bjZYT2hIOXJtaXQ3V0lHaDhZampEMUQvRHBOYnlRajQ3MUtZeFYzbkNYNEJJczRQeFN3YWplakFRPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NDY1MjkwCWZpbGU6TW9zaW5Ub29sc18wLjYuMF94NjQtdXBkYXRlLmV4ZQl2ZXJzaW9uOjAuNi4wCmFSOXhmRG0rWjhhTXBOcURkcmlHaWI2RGE1WitVZ3dqT1g2YmRlK3EvYUM1L2xIWEZ2QkpNbFI4VllVTStvalByNC9pcEs1N3VhMHBxMytKMWJhaUJRPT0K",
-      "url": "https://github.com/milkchan128/mosintools/releases/download/v0.6.0/MosinTools_0.6.0_x64-update.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUalhHMjAvVTA0ZEtLczBUVWFVYTYwbzI5T29PY3hJU1FjRExEMWYwYUZqN2QzdVFSNUVyWFEwY2JFanNpTnRSVUMwOVB0c3RhVnJRRGxXd3ZHMTNHQkJrOWlTcFZxcHdZPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NTYzNzYwCWZpbGU6TW9zaW5Ub29sc18wLjYuMV94NjQtdXBkYXRlLmV4ZQl2ZXJzaW9uOjAuNi4xCk5vaW1yTVlIS1RKbTJuWGpod0FDcmV3djZSQ1B1ZkFRLzRvYVdpbVpmRVo2ekZpa2svZnVjMEkzcDFGR2ptRm1wRnNBSFloQ3MxRmkyMnVMWlFFM0N3PT0K",
+      "url": "https://github.com/milkchan128/mosintools/releases/download/v0.6.1/MosinTools_0.6.1_x64-update.exe"
     }
   }
 }
