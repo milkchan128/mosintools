@@ -243,12 +243,51 @@ fn free_name(folder: &Path, name: &str) -> PathBuf {
 }
 
 pub fn client() -> std::result::Result<reqwest::Client, reqwest::Error> {
+    builder().build()
+}
+
+fn builder() -> reqwest::ClientBuilder {
     reqwest::Client::builder()
         .tls_backend_native()
         .https_only(true)
         .connect_timeout(Duration::from_secs(20))
         .read_timeout(Duration::from_secs(45))
-        .build()
+}
+
+/// 오류 안쪽의 원인까지 이어 붙인다. 겉의 문구만으로는 DNS, TLS, 시간 초과를 구분할 수 없다.
+fn causes(error: &dyn std::error::Error) -> String {
+    let mut text = error.to_string();
+    let mut inner = error.source();
+    while let Some(cause) = inner {
+        let cause_text = cause.to_string();
+        if !text.contains(&cause_text) {
+            text = format!("{text}: {cause_text}");
+        }
+        inner = cause.source();
+    }
+    text
+}
+
+/// 파일 크기를 물어보고, 응답을 받은 연결 방식을 함께 돌려준다.
+/// 잠깐 끊긴 것이면 다시 시도하고, IPv6만 막힌 곳도 있어 한 번씩 번갈아 IPv4로만 연결한다.
+fn head(url: &Url) -> Result<(reqwest::Client, reqwest::Response)> {
+    let mut attempt = 0;
+    loop {
+        check_cancel()?;
+        let ipv4 = (attempt % 2 == 1).then_some(std::net::IpAddr::V4(std::net::Ipv4Addr::UNSPECIFIED));
+        let client = builder().local_address(ipv4).build().map_err(|e| blocked(&causes(&e)))?;
+        let result = block_on(async { client.head(url.clone()).send().await });
+        attempt += 1;
+        match result {
+            Ok(response) if !response.status().is_server_error() || attempt >= RETRIES => return Ok((client, response)),
+            Err(e) if attempt >= RETRIES => return Err(blocked(&causes(&e.without_url()))),
+            _ => {}
+        }
+        for _ in 0..attempt * 3 {
+            check_cancel()?;
+            std::thread::sleep(Duration::from_millis(300));
+        }
+    }
 }
 
 /// `part` 뒤에 이어서 받는다. 끊기면 오류를 돌려주고 받은 만큼은 남겨 둔다.
@@ -272,16 +311,12 @@ async fn fetch(
         return Ok(());
     }
     let range = format!("bytes={done}-");
-    let mut response = client
-        .get(link.url.clone())
-        .header("Range", range)
-        .send()
-        .await
-        .map_err(|e| lost(e.without_url().to_string()))?;
+    let mut response =
+        client.get(link.url.clone()).header("Range", range).send().await.map_err(|e| lost(causes(&e.without_url())))?;
     if response.status().as_u16() != 206 {
         return Err(lost(format!("HTTP {}", response.status().as_u16())));
     }
-    while let Some(chunk) = response.chunk().await.map_err(|e| lost(e.without_url().to_string()))? {
+    while let Some(chunk) = response.chunk().await.map_err(|e| lost(causes(&e.without_url())))? {
         check_cancel()?;
         file.write_all(&chunk).map_err(save_error)?;
         done += chunk.len() as u64;
@@ -311,8 +346,7 @@ pub fn download(app: &AppHandle, version: &str, language: &str, folder: &str, re
 }
 
 fn save(link: &Link, folder: &Path, report: &dyn Fn(Progress)) -> Result<PathBuf> {
-    let client = client().map_err(|e| blocked(&e.to_string()))?;
-    let head = block_on(client.head(link.url.clone()).send()).map_err(|e| blocked(&e.without_url().to_string()))?;
+    let (client, head) = head(&link.url)?;
     let total = head
         .headers()
         .get("content-length")
@@ -432,6 +466,37 @@ mod tests {
         }
         assert!(picker("ja-JP").unwrap().contains(r#"/"Japanese"/"#));
         assert!(picker("en-GB").is_none());
+    }
+
+    #[test]
+    fn shows_inner_cause() {
+        let inner = std::io::Error::other("dns error");
+        let outer = std::io::Error::other(Outer(inner));
+        assert_eq!(causes(&outer), "error sending request: dns error");
+    }
+
+    #[derive(Debug)]
+    struct Outer(std::io::Error);
+    impl std::fmt::Display for Outer {
+        fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+            f.write_str("error sending request")
+        }
+    }
+    impl std::error::Error for Outer {
+        fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+            Some(&self.0)
+        }
+    }
+
+    /// 두 연결 방식 모두 Microsoft 서버의 응답을 받는지 확인한다.
+    #[test]
+    #[ignore = "인터넷에 연결한다"]
+    fn reaches_microsoft() {
+        let url: Url = format!("https://{FILE_HOST}/dbazure/none.iso").parse().unwrap();
+        assert!(head(&url).unwrap().1.status().is_client_error());
+        let ipv4 = std::net::IpAddr::V4(std::net::Ipv4Addr::UNSPECIFIED);
+        let client = builder().local_address(ipv4).build().unwrap();
+        assert!(block_on(async { client.head(url).send().await }).unwrap().status().is_client_error());
     }
 
     #[test]
