@@ -1,7 +1,7 @@
 //! 새 Windows에서 이어서 하는 일과 Windows Update 드라이버
 
 use crate::desktop;
-use crate::packages::{wait_for_network, wait_online};
+use crate::packages::wait_online;
 use crate::prepare::remove_staging;
 use crate::tools::*;
 use crate::wifi;
@@ -31,7 +31,7 @@ pub fn run_task(id: &str, report: &dyn Fn(f64)) -> Result<bool> {
         "desktop-refresh" => desktop::refresh().map(|_| false),
         "cleanup" => clean().map(|_| false),
         "network" => {
-            let online = wait_for_network();
+            let online = wait_online(Duration::from_secs(180));
             wifi::restore_location();
             online.map(|_| false)
         }

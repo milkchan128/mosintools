@@ -236,12 +236,6 @@ async fn is_online() -> bool {
     blocking(packages::online).await
 }
 
-/// 인터넷을 기다리지 않고 남은 작업을 계속한다.
-#[tauri::command]
-fn skip_network() {
-    packages::OFFLINE.store(true, Ordering::SeqCst);
-}
-
 #[tauri::command]
 async fn wifi_list() -> wifi::WifiList {
     blocking(wifi::list).await
@@ -369,7 +363,6 @@ fn main() {
             finish_resume,
             ensure_desktop,
             is_online,
-            skip_network,
             wifi_list,
             wifi_connect,
             wifi_allow_location,

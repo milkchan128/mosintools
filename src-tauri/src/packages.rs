@@ -4,7 +4,6 @@ use crate::tools::{fail, percent, powershell, run_with, Result, TaskError};
 use serde::Serialize;
 use std::collections::HashMap;
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 #[derive(Serialize, Default, Clone)]
@@ -83,16 +82,30 @@ pub fn installed(ids: &[String]) -> std::result::Result<HashMap<String, Package>
     Ok(found)
 }
 
-/// 사용자가 인터넷 없이 계속하기를 골랐는지. 남은 작업이 저마다 오래 기다리지 않게 한다.
-pub static OFFLINE: AtomicBool = AtomicBool::new(false);
+/// 인터넷이 되는지 볼 때 연결해 보는 곳. 한 곳만 막힌 네트워크를 끊긴 것으로 보지 않게 여럿을 둔다.
+const PROBES: [&str; 3] = ["cdn.winget.microsoft.com", "www.microsoft.com", "github.com"];
 
+/// 한 곳이라도 연결되면 true다. IPv6만 안 되는 곳이 있어 IPv4와 IPv6를 모두 시도한다.
 pub fn online() -> bool {
     use std::net::{TcpStream, ToSocketAddrs};
-    ("cdn.winget.microsoft.com", 443)
-        .to_socket_addrs()
-        .ok()
-        .and_then(|mut a| a.next())
-        .is_some_and(|a| TcpStream::connect_timeout(&a, Duration::from_secs(5)).is_ok())
+    let (sender, receiver) = std::sync::mpsc::channel();
+    for host in PROBES {
+        let sender = sender.clone();
+        std::thread::spawn(move || {
+            let addresses: Vec<_> = (host, 443).to_socket_addrs().map(Iterator::collect).unwrap_or_default();
+            let v6 = addresses.iter().find(|a| a.is_ipv6());
+            let v4 = addresses.iter().find(|a| a.is_ipv4());
+            for address in v4.into_iter().chain(v6) {
+                if TcpStream::connect_timeout(address, Duration::from_secs(4)).is_ok() {
+                    let _ = sender.send(());
+                    return;
+                }
+            }
+        });
+    }
+    drop(sender);
+    // 모두 실패하면 보내는 쪽이 사라져 바로 끝난다.
+    receiver.recv().is_ok()
 }
 
 fn offline() -> TaskError {
@@ -102,22 +115,10 @@ fn offline() -> TaskError {
 pub fn wait_online(limit: Duration) -> Result<()> {
     let start = Instant::now();
     while !online() {
-        if OFFLINE.load(Ordering::SeqCst) || start.elapsed() > limit {
+        if start.elapsed() > limit {
             return Err(offline());
         }
         std::thread::sleep(Duration::from_secs(3));
-    }
-    Ok(())
-}
-
-/// 연결되거나 사용자가 건너뛸 때까지 기다린다. 화면에서는 그동안 Wi-Fi를 고를 수 있다.
-pub fn wait_for_network() -> Result<()> {
-    OFFLINE.store(false, Ordering::SeqCst);
-    while !online() {
-        if OFFLINE.load(Ordering::SeqCst) {
-            return Err(offline());
-        }
-        std::thread::sleep(Duration::from_secs(1));
     }
     Ok(())
 }

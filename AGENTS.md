@@ -4,7 +4,7 @@
 ```
 src/                     # 화면 (React)
 ├─ Boot.tsx              # PC 읽기, 자동 업데이트, 이어하기 판단
-├─ core/                 # React와 무관한 로직 (작업 큐, 디스크 계획, 응답 파일, 설정 파일, 모자이크)
+├─ core/                 # React와 무관한 로직 (작업 큐, 인터넷 대기, 디스크 계획, 응답 파일, 설정 파일, 모자이크)
 ├─ services/
 │  ├─ api.ts             # Rust 명령 호출 지점
 │  ├─ isoReader.ts       # ISO(UDF) → install.wim/esd 정보
@@ -93,6 +93,7 @@ prototype/               # 이전 화면 프로토타입 (빌드와 무관)
 - 튜토리얼이 비추는 요소의 `data-tour` 이름을 바꾸면 Tutorial.tsx도 함께 수정
 - 외부 링크는 desktop.rs의 정해 둔 GitHub 주소만, 탐색기로 일반 권한에서 열기
 - 커밋 해시는 vite.config.ts가 빌드할 때 `__COMMIT__`로 넣음
+- 새 Windows의 드라이버·앱 작업은 인터넷 연결 뒤에만 실행 (core/network.ts), 건너뛰기 금지
 - 탐색기를 끝내면 반드시 다시 열기 (taskkill 뒤에는 저절로 켜지지 않음)
 - Edge를 막아도 앱이 쓰는 WebView2는 유지, Edge 제거 프로그램은 무인 실행 불가
 - Wi-Fi 목록용 위치 권한은 마칠 때 원래대로, 비밀번호와 이름은 로그 금지

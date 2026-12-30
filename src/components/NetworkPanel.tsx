@@ -153,7 +153,7 @@ export function NetworkPanel() {
     <section className="network reveal" aria-labelledby="network-title">
       <div>
         <h2 id="network-title">{t('인터넷에 연결해 주세요')}</h2>
-        <p className="hint">{t('드라이버와 앱을 받을 때 필요합니다. 연결되면 바로 이어집니다.')}</p>
+        <p className="hint">{t('Wi-Fi나 랜선을 연결해야 드라이버와 앱을 설치할 수 있습니다. 연결되면 바로 이어집니다.')}</p>
       </div>
 
       {joined && (
@@ -239,9 +239,6 @@ export function NetworkPanel() {
         </Button>
         <Button size="sm" variant="quiet" onClick={() => void openSettings()}>
           {t('Windows 네트워크 설정')}
-        </Button>
-        <Button size="sm" variant="quiet" disabled={busy} onClick={() => void api.skipNetwork()}>
-          {t('인터넷 없이 계속')}
         </Button>
       </div>
     </section>

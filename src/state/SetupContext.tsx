@@ -13,6 +13,7 @@ import { getLang, t, tm, useLang } from '../i18n'
 import { keepsDrivers, prepareTasks, setupTasks, windowsName } from '../core/buildTasks'
 import type { ResumeConfig } from '../core/buildTasks'
 import { effectiveScope, selectedDisk } from '../core/diskPlan'
+import { whenOnline } from '../core/network'
 import { TaskQueue } from '../core/taskQueue'
 import { buildUnattend, layeredDriver, refreshesDesktop } from '../core/unattend'
 import { defaultConfigFor, followLanguage } from '../data/prefs'
@@ -44,6 +45,8 @@ interface SetupValue {
   /** 새 Windows를 설정하는 애니메이션이 화면 전체를 덮고 있는지 */
   covered: boolean
   setCovered: (covered: boolean) => void
+  /** 새 Windows에서 인터넷이 연결되기를 기다리는 중인지 */
+  offline: boolean
   queues: Queues
   logs: LogEntry[]
   log: (level: LogLevel, message: string) => void
@@ -73,6 +76,7 @@ export function SetupProvider({ resume, savedLogs, children }: ProviderProps) {
   const [phase, setPhase] = useState<Phase>(resume ? 'setup' : 'configure')
   const [cleaning, setCleaning] = useState(false)
   const [covered, setCovered] = useState(!!resume)
+  const [offline, setOffline] = useState(false)
   const [logs, setLogs] = useState<LogEntry[]>(() =>
     savedLogs.map((entry, id) => ({ ...entry, id, at: new Date(entry.at) })),
   )
@@ -105,7 +109,11 @@ export function SetupProvider({ resume, savedLogs, children }: ProviderProps) {
     }
     return {
       prepare: new TaskQueue({ runner: runTask, onSettled, stopOnError: true }),
-      setup: new TaskQueue({ runner: runTask, onSettled, stopOnError: false }),
+      setup: new TaskQueue({
+        runner: whenOnline(runTask, { isOnline: api.isOnline, onWaiting: setOffline }),
+        onSettled,
+        stopOnError: false,
+      }),
       manage: new TaskQueue({ runner: runTask, onSettled, stopOnError: false }),
     }
   })
@@ -203,12 +211,13 @@ export function SetupProvider({ resume, savedLogs, children }: ProviderProps) {
       finishSetup,
       covered,
       setCovered,
+      offline,
       queues,
       logs,
       log,
       clearLogs,
     }),
-    [config, updateConfig, reached, reach, phase, startPrepare, cleaning, cleanUp, finishSetup, covered, queues, logs, log, clearLogs],
+    [config, updateConfig, reached, reach, phase, startPrepare, cleaning, cleanUp, finishSetup, covered, offline, queues, logs, log, clearLogs],
   )
   return <SetupContext value={value}>{children}</SetupContext>
 }

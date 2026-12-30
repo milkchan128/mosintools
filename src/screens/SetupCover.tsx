@@ -33,36 +33,11 @@ function dockOf(apps: Task[]) {
   return { shown: apps.slice(start, start + DOCK), before: start, after: Math.max(0, apps.length - start - DOCK) }
 }
 
-/** 인터넷을 기다리는 중인지. 랜선처럼 바로 확인되는 PC에서는 화면을 바꾸지 않는다. */
-export function useWaitingForNetwork(tasks: Task[]) {
-  const checking = tasks.some((t) => t.target === 'network' && t.status === 'running')
-  const [offline, setOffline] = useState(false)
-  useEffect(() => {
-    if (!checking) return
-    let stopped = false
-    const timer = setTimeout(() => {
-      void api
-        .isOnline()
-        .catch(() => false)
-        .then((online) => {
-          if (!stopped) setOffline(!online)
-        })
-    }, 1500)
-    return () => {
-      stopped = true
-      clearTimeout(timer)
-      setOffline(false)
-    }
-  }, [checking])
-  return checking && offline
-}
-
 /** 새 Windows를 설정하는 동안 화면 전체를 덮는 애니메이션 */
 export function SetupCover() {
-  const { queues, setCovered, log } = useSetup()
+  const { queues, setCovered, log, offline: waiting } = useSetup()
   const tasks = useTasks(queues.setup)
   const { progress, current, finished, failed, total } = summarize(tasks)
-  const waiting = useWaitingForNetwork(tasks)
   const [leaving, setLeaving] = useState(false)
   const over = total > 0 && finished
 

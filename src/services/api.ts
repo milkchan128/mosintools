@@ -164,7 +164,6 @@ export const api = {
   finishResume: () => invoke<void>('finish_resume'),
   ensureDesktop: () => invoke<void>('ensure_desktop'),
   isOnline: () => invoke<boolean>('is_online'),
-  skipNetwork: () => invoke<void>('skip_network'),
   wifiList: () => invoke<WifiList>('wifi_list'),
   wifiConnect: (request: WifiRequest) => invoke<void>('wifi_connect', { request }),
   wifiAllowLocation: () => invoke<void>('wifi_allow_location'),

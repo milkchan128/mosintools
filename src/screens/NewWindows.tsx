@@ -11,7 +11,6 @@ import { useDevice } from '../state/device'
 import { useSetup, useTasks } from '../state/SetupContext'
 import { useUi } from '../state/UiContext'
 import type { Task } from '../types'
-import { useWaitingForNetwork } from './SetupCover'
 
 type Filter = 'all' | 'app' | 'driver' | 'failed'
 
@@ -19,11 +18,11 @@ const matches = (task: Task, filter: Filter) =>
   filter === 'all' || (filter === 'failed' ? task.status === 'failed' : task.group === filter)
 
 export function NewWindows() {
-  const { config, queues, finishSetup, log, covered, setCovered } = useSetup()
+  const { config, queues, finishSetup, log, covered, setCovered, offline } = useSetup()
   const { pc, unknown } = useDevice()
   const { navigate, notify } = useUi()
   const tasks = useTasks(queues.setup)
-  const waiting = useWaitingForNetwork(tasks) && !covered
+  const waiting = offline && !covered
   const [filter, setFilter] = useState<Filter>('all')
   const { total, done, failed, current, finished } = summarize(tasks)
   const count = (f: Filter) => tasks.filter((t) => matches(t, f)).length
