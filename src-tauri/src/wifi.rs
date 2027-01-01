@@ -401,36 +401,56 @@ pub fn connect(request: &Request) -> Result<()> {
 
 /* ── 위치 권한 ── */
 
-/// Windows 11 24H2부터는 위치 권한이 있어야 Wi-Fi 목록을 준다.
-/// 사용자가 허용을 누른 동안만 켜고, 원래 값을 파일에 남겨 두었다가 되돌린다.
+/// Windows 11 24H2부터는 위치 서비스가 켜져 있어야 Wi-Fi 목록을 준다.
+/// 목록을 찾는 동안만 켜고, 원래 값을 파일에 남겨 두었다가 되돌린다.
 const LOCATION_FILE: &str = "location.json";
 
-const ALLOW_LOCATION: &str = r#"
+/// 설정 앱의 위치 서비스 스위치와 같은 명령. 없거나 실패해도 레지스트리 값으로 이어 간다.
+const LOCATION_SWITCH: &str = r#"
 $s='SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location'
-$items=@(@("HKLM:\$s",'Value'),@("HKCU:\$s",'Value'),@("HKCU:\$s\NonPackaged",'Value'),
- @('HKLM:\SOFTWARE\Policies\Microsoft\Windows\LocationAndSensors','DisableLocation'))
+function Switch-Location($on){
+ try{$p=Start-Process "$env:windir\System32\SystemSettingsAdminFlows.exe" "SetCamSystemGlobal location $on" -WindowStyle Hidden -PassThru
+  if(-not $p.WaitForExit(10000)){$p.Kill()}}catch{}
+}
+function Update-Location{Restart-Service lfsvc -Force -WarningAction SilentlyContinue -ErrorAction SilentlyContinue}
+"#;
+
+const ALLOW_LOCATION: &str = r#"
+$items=@(@('HKLM:\SOFTWARE\Policies\Microsoft\Windows\LocationAndSensors','DisableLocation',$null),
+ @("HKLM:\$s",'Value','Allow'),@("HKCU:\$s",'Value','Allow'),@("HKCU:\$s\NonPackaged",'Value','Allow'),
+ @('HKLM:\SYSTEM\CurrentControlSet\Services\lfsvc\Service\Configuration','Status',1))
 $old=@($items|ForEach-Object{[pscustomobject]@{path=$_[0];name=$_[1];value=(Get-ItemProperty $_[0] -ErrorAction SilentlyContinue).($_[1])}})
+if(-not@(0..4|Where-Object{$old[$_].value -ne $items[$_][2]}).Count){return}
 if(-not(Test-Path $env:MT_FILE)){[IO.File]::WriteAllText($env:MT_FILE,(ConvertTo-Json -InputObject $old -Compress))}
-foreach($i in $items[0..2]){if(-not(Test-Path $i[0])){New-Item $i[0] -Force|Out-Null};Set-ItemProperty $i[0] $i[1] 'Allow'}
-Remove-ItemProperty $items[3][0] $items[3][1] -ErrorAction SilentlyContinue
+Remove-ItemProperty $items[0][0] $items[0][1] -ErrorAction SilentlyContinue
+Switch-Location 1
+foreach($i in $items[1..4]){if(-not(Test-Path $i[0])){New-Item $i[0] -Force|Out-Null};Set-ItemProperty $i[0] $i[1] $i[2]}
+Update-Location
 "#;
 
 const RESTORE_LOCATION: &str = r#"
-foreach($i in (ConvertFrom-Json ([IO.File]::ReadAllText($env:MT_FILE)))){
+$old=@((ConvertFrom-Json ([IO.File]::ReadAllText($env:MT_FILE)))|ForEach-Object{$_})
+if(($old|Where-Object path -eq "HKLM:\$s").value -ne 'Allow'){Switch-Location 0}
+foreach($i in $old){
  if($null -eq $i.value){Remove-ItemProperty $i.path $i.name -ErrorAction SilentlyContinue}
  elseif($i.value -is [string]){Set-ItemProperty $i.path $i.name $i.value}
  else{Set-ItemProperty $i.path $i.name ([int]$i.value) -Type DWord}
 }
+Update-Location
 "#;
 
-pub fn allow_location() -> std::result::Result<(), String> {
+fn location_script(script: &str) -> std::result::Result<(), String> {
     let file = data_dir().join(LOCATION_FILE);
-    powershell(ALLOW_LOCATION, &[("MT_FILE", &file.to_string_lossy())]).map(|_| ())
+    powershell(&format!("{LOCATION_SWITCH}{script}"), &[("MT_FILE", &file.to_string_lossy())]).map(|_| ())
+}
+
+pub fn allow_location() -> std::result::Result<(), String> {
+    location_script(ALLOW_LOCATION)
 }
 
 pub fn restore_location() {
     let file = data_dir().join(LOCATION_FILE);
-    if file.exists() && powershell(RESTORE_LOCATION, &[("MT_FILE", &file.to_string_lossy())]).is_ok() {
+    if file.exists() && location_script(RESTORE_LOCATION).is_ok() {
         let _ = fs::remove_file(file);
     }
 }

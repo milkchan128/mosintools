@@ -22,7 +22,7 @@ function Signal({ value }: { value: number }) {
 
 /** 인터넷이 없을 때 Wi-Fi를 골라 연결하는 화면. 연결되면 기다리던 작업이 알아서 이어진다. */
 export function NetworkPanel() {
-  const { log, setCovered } = useSetup()
+  const { log } = useSetup()
   const [list, setList] = useState<WifiList>()
   const [scanning, setScanning] = useState(false)
   const [chosen, setChosen] = useState<string>()
@@ -34,17 +34,23 @@ export function NetworkPanel() {
   const [error, setError] = useState<string>()
   const alive = useRef(true)
   const searching = useRef(false)
+  const allowed = useRef(false)
 
   const scan = useCallback(async () => {
     if (searching.current) return
     searching.current = true
     setScanning(true)
+    // 위치 서비스가 꺼진 채로 목록을 찾으면 Windows가 허용 창을 띄우므로 먼저 켠다.
+    if (!allowed.current) {
+      allowed.current = true
+      await api.wifiAllowLocation().catch((cause: unknown) => log('warn', errorText(cause)))
+    }
     const next = await api.wifiList().catch(() => undefined)
     searching.current = false
     if (!alive.current) return
     if (next) setList(next)
     setScanning(false)
-  }, [])
+  }, [log])
 
   useEffect(() => {
     alive.current = true
@@ -93,15 +99,8 @@ export function NetworkPanel() {
     void connect(network)
   }
 
-  const allow = async () => {
-    await api.wifiAllowLocation().catch((cause: unknown) => setError(errorText(cause)))
-    void scan()
-  }
-
-  const openSettings = async () => {
-    setCovered(false)
-    await api.openNetworkSettings().catch((cause: unknown) => log('warn', errorText(cause)))
-  }
+  const openSettings = (open: () => Promise<void>) =>
+    void open().catch((cause: unknown) => log('warn', errorText(cause)))
 
   const form = (network?: WifiNetwork) =>
     network?.security === 'enterprise' ? (
@@ -187,10 +186,10 @@ export function NetworkPanel() {
           {list.denied && !list.networks.length && (
             <div className="network-denied">
               <p>
-                {t('Windows는 위치 권한이 있어야 Wi-Fi 목록을 보여 줍니다. 연결할 때까지만 허용하고 끝나면 원래대로 되돌립니다.')}
+                {t('위치 서비스를 자동으로 켜지 못해 Wi-Fi 목록을 볼 수 없습니다. 위치 설정에서 위치 서비스와 앱 액세스를 켠 뒤 ‘다시 찾기’를 눌러 주세요.')}
               </p>
-              <Button size="sm" onClick={() => void allow()}>
-                {t('허용하고 목록 보기')}
+              <Button size="sm" onClick={() => openSettings(api.openLocationSettings)}>
+                {t('위치 설정 열기')}
               </Button>
             </div>
           )}
@@ -237,7 +236,7 @@ export function NetworkPanel() {
           <RotateCw aria-hidden="true" className={scanning ? 'icon-spin' : 'icon-spin-hover'} />
           {scanning ? t('찾는 중…') : t('다시 찾기')}
         </Button>
-        <Button size="sm" variant="quiet" onClick={() => void openSettings()}>
+        <Button size="sm" variant="quiet" onClick={() => openSettings(api.openNetworkSettings)}>
           {t('Windows 네트워크 설정')}
         </Button>
       </div>

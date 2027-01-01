@@ -168,6 +168,7 @@ export const api = {
   wifiConnect: (request: WifiRequest) => invoke<void>('wifi_connect', { request }),
   wifiAllowLocation: () => invoke<void>('wifi_allow_location'),
   openNetworkSettings: () => invoke<void>('open_network_settings'),
+  openLocationSettings: () => invoke<void>('open_location_settings'),
   licenseStatus: () => invoke<LicenseStatus>('license_status'),
   /** 키가 null이면 메인보드에 저장된 키를 쓴다. */
   activateWindows: (key: string | null) => invoke<void>('activate_windows', { key }),

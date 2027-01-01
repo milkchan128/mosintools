@@ -256,6 +256,11 @@ fn open_network_settings() -> Text<()> {
     tools::run("cmd.exe", &["/c", "start", "ms-settings:network"]).map(|_| ())
 }
 
+#[tauri::command]
+fn open_location_settings() -> Text<()> {
+    tools::run("cmd.exe", &["/c", "start", "ms-settings:privacy-location"]).map(|_| ())
+}
+
 /* ── 정품 인증 ── */
 
 #[tauri::command]
@@ -367,6 +372,7 @@ fn main() {
             wifi_connect,
             wifi_allow_location,
             open_network_settings,
+            open_location_settings,
             license_status,
             activate_windows,
             open_activation_settings,
