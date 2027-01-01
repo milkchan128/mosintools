@@ -1,11 +1,11 @@
 {
-  "version": "0.6.2",
-  "notes": "새 Windows에서 인터넷이 연결된 뒤에만 앱을 설치하고, Windows ISO를 받을 때 잠깐 끊겨도 다시 시도합니다.\n\n## 바뀐 점\n\n- 새 Windows에서 Wi-Fi나 랜선이 연결될 때까지 드라이버와 앱 설치를 시작하지 않습니다. ‘인터넷 없이 계속’ 버튼은 없앴습니다.\n- 앱을 설치하는 도중 인터넷이 끊기면 실패로 넘기지 않고, 다시 연결되면 이어서 설치합니다.\n- 인터넷이 되는데도 연결되지 않았다고 나올 수 있던 문제를 고쳤습니다.\n- Windows ISO를 받기 시작할 때 Microsoft 서버에 연결하지 못하면 바로 멈추지 않고 여러 번 다시 시도합니다. 그래도 안 되면 자세한 원인을 함께 보여 줍니다.\n\n## 처음 설치하기 전에\n\n- 64비트 인텔·AMD PC, UEFI 부팅, GPT 디스크에서 쓸 수 있습니다.\n- 재설치하면 선택한 영역의 자료가 모두 지워집니다. 중요한 자료는 다른 곳에 먼저 백업해 주세요.\n- 코드 서명 인증서가 없어 Windows SmartScreen 경고가 나올 수 있습니다. 아래 `MosinTools_0.6.2_x64-setup.exe`만 받아 주세요. `update.exe`는 자동 업데이트에 쓰는 파일입니다.",
-  "pub_date": "2026-12-30T09:19:35.769Z",
+  "version": "0.6.3",
+  "notes": "새 Windows에서 Wi-Fi에 연결할 때 위치 서비스를 직접 켜지 않아도 되고, Windows 설정 창이 화면 뒤에 숨지 않습니다.\n\n## 바뀐 점\n\n- Wi-Fi 목록을 찾기 전에 위치 서비스를 자동으로 켭니다. 연결을 마치면 원래 설정으로 되돌립니다.\n- 인터넷 연결을 기다리는 동안에는 전체 화면이 다른 창을 가리지 않습니다. Windows 설정이나 허용 창이 뜨면 바로 위에 보입니다.\n- 위치 서비스를 자동으로 켜지 못하면 ‘위치 설정 열기’ 버튼을 보여 줍니다.\n\n## 처음 설치하기 전에\n\n- 64비트 인텔·AMD PC, UEFI 부팅, GPT 디스크에서 쓸 수 있습니다.\n- 재설치하면 선택한 영역의 자료가 모두 지워집니다. 중요한 자료는 다른 곳에 먼저 백업해 주세요.\n- 코드 서명 인증서가 없어 Windows SmartScreen 경고가 나올 수 있습니다. 아래 `MosinTools_0.6.3_x64-setup.exe`만 받아 주세요. `update.exe`는 자동 업데이트에 쓰는 파일입니다.",
+  "pub_date": "2027-01-01T05:52:12.427Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUalhHMjAvVTA0ZEFhYm00KzZCZ2tzc0hCQVNIdWZnVmhKTGF5WHRCa2ttbGlkMm1PN1ZJNGI0c04xK3EyWVRyUGwwOHlWTmRxdyt1ZmZCTFpDK00vcHJNWHJrYTBkQVFBPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NjIyMzc1CWZpbGU6TW9zaW5Ub29sc18wLjYuMl94NjQtdXBkYXRlLmV4ZQl2ZXJzaW9uOjAuNi4yCjlFbFYxdEtIQ2dXQ0lHZlh5eHA1TWJiY0pCSk5QL2c3N3Vod0VobjlXM2l3eHRvUEFNS09vWXN1UExkYzRmaTVkc1NJazRFSXk3T1g3SWxhaFgwaERnPT0K",
-      "url": "https://github.com/milkchan128/mosintools/releases/download/v0.6.2/MosinTools_0.6.2_x64-update.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUalhHMjAvVTA0ZEFKNmxya2pLZ2g5RzY1OFVkcDBFbitROXhpbkdhR0NZMGEzOWpabU0xNlVoeWxwU1d4RmZJc1NkbU1wWkZWLytLamlxc0g5S1N0dldOVTVvNkRLRnc0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NzgyNzMyCWZpbGU6TW9zaW5Ub29sc18wLjYuM194NjQtdXBkYXRlLmV4ZQl2ZXJzaW9uOjAuNi4zCng5bHdFUUFFRUd2aithU3laSGJ0RStFc281STFqbGdDSk9YaXptZVc2MExtUU5tYkpxZFI1RDIwMU5ZdjBKamhyUzF4RHhhaEx1VmJKbE5PUVJJNERBPT0K",
+      "url": "https://github.com/milkchan128/mosintools/releases/download/v0.6.3/MosinTools_0.6.3_x64-update.exe"
     }
   }
 }
