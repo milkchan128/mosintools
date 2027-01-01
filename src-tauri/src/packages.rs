@@ -157,6 +157,22 @@ fn ensure_winget() -> Result<String> {
     })
 }
 
+/// 설치 프로그램이 실패했다는 winget의 종료 코드
+const INSTALLER_FAILED: u32 = 0x8A15_0006;
+
+/// winget이 마지막에 적은 설치 프로그램의 종료 코드. 문구는 언어마다 달라 줄 끝의 숫자만 읽는다.
+fn installer_code(output: &str) -> Option<String> {
+    output.lines().rev().find_map(|line| {
+        let value = line.rsplit([':', '：']).next().filter(|v| v.len() < line.len())?.trim();
+        let code = match value.strip_prefix("0x") {
+            Some(hex) => u32::from_str_radix(hex, 16).ok()?,
+            None => value.parse::<i64>().ok().and_then(|n| u32::try_from(n).or(i32::try_from(n).map(|n| n as u32)).ok())?,
+        };
+        // 1603 같은 값은 십진수로, 0xC0000005 같은 값은 십육진수로 찾아보기 쉽다.
+        Some(if code > 0xFFFF { format!("{code:#X}") } else { code.to_string() })
+    })
+}
+
 /// winget의 종료 코드를 안내 문구로 바꾼다.
 fn explain(code: i32) -> (&'static str, &'static str) {
     match code as u32 {
@@ -213,6 +229,11 @@ pub fn install(id: &str, report: &dyn Fn(f64)) -> Result<bool> {
         0x8A15_0109 | 0x8A15_010A => Ok(true),
         _ => {
             let (reason, action) = explain(output.code);
+            let installer = (output.code as u32 == INSTALLER_FAILED).then(|| installer_code(&output.text)).flatten();
+            let reason = match installer {
+                Some(code) => format!("설치 프로그램이 오류로 끝났습니다. (종료 코드 {code})"),
+                None => reason.to_string(),
+            };
             Err(fail(&format!("MT-2104 ({:#X})", output.code), reason, action))
         }
     }
@@ -231,6 +252,18 @@ mod tests {
         assert_eq!(parse_upgrade(table, "Kakao.KakaoTalk"), Some(("26.11.0.5".into(), "26.12.0.1".into())));
         assert_eq!(parse_upgrade(table, "Microsoft.VisualStudioCode"), Some(("1.146.0".into(), "1.151.0".into())));
         assert_eq!(parse_upgrade(table, "Git.Git"), None);
+    }
+
+    #[test]
+    fn reads_installer_exit_code() {
+        let code = |text: &str| installer_code(text);
+        assert_eq!(code("Starting package install...\r\nInstaller failed with exit code: 1603\r\n").as_deref(), Some("1603"));
+        assert_eq!(code("설치 관리자가 종료 코드로 인해 실패함: 3221225477\n").as_deref(), Some("0xC0000005"));
+        assert_eq!(code("安装程序失败，退出代码为: -1073741819").as_deref(), Some("0xC0000005"));
+        assert_eq!(code("インストーラーが終了コードで失敗しました: 0x80070643").as_deref(), Some("0x80070643"));
+        // 로그 위치가 뒤따라도 그 앞의 코드를 찾는다.
+        assert_eq!(code("failed with exit code: 5\nInstaller log is available at: C:\\a.log").as_deref(), Some("5"));
+        assert_eq!(code("Downloading https://example.com/a.exe\n12\n"), None);
     }
 
     #[test]

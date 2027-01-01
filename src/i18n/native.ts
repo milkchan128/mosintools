@@ -90,6 +90,7 @@ export const nativeMessages: Record<string, [en: string, ja: string, zh: string]
   '실행 중인 앱과 설치 창을 닫고 다시 시도해 주세요.': ['Close running apps and installer windows, then try again.', '実行中のアプリとインストール画面を閉じて、もう一度お試しください。', '请关闭正在运行的应用和安装窗口后重试。'],
   '디스크 공간이 부족합니다.': ['There is not enough disk space.', 'ディスクの空き領域が不足しています。', '磁盘空间不足。'],
   '공간을 비운 뒤 다시 시도해 주세요.': ['Free up some space and try again.', '空き領域を増やして、もう一度お試しください。', '请释放空间后重试。'],
+  '설치 프로그램이 오류로 끝났습니다. (종료 코드 {1})': ['The installer ended with an error. (exit code {1})', 'インストーラーがエラーで終了しました。(終了コード {1})', '安装程序出错退出。（退出代码 {1}）'],
   '설치 프로그램이 오류로 끝났습니다.': ['The installer ended with an error.', 'インストーラーがエラーで終了しました。', '安装程序出错退出。'],
   '앱 ID가 올바르지 않습니다.': ['The app ID is not valid.', 'アプリ ID が正しくありません。', '应用 ID 不正确。'],
   '다시 시도해 주세요. 계속되면 설정의 로그를 확인해 주세요.': ['Please try again. If it keeps happening, check the log in Settings.', 'もう一度お試しください。続く場合は、設定のログを確認してください。', '请重试。如果问题持续，请查看设置中的日志。'],
