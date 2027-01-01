@@ -42,9 +42,11 @@ export function SetupCover() {
   const over = total > 0 && finished
 
   useEffect(() => {
-    void coverScreen().catch((error: unknown) => log('warn', t('전체 화면으로 바꾸지 못했습니다. {reason}', { reason: errorText(error) })))
-    return () => void uncoverScreen().catch(() => {})
-  }, [log])
+    // 인터넷을 연결하는 동안에는 Windows 설정과 허용 창이 화면 뒤에 숨지 않게 맨 위 고정을 푼다.
+    void coverScreen(!waiting).catch((error: unknown) => log('warn', t('전체 화면으로 바꾸지 못했습니다. {reason}', { reason: errorText(error) })))
+  }, [log, waiting])
+
+  useEffect(() => () => void uncoverScreen().catch(() => {}), [])
 
   useEffect(() => {
     if (!over) return
