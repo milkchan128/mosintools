@@ -15,17 +15,17 @@ const source = (bytes: Uint8Array): IsoSource => ({
   read: async (start, length) => bytes.subarray(start, start + length),
 })
 
-const image = (index: number, edition: string, language: string, arch = 9) =>
+const image = (index: number, edition: string, language: string, arch = 9, type = 'Client', build = 26200) =>
   `<IMAGE INDEX="${index}"><TOTALBYTES>1073741824</TOTALBYTES><WINDOWS><ARCH>${arch}</ARCH>` +
-  `<EDITIONID>${edition}</EDITIONID><LANGUAGES><LANGUAGE>${language}</LANGUAGE><DEFAULT>${language}</DEFAULT></LANGUAGES>` +
-  `<VERSION><MAJOR>10</MAJOR><BUILD>26200</BUILD><SPBUILD>6584</SPBUILD></VERSION></WINDOWS>` +
+  `<EDITIONID>${edition}</EDITIONID><INSTALLATIONTYPE>${type}</INSTALLATIONTYPE><LANGUAGES><LANGUAGE>${language}</LANGUAGE><DEFAULT>${language}</DEFAULT></LANGUAGES>` +
+  `<VERSION><MAJOR>10</MAJOR><BUILD>${build}</BUILD><SPBUILD>6584</SPBUILD></VERSION></WINDOWS>` +
   `<NAME>${edition}</NAME><DISPLAYNAME>Windows 11 ${edition} &amp; 테스트</DISPLAYNAME></IMAGE>`
 
 const S = 2048
 const PARTITION = 260
 
 /** sources 폴더에 설치 이미지만 든 최소 UDF. 두 조각으로 나눠 XML이 경계에 걸치게 한다. */
-function buildIso(xml: string, fileName = 'install.wim') {
+function buildIso(xml: string, fileName = 'install.wim', label = 'CPBA_X64FRE_KO-KR_DV9') {
   const bytes = new Uint8Array(280 * S)
   const view = new DataView(bytes.buffer)
   const u16 = (at: number, v: number) => view.setUint16(at, v, true)
@@ -39,6 +39,9 @@ function buildIso(xml: string, fileName = 'install.wim') {
   u32(257 * S + 188, PARTITION)
   u16(258 * S, 6)
   u32(258 * S + 252, 0)
+  bytes[258 * S + 84] = 8
+  bytes.set(new TextEncoder().encode(label), 258 * S + 85)
+  bytes[258 * S + 84 + 127] = label.length + 1
   u16(259 * S, 8)
   u16(block(0), 256)
   u32(block(0) + 404, 1)
@@ -86,6 +89,7 @@ describe('ISO 읽기', () => {
     const iso = await readIso(source(buildIso(xml)), 'D:\\ISO\\a.iso')
     expect(iso.path).toBe('D:\\ISO\\a.iso')
     expect(iso.fileName).toBe('a.iso')
+    expect(iso.modified).toBe(false)
     expect(iso.images).toHaveLength(2)
     expect(iso.images[0]).toEqual({
       index: 1,
@@ -107,6 +111,26 @@ describe('ISO 읽기', () => {
     await expect(readIso(source(buildIso('', 'install.swm')), 'a.iso')).rejects.toThrow('install.swm')
     const full = buildIso(image(1, 'Core', 'ko-KR'))
     await expect(readIso(source(full.slice(0, (PARTITION + 8) * S)), 'a.iso')).rejects.toThrow('손상')
+  })
+  it('Windows 10과 11만 받고 Server와 이전 Windows는 막는다', async () => {
+    const open = (xml: string) => readIso(source(buildIso(xml)), 'a.iso')
+    for (const type of ['Server', 'Server Core', 'WindowsPE', '']) {
+      await expect(open(image(1, 'ServerStandard', 'ko-KR', 9, type)), type).rejects.toThrow('Windows 10이나 11')
+    }
+    await expect(open(image(1, 'Professional', 'ko-KR', 9, 'Client', 9600))).rejects.toThrow('Windows 10이나 11')
+    const mixed = image(1, 'ServerStandard', 'ko-KR', 9, 'Server') + image(2, 'ServerRdsh', 'ko-KR', 9, 'Client', 19041)
+    expect((await open(mixed)).images.map((i) => i.index)).toEqual([2])
+  })
+  it('원본이 아닌 ISO를 알아본다', async () => {
+    const modified = async (label: string, xml = image(1, 'Core', 'ko-KR')) =>
+      (await readIso(source(buildIso(xml, 'install.wim', label)), 'a.iso')).modified
+    for (const label of ['ESD-ISO', 'CCCOMA_X64FRE_EN-US_DV9', 'J_CCSA_X64FRE_EN-US_DV5', 'CES_X64FREV_KO-KR_DV5', 'CPBA_X64FRE_ZH-CN_DV9']) {
+      expect(await modified(label), label).toBe(false)
+    }
+    for (const label of ['DVD_ROM', 'tiny11', 'Windows 10_x64', '19044.7058', '']) {
+      expect(await modified(label), label).toBe(true)
+    }
+    expect(await modified('ESD-ISO', image(1, 'Core', 'ko-KR').replace('Windows 11 Core', 'Superlite Core'))).toBe(true)
   })
   it('Windows 정보가 없는 이미지는 뺀다', () => {
     expect(parseImages('<IMAGE INDEX="1"><NAME>Setup</NAME></IMAGE>')).toEqual([])

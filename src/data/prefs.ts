@@ -21,6 +21,8 @@ export interface PrefItem {
   description: string
   /** Windows 11에만 있는 기능 */
   win11?: boolean
+  /** 수정된 ISO에서는 이미 빠졌거나 다르게 바뀌어 있을 수 있어 쓰지 않는 설정 */
+  originalOnly?: boolean
   commands: PrefCommand[]
 }
 
@@ -157,6 +159,7 @@ export const prefGroups: PrefGroup[] = [
         key: 'disableWidgets',
         label: '위젯 끄기',
         description: '날씨와 뉴스가 나오는 위젯을 쓰지 않습니다.',
+        originalOnly: true,
         win11: true,
         commands: [reg('machine', `${POLICY}\\Dsh`, 'AllowNewsAndInterests', 0)],
       },
@@ -182,6 +185,7 @@ export const prefGroups: PrefGroup[] = [
         key: 'minimalDiagnostics',
         label: '진단 데이터 최소로 보내기',
         description: 'Microsoft에 필수 항목만 보냅니다.',
+        originalOnly: true,
         commands: [reg('machine', `${POLICY}\\Windows\\DataCollection`, 'AllowTelemetry', 1)],
       },
       {
@@ -223,6 +227,7 @@ export const prefGroups: PrefGroup[] = [
         key: 'disableRecall',
         label: 'Recall 끄기',
         description: '화면을 주기적으로 저장하는 기능을 쓰지 않습니다.',
+        originalOnly: true,
         win11: true,
         commands: [
           reg('machine', `${POLICY}\\Windows\\WindowsAI`, 'AllowRecallEnablement', 0),
@@ -260,6 +265,7 @@ export const prefGroups: PrefGroup[] = [
         key: 'disableOneDrive',
         label: 'OneDrive 자동 설치 안 함',
         description: '필요하면 나중에 직접 설치할 수 있습니다.',
+        originalOnly: true,
         commands: [
           {
             stage: 'user',
@@ -272,6 +278,7 @@ export const prefGroups: PrefGroup[] = [
         key: 'noAutoReboot',
         label: '사용 중 업데이트 재부팅 막기',
         description: '로그인해 있는 동안 Windows Update가 마음대로 재부팅하지 않습니다.',
+        originalOnly: true,
         commands: [
           reg('machine', `${POLICY}\\Windows\\WindowsUpdate\\AU`, 'AUOptions', 4),
           reg('machine', `${POLICY}\\Windows\\WindowsUpdate\\AU`, 'NoAutoRebootWithLoggedOnUsers', 1),
@@ -287,6 +294,7 @@ export const prefGroups: PrefGroup[] = [
         key: 'blockEdge',
         label: 'Microsoft Edge 설치 막기',
         description: 'Edge를 빼고 설치하고, 자동으로 다시 설치되지 않게 합니다. 앱 단계에서 다른 브라우저를 골라 주세요.',
+        originalOnly: true,
         commands: blockEdge,
       },
       {

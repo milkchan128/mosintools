@@ -99,6 +99,19 @@ describe('탐색기 다시 열기', () => {
   })
 })
 
+describe('수정된 ISO', () => {
+  const all = { ...base, prefs: allPrefs, removeApps: builtInApps.map((a) => a.id) }
+  const modified = { ...all, iso: { ...sampleIso, modified: true } }
+  it('이미 바뀌었을 수 있는 구성 요소와 정책은 건드리지 않고 나머지는 적용한다', () => {
+    const risky = /Remove-AppxProvisionedPackage|EdgeUpdate|OneDriveSetup|AllowNewsAndInterests|AllowTelemetry|AllowRecallEnablement|NoAutoRebootWithLoggedOnUsers/
+    expect(buildUnattend(all, 'app')).toMatch(risky)
+    const xml = buildUnattend(modified, 'app')
+    expect(xml).not.toMatch(risky)
+    expect(xml).toMatch(/HideFileExt[\s\S]*BypassNRO|BypassNRO[\s\S]*HideFileExt/)
+    expect(xml).toContain('MosinTools-setup.exe')
+  })
+})
+
 describe('Edge와 관리자 권한', () => {
   const on = { ...base, prefs: { ...base.prefs, blockEdge: true, disableUac: true } }
   it('고르기 전에는 바꾸지 않는다', () => {

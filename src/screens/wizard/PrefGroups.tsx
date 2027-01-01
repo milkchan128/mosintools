@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { ChevronRight } from 'lucide-react'
 import { t } from '../../i18n'
 import { Dialog, SwitchRow } from '../../components/controls'
-import { isAvailable } from '../../core/unattend'
-import { builtInApps, prefGroups } from '../../data/prefs'
+import { isAvailable, isModifiedIso, isWindows11 } from '../../core/unattend'
+import { builtInApps, prefGroups, prefItems } from '../../data/prefs'
 import { useSetup } from '../../state/SetupContext'
 import type { PrefKey } from '../../types'
 import { DesktopPreview } from './DesktopPreview'
@@ -22,13 +22,14 @@ export function PrefGroups() {
     ...group,
     items: group.items.filter((item) => isAvailable(item, config)),
   }))
+  const limited = prefItems.filter((item) => item.originalOnly && (!item.win11 || isWindows11(config))).length
   const group = groups.find((g) => g.title === title)
   const rows = [
     ...groups.map(({ title, items }) => ({
       title,
       status: t('{total}개 중 {n}개 켬', { total: items.length, n: items.filter((item) => config.prefs[item.key]).length }),
     })),
-    { title: APPS, status: t('{n}개 선택', { n: config.removeApps.length }) },
+    ...(isModifiedIso(config) ? [] : [{ title: APPS, status: t('{n}개 선택', { n: config.removeApps.length }) }]),
   ]
 
   const show = (next: string) => {
@@ -46,6 +47,9 @@ export function PrefGroups() {
 
   return (
     <>
+      {isModifiedIso(config) && (
+        <p className="hint">{t('수정된 ISO에서 문제가 생길 수 있는 설정 {n}개와 기본 앱 제외는 뺐습니다.', { n: limited })}</p>
+      )}
       <div className="pref-groups">
         {rows.map((row) => (
           <button

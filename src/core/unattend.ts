@@ -28,8 +28,15 @@ export const isWindows11 = (config: SetupConfig) => {
   return !image || parseInt(image.build, 10) >= 22000
 }
 
-/** 선택한 ISO에 없는 기능은 화면과 응답 파일에서 모두 뺀다. */
-export const isAvailable = (item: PrefItem, config: SetupConfig) => !item.win11 || isWindows11(config)
+/** tiny11처럼 이미 손댄 ISO. 시스템 구성 요소를 빼거나 정책을 바꾸는 설정은 하지 않는다. */
+export const isModifiedIso = (config: SetupConfig) => !!config.iso?.modified
+
+/** 선택한 ISO에 없거나 쓸 수 없는 기능은 화면과 응답 파일에서 모두 뺀다. */
+export const isAvailable = (item: PrefItem, config: SetupConfig) =>
+  (!item.win11 || isWindows11(config)) && !(item.originalOnly && isModifiedIso(config))
+
+/** 고른 값은 남겨 두어 원본 ISO로 바꾸면 다시 적용된다. */
+export const removedApps = (config: SetupConfig): string[] => (isModifiedIso(config) ? [] : config.removeApps)
 
 export const activePrefs = (config: SetupConfig): PrefItem[] =>
   prefItems.filter((item) => config.prefs[item.key] && isAvailable(item, config))
@@ -139,7 +146,7 @@ export function buildUnattend(config: SetupConfig, target: 'usb' | 'app' = 'usb'
           `reg.exe unload "${DEFAULT_USER_HIVE}"`,
         ]
       : []),
-    ...config.removeApps.map(removeApp),
+    ...removedApps(config).map(removeApp),
   ]
   const logon = at('logon')
   if (local) logon.push('net.exe accounts /maxpwage:unlimited')

@@ -37,6 +37,12 @@ async function read(source: IsoSource, start: number, length: number): Promise<D
 
 const u64 = (view: DataView, offset: number) => Number(view.getBigUint64(offset, true))
 
+/** UDF의 이름. 첫 바이트가 16이면 두 바이트 문자다. */
+function decodeName(view: DataView, at: number, length: number): string {
+  const bytes = new Uint8Array(view.buffer, view.byteOffset + at + 1, length - 1)
+  return new TextDecoder(view.getUint8(at) === 16 ? 'utf-16be' : 'latin1').decode(bytes)
+}
+
 /** Windows 설치 ISO가 쓰는 UDF에서 파일 위치를 찾는다. 필요한 부분만 읽으므로 용량이 커도 빠르다. */
 async function openUdf(source: IsoSource) {
   if (source.size < 257 * SECTOR) throw notWindowsIso()
@@ -45,13 +51,19 @@ async function openUdf(source: IsoSource) {
 
   let partitionStart = -1
   let fileSetBlock = -1
+  let label = ''
   const sequenceStart = anchor.getUint32(20, true)
   const sequenceCount = Math.min(64, anchor.getUint32(16, true) / SECTOR)
   for (let i = 0; i < sequenceCount; i++) {
     const descriptor = await read(source, (sequenceStart + i) * SECTOR, SECTOR)
     const tag = descriptor.getUint16(0, true)
     if (tag === 5) partitionStart = descriptor.getUint32(188, true)
-    if (tag === 6) fileSetBlock = descriptor.getUint32(252, true)
+    if (tag === 6) {
+      fileSetBlock = descriptor.getUint32(252, true)
+      // 128바이트 가운데 첫 바이트는 문자 형식, 마지막 바이트는 쓴 길이다.
+      const length = Math.min(127, descriptor.getUint8(84 + 127))
+      if (length > 1) label = decodeName(descriptor, 84, length)
+    }
     if (tag === 8) break
   }
   if (partitionStart < 0 || fileSetBlock < 0) throw notWindowsIso()
@@ -117,9 +129,7 @@ async function openUdf(source: IsoSource) {
       const nameStart = at + 38 + data.getUint16(at + 36, true)
       if (nameStart + nameLength > data.byteLength) throw damaged()
       if (nameLength > 1) {
-        const encoding = data.getUint8(nameStart) === 16 ? 'utf-16be' : 'latin1'
-        const name = new Uint8Array(data.buffer, data.byteOffset + nameStart + 1, nameLength - 1)
-        entries.set(new TextDecoder(encoding).decode(name).toLowerCase(), data.getUint32(at + 24, true))
+        entries.set(decodeName(data, nameStart, nameLength).toLowerCase(), data.getUint32(at + 24, true))
       }
       at += Math.ceil((nameStart - at + nameLength) / 4) * 4
     }
@@ -128,7 +138,7 @@ async function openUdf(source: IsoSource) {
 
   const fileSet = await read(source, position(fileSetBlock), SECTOR)
   if (fileSet.getUint16(0, true) !== 256) throw damaged()
-  return { rootBlock: fileSet.getUint32(404, true), openFile, readFile, listDirectory }
+  return { label, rootBlock: fileSet.getUint32(404, true), openFile, readFile, listDirectory }
 }
 
 const entities: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" }
@@ -141,7 +151,7 @@ const text = (xml: string, tag: string) =>
 
 const architectures: Record<string, WindowsArch> = { '0': 'x86', '9': 'x64', '12': 'ARM64' }
 
-/** WIM과 ESD 안의 이미지 목록(XML)을 읽는다. */
+/** WIM과 ESD 안에서 Windows 10과 11만 읽는다. Server와 이전 Windows는 설치 대상이 아니다. */
 export function parseImages(xml: string): WindowsImage[] {
   return [...xml.matchAll(/<IMAGE INDEX="(\d+)">([\s\S]*?)<\/IMAGE>/g)].flatMap(([, index, body]) => {
     const languages = [...body.matchAll(/<LANGUAGE>([^<]+)<\/LANGUAGE>/g)].map((m) => m[1].trim())
@@ -150,6 +160,8 @@ export function parseImages(xml: string): WindowsImage[] {
     const arch = architectures[text(body, 'ARCH') ?? '']
     // Windows 정보가 없는 이미지는 설치 대상이 아니다.
     if (!languages.length || !editionId || !build || !arch) return []
+    // 에디션 이름으로는 알 수 없다. 다중 세션용 Windows 10의 이름은 ServerRdsh다.
+    if (text(body, 'INSTALLATIONTYPE') !== 'Client' || parseInt(build, 10) < 10240) return []
     const patch = text(body, 'SPBUILD')
     return {
       index: Number(index),
@@ -163,10 +175,21 @@ export function parseImages(xml: string): WindowsImage[] {
   })
 }
 
+/** Microsoft 원본의 볼륨 이름. 예: CPBA_X64FRE_KO-KR_DV9, 미디어 생성 도구는 ESD-ISO */
+const OFFICIAL_LABEL = /^(ESD-ISO|[A-Z0-9_]+_(X86|X64|A64)FRE[A-Z]*_[A-Z-]+_DV\d+)$/i
+
+/** 볼륨 이름까지 원본과 똑같이 맞춘 ISO는 알아내지 못한다. */
+const isModified = (label: string, root: Map<string, number>, sources: Map<string, number>, images: WindowsImage[]) =>
+  !OFFICIAL_LABEL.test(label) ||
+  root.has('autounattend.xml') ||
+  sources.has('$oem$') ||
+  images.some((image) => !/^Windows 1[01]\b/.test(image.name))
+
 /** ISO를 읽기만 한다. 파일을 바꾸거나 다른 곳으로 보내지 않는다. */
 export async function readIso(file: IsoSource, path: string): Promise<IsoInfo> {
   const udf = await openUdf(file)
-  const sources = (await udf.listDirectory(udf.rootBlock)).get('sources')
+  const root = await udf.listDirectory(udf.rootBlock)
+  const sources = root.get('sources')
   if (sources === undefined) throw notWindowsIso()
   const names = await udf.listDirectory(sources)
   const block = IMAGE_FILES.map((name) => names.get(name)).find((b) => b !== undefined)
@@ -186,6 +209,12 @@ export async function readIso(file: IsoSource, path: string): Promise<IsoInfo> {
   const xml = new TextDecoder('utf-16le').decode(await udf.readFile(wim, xmlOffset, xmlSize))
 
   const images = parseImages(xml)
-  if (!images.length) throw notWindowsIso()
-  return { path, fileName: path.split(/[\\/]/).at(-1) ?? path, sizeMb: file.size / 1024 ** 2, images }
+  if (!images.length) throw new IsoError(t('Windows 10이나 11의 설치 ISO만 사용할 수 있습니다. 다른 ISO를 선택해 주세요.'))
+  return {
+    path,
+    fileName: path.split(/[\\/]/).at(-1) ?? path,
+    sizeMb: file.size / 1024 ** 2,
+    images,
+    modified: isModified(udf.label, root, names, images),
+  }
 }

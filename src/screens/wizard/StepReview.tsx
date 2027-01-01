@@ -4,7 +4,7 @@ import { DiskStrip } from '../../components/DiskStrip'
 import { selectedApps, windowsName } from '../../core/buildTasks'
 import { effectiveScope, eraseSummary, partitionName, planErase, selectedDisk } from '../../core/diskPlan'
 import { formatGb } from '../../core/format'
-import { activePrefs, manualSteps } from '../../core/unattend'
+import { activePrefs, manualSteps, removedApps } from '../../core/unattend'
 import { languageName } from '../../core/windowsImage'
 import { driverModes } from '../../data/prefs'
 import { useDevice } from '../../state/device'
@@ -21,6 +21,7 @@ export function StepReview({ goTo }: StepProps) {
   const { erased, usedGb } = eraseSummary(plan)
   const targets = erased.map(partitionName).join(', ') || t('빈 디스크')
   const prefs = activePrefs(config)
+  const removed = removedApps(config)
   const manual = manualSteps(config)
   const account = !config.unattended
     ? t('계정은 설치 후 직접 만들기')
@@ -50,7 +51,7 @@ export function StepReview({ goTo }: StepProps) {
       value: t('{account}, PC 이름 {name}', { account, name: config.pcName.trim() || t('자동') }),
       detail: [
         ...prefs.map((item) => t(item.label)),
-        ...(config.removeApps.length ? [t('기본 앱 {n}개 제외', { n: config.removeApps.length })] : []),
+        ...(removed.length ? [t('기본 앱 {n}개 제외', { n: removed.length })] : []),
       ].join(', '),
     },
     {
@@ -58,7 +59,7 @@ export function StepReview({ goTo }: StepProps) {
       term: t('앱'),
       value: apps.length ? t('{n}개', { n: apps.length }) : t('설치하지 않음'),
       detail: [
-        ...(config.prefs.blockEdge && !apps.some((a) => a.category === 'browser')
+        ...(prefs.some((item) => item.key === 'blockEdge') && !apps.some((a) => a.category === 'browser')
           ? [t('Edge를 빼고 다른 브라우저를 고르지 않아 새 Windows에 웹 브라우저가 없습니다.')]
           : []),
         apps.map((a) => t(a.name)).join(', '),

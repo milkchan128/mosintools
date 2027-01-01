@@ -196,6 +196,17 @@ export function StepIso({ showErrors }: StepProps) {
 
       {!busy && iso && image && (
         <>
+          {iso.modified && (
+            <section className="block iso-modified" aria-label={t('수정된 ISO')} role="status">
+              <p className="note" data-tone="strong">
+                <CircleAlert aria-hidden="true" />
+                {t('Microsoft 원본이 아닌 수정된 ISO입니다. 기본 앱 제외, Edge 설치 막기처럼 문제가 생길 수 있는 설정은 쓸 수 없습니다.')}
+              </p>
+              <p className="hint">
+                {t('ISO에 들어 있는 자동 설치 설정은 적용되지 않습니다. 빠진 기능이 있으면 앱이나 드라이버가 설치되지 않을 수 있으니, 재설치하는 동안 랜선을 연결해 두세요.')}
+              </p>
+            </section>
+          )}
           <section className="block iso-language" aria-label={t('언어')}>
             {languages.length > 1 ? (
               <SelectField

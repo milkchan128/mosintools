@@ -13,7 +13,6 @@ export function validateIso(config: SetupConfig): string | undefined {
   if (image.arch !== pc.arch) {
     return t('{arch}용 Windows라서 이 PC({arch2})에 설치할 수 없습니다. 다른 ISO를 선택해 주세요.', { arch: image.arch, arch2: pc.arch })
   }
-  if (parseInt(image.build, 10) < 10240) return t('Windows 10이나 11의 설치 ISO를 선택해 주세요.')
   return undefined
 }
 

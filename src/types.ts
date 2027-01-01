@@ -61,6 +61,8 @@ export interface IsoInfo {
   fileName: string
   sizeMb: number
   images: WindowsImage[]
+  /** tiny11처럼 Microsoft 원본이 아닌 ISO. 일부 세부 설정을 쓰지 않는다. */
+  modified: boolean
 }
 
 export type AppCategory = 'browser' | 'ai' | 'chat' | 'work' | 'media' | 'dev' | 'game' | 'custom' | 'tool'

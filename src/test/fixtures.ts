@@ -79,6 +79,7 @@ export const sampleIso: IsoInfo = {
   path: 'D:\\ISO\\Windows11.iso',
   fileName: 'Windows11.iso',
   sizeMb: 5840,
+  modified: false,
   images: ['ko-KR', 'en-US'].flatMap((language, group) =>
     [
       { name: 'Windows 11 Home', editionId: 'Core' },

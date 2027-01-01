@@ -243,6 +243,10 @@
   margin-top: 8px;
 }
 
+.iso-modified .hint {
+  margin: 4px 0 0 24px;
+}
+
 .iso-language .field {
   max-width: 320px;
 }
@@ -295,6 +299,10 @@
 .pref-groups {
   border: 1px solid var(--line);
   border-radius: 8px;
+}
+
+.hint + .pref-groups {
+  margin-top: 8px;
 }
 
 .pref-dialog {
