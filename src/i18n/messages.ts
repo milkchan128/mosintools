@@ -541,7 +541,6 @@ export const messages: Record<string, [en: string, ja: string, zh: string]> = {
   '게임 모드 설치': ['Install game mods', 'ゲームの Mod をインストール', '安装游戏模组'],
   '게임 플랫폼': ['Game platform', 'ゲームプラットフォーム', '游戏平台'],
   '여러 상점의 게임을 한곳에 모으기': ['All your games from different stores in one place', '複数のストアのゲームを 1 か所にまとめる', '将多个商店的游戏集中管理'],
-  '클라우드 게임': ['Cloud gaming', 'クラウドゲーム', '云游戏'],
   '그래픽 카드 조절과 화면 표시': ['Graphics card tuning and on-screen display', 'グラフィックスカードの調整と画面表示', '显卡调节和屏幕显示'],
   'Logitech 게임 장비 설정': ['Logitech gaming gear settings', 'Logitech ゲーミング機器の設定', 'Logitech 游戏设备设置'],
   'Razer 장비 설정': ['Razer device settings', 'Razer 機器の設定', 'Razer 设备设置'],

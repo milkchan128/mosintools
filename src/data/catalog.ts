@@ -101,7 +101,6 @@ export const apps: AppItem[] = [
     ['ElectronicArts.EADesktop', 'EA app', '게임 상점과 실행기'],
     ['Ubisoft.Connect', 'Ubisoft Connect', '게임 상점과 실행기'],
     ['GOG.Galaxy', 'GOG Galaxy', '여러 상점의 게임을 한곳에 모으기'],
-    ['Nvidia.GeForceNow', 'GeForce NOW', '클라우드 게임'],
     ['Guru3D.Afterburner', 'MSI Afterburner', '그래픽 카드 조절과 화면 표시'],
     ['Logitech.GHUB', 'Logitech G HUB', 'Logitech 게임 장비 설정'],
     ['RazerInc.RazerInstaller.Synapse4', 'Razer Synapse', 'Razer 장비 설정'],
